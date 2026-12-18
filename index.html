@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>مدير حسابات السوشيال ميديا V8.6</title>
+  <title>مدير حسابات السوشيال ميديا V9.0</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -503,6 +503,421 @@
     .json-mode-opt.is-danger.is-selected { border-color: rgba(239, 68, 68, 0.6); background: var(--danger-bg); }
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    /* ============================================================
+       V9.0: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       ============================================================ */
+    :root {
+      --bg: #070b14;
+      --surface: #11192c;
+      --surface-2: #17233a;
+      --surface-3: #0b1222;
+      --border: #253654;
+      --border-strong: #354c73;
+      --text: #f3f7fc;
+      --muted: #9eb1cb;
+      --accent: #14b8a6;
+      --accent-dark: #0f766e;
+      --purple: #38bdf8;
+      --purple-bg: rgba(56, 189, 248, 0.15);
+      --pink: #ec4899;
+      --pink-bg: rgba(236, 72, 153, 0.15);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.15);
+      --radius: 15px;
+      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(20, 184, 166, 0.08), transparent 40%),
+                  radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+
+    .stat-val, .kpi-val, .funds-val, .num-val {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(10, 16, 30, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+      gap: 10px;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 800; gap: 8px; }
+    .topbar .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+    .container { max-width: 1380px; padding: 18px 20px; }
+
+    /* Buttons & Badges */
+    .btn {
+      padding: 9px 14px; font-size: 13px; border-radius: 11px; gap: 6px;
+      font-weight: 700; transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #14b8a6, #0d9488); color: #042f2e; box-shadow: 0 3px 12px rgba(20, 184, 166, 0.25); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 3px 12px rgba(59, 130, 246, 0.25); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); background: #1e2d4a; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+    .btn-xs { padding: 5px 10px; font-size: 11.5px; border-radius: 9px; }
+
+    .badge { padding: 3.5px 10px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent; }
+    .badge-danger { border-color: rgba(239, 68, 68, 0.35); }
+    .badge-warn { border-color: rgba(245, 158, 11, 0.35); }
+    .badge-ok { border-color: rgba(34, 197, 94, 0.35); }
+    .badge-purple { border-color: rgba(56, 189, 248, 0.35); }
+    .badge-pink { border-color: rgba(236, 72, 153, 0.35); }
+    .badge-blue { border-color: rgba(59, 130, 246, 0.35); }
+    .badge-muted { border-color: var(--border); color: #cbd5e1; }
+
+    .review-btn { padding: 5px 12px; font-size: 12px; border-color: var(--border-strong); color: #cbd5e1; }
+    .review-btn.done { background: var(--ok-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.5); }
+
+    /* KPI Strip */
+    .kpi-grid { gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: linear-gradient(180deg, var(--surface) 0%, #0e1627 100%);
+      border: 1px solid var(--border);
+      padding: 15px 17px;
+      box-shadow: var(--shadow-card);
+      position: relative; overflow: hidden;
+    }
+    .kpi::before {
+      content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%;
+      background: var(--border-strong);
+    }
+    .kpi.danger::before { background: var(--danger); }
+    .kpi.warn::before { background: var(--warn); }
+    .kpi.ok::before { background: var(--ok); }
+    .kpi.accent::before { background: var(--accent); }
+    .kpi.purple::before { background: var(--purple); }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 17px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-title { font-size: 16.5px; font-weight: 800; }
+
+    .chip {
+      padding: 6px 13px; font-size: 12.5px; color: #cbd5e1;
+      border-color: var(--border-strong); background: var(--surface-3);
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .chip.active { background: var(--accent); color: #042f2e; border-color: var(--accent); }
+
+    .seg-tabs { background: var(--surface-3); border-color: var(--border-strong); padding: 4px; gap: 4px; }
+    .seg-btn { padding: 7px 13px; font-size: 12.5px; color: #cbd5e1; }
+    .seg-btn.active { background: var(--accent); color: #042f2e; font-weight: 800; }
+    .seg-btn.active-blue { background: var(--blue); color: #fff; font-weight: 800; }
+
+    input, select, textarea {
+      background: var(--surface-3); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 10px 12px; font-size: 13.5px; border-radius: 11px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16);
+    }
+    label { font-size: 12.5px; color: #cbd5e1; }
+
+    /* Today 2-Column Workspace on Desktop */
+    .today-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .today-col-main, .today-col-side { display: flex; flex-direction: column; min-width: 0; }
+    @media (min-width: 1060px) {
+      .today-grid { grid-template-columns: 1.32fr 1fr; gap: 18px; }
+    }
+
+    /* Review rows & Action items */
+    .review-grid { grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 10px; margin-top: 12px; }
+    .review-row {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px;
+    }
+    .review-row:hover { border-color: var(--border-strong); }
+    .status-dots { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .action-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 9px;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+      gap: 15px;
+    }
+    .cards-grid.is-compact {
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 460px) {
+      .cards-grid, .cards-grid.is-compact { grid-template-columns: 1fr; }
+    }
+
+    .item-card {
+      background: linear-gradient(180deg, var(--surface) 0%, #0e1627 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .item-card:hover { border-color: var(--border-strong); }
+    .item-card.state-danger { border-top: 1px solid var(--border); border-right: 4px solid var(--danger); }
+    .item-card.state-warn { border-top: 1px solid var(--border); border-right: 4px solid var(--warn); }
+    .item-card.state-ok { border-top: 1px solid var(--border); border-right: 4px solid var(--ok); }
+
+    /* Stat Boxes — uncramped 2x2 inside cards, 4-col in wide modals */
+    .stat-box-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: transparent; padding: 0; border-radius: 0;
+    }
+    .stat-box-3 > div,
+    .stat-box-4 > div {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+      display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    }
+    .stat-box-4 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: transparent; padding: 0; border-radius: 0;
+    }
+    @media (min-width: 660px) {
+      #campaignsModal .stat-box-4,
+      #accountModal .stat-box-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.3; }
+    .stat-val { font-size: 15.5px; font-weight: 800; color: var(--text); line-height: 1.25; }
+
+    /* Semantic Sub-Strips & Account Detail Sections */
+    .sub-strip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .sub-strip.sec-posts { border-right: 3px solid var(--warn); }
+    .sub-strip.sec-stories { border-right: 3px solid var(--purple); }
+    .sub-strip.sec-ads { border-right: 3px solid var(--blue); background: rgba(59, 130, 246, 0.08); border-color: rgba(59, 130, 246, 0.28); }
+    .sub-strip.sec-fin { border-right: 3px solid #a78bfa; }
+
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+      font-size: 13px; font-weight: 800; color: var(--text);
+    }
+
+    .acc-kv-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px 12px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .acc-kv-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 420px) { .acc-kv-grid.cols-3 { grid-template-columns: repeat(2, 1fr); } }
+    .acc-kv { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .acc-kv-lbl { font-size: 11px; color: var(--muted); }
+    .acc-kv-val { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .meta-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .funds-strip { padding: 9px 12px; border-radius: 11px; font-size: 13px; }
+    .funds-val { font-size: 16px; }
+    .funds-sub { font-size: 11.5px; }
+
+    .alert-pill { padding: 9px 12px; font-size: 12.5px; border-radius: 10px; }
+    .warn-pill { padding: 9px 12px; font-size: 12.5px; border-radius: 10px; }
+
+    /* Inline Top Campaigns Preview inside Ads Card */
+    .mini-camps-wrap {
+      display: flex; flex-direction: column; gap: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      padding-top: 8px;
+    }
+    .mini-camp-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; font-size: 12px;
+    }
+    .mini-camp-name {
+      font-weight: 700; color: var(--text); flex: 1; min-width: 120px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mini-camp-stats {
+      display: flex; gap: 8px; align-items: center; font-size: 11.5px;
+      color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+
+    /* V9.0 Feature #1: 1-Click Meta Deep Links */
+    .meta-links-row {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    }
+    .meta-link-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 9px;
+      font-size: 11.5px; font-weight: 700; text-decoration: none;
+      background: var(--surface-3); color: #cbd5e1;
+      border: 1px solid var(--border-strong);
+      transition: 0.15s ease; white-space: nowrap;
+    }
+    .meta-link-pill:hover { transform: translateY(-1px); color: #fff; }
+    .meta-link-pill.lnk-ads { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; background: rgba(59, 130, 246, 0.1); }
+    .meta-link-pill.lnk-ads:hover { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; }
+    .meta-link-pill.lnk-suite { border-color: rgba(20, 184, 166, 0.45); color: #5eead4; background: rgba(20, 184, 166, 0.1); }
+    .meta-link-pill.lnk-suite:hover { background: rgba(20, 184, 166, 0.22); border-color: #2dd4bf; }
+    .meta-link-pill.lnk-fb { border-color: rgba(96, 165, 250, 0.4); color: #bfdbfe; background: rgba(37, 99, 235, 0.1); }
+    .meta-link-pill.lnk-fb:hover { background: rgba(37, 99, 235, 0.24); border-color: #60a5fa; }
+    .meta-link-pill.lnk-ig { border-color: rgba(236, 72, 153, 0.42); color: #f9a8d4; background: rgba(236, 72, 153, 0.1); }
+    .meta-link-pill.lnk-ig:hover { background: rgba(236, 72, 153, 0.22); border-color: #f472b6; }
+
+    /* Accounts Controls Bar */
+    .acc-toolbar-row {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .acc-toolbar-row input { flex: 1; min-width: 210px; }
+
+    /* Modals */
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    #campaignsModal .modal { max-width: 840px; }
+    #accountModal .modal { max-width: 780px; }
+    .camp-card { padding: 14px; gap: 10px; border-radius: 13px; }
+    .profile-action-bar {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Navigation: Mobile Bottom Bar + Desktop RTL Right Sidebar */
+    .nav-sidebar-head { display: none; }
+    .nav-btn {
+      position: relative;
+      font-size: 11.5px;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+    }
+    .nav-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 5px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .nav-count.is-warn { background: var(--warn-bg); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .nav-count.is-accent { background: rgba(20, 184, 166, 0.18); color: #5eead4; border-color: rgba(20, 184, 166, 0.4); }
+    .nav-count.hidden { display: none !important; }
+
+    @media (max-width: 979px) {
+      .nav-bar {
+        background: rgba(11, 18, 34, 0.96);
+        backdrop-filter: blur(12px);
+        padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+      }
+      .nav-btn .nav-count {
+        position: absolute; top: 1px; left: 50%; transform: translateX(-22px);
+        min-width: 16px; height: 16px; font-size: 9.5px; padding: 0 4px;
+      }
+      .topbar { padding: 10px 12px; }
+      .topbar h1 { font-size: 16px; }
+      .container { padding: 12px; }
+    }
+
+    @media (min-width: 980px) {
+      body { padding-bottom: 28px; }
+      .topbar,
+      .container {
+        margin-right: 236px;
+      }
+      .nav-bar,
+      .nav-bar.cols-4 {
+        position: fixed;
+        top: 0; right: 0; bottom: 0; left: auto;
+        width: 236px;
+        display: flex; flex-direction: column; align-items: stretch;
+        padding: 18px 12px;
+        gap: 6px;
+        background: #0b1222;
+        border-top: none;
+        border-left: 1px solid var(--border);
+        z-index: 35;
+      }
+      .nav-sidebar-head {
+        display: block;
+        padding: 4px 10px 14px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-sidebar-brand {
+        font-size: 16px; font-weight: 800; color: var(--text);
+        display: flex; align-items: center; gap: 7px;
+      }
+      .nav-sidebar-sub {
+        font-size: 11.5px; color: var(--muted); margin-top: 4px;
+      }
+      .nav-btn {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 11px 13px;
+        font-size: 14px;
+        gap: 10px;
+        border-radius: 12px;
+        color: var(--muted);
+        border: 1px solid transparent;
+        text-align: right;
+      }
+      .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+      .nav-btn.active {
+        background: rgba(20, 184, 166, 0.14);
+        color: #5eead4;
+        border-color: rgba(20, 184, 166, 0.35);
+      }
+      .nav-btn .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+      .nav-btn .nav-label { flex: 1; }
+      .nav-btn .nav-count { margin-right: auto; }
+      .focus-bar {
+        right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -558,10 +973,10 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div>
-        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V8.6</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span></h1>
+        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V9.0</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span></h1>
         <div class="sub" id="todayLabel">جاري التحميل...</div>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="topbar-actions">
         <button id="btnInstallTop" class="btn btn-ok btn-sm hidden" onclick="triggerInstall()">📲 تثبيت</button>
         <button class="btn btn-ok btn-sm" onclick="openWaBuilderModal()">💬 إنشاء تقرير واتساب</button>
         <button class="btn btn-purple btn-sm edit-only" onclick="openWheelModal()">🎡 العجلة</button>
@@ -586,6 +1001,8 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
+        <div class="today-grid">
+          <div class="today-col-main">
         <!-- بطاقة المراجعة اليومية -->
         <div class="card" id="dailyReviewCard">
           <div class="card-header" style="margin-bottom:8px;">
@@ -614,6 +1031,8 @@
           <div id="priorityList"></div>
         </div>
 
+          </div>
+          <div class="today-col-side">
         <!-- V7: قائمة المهام الجانبية (بره الأكونتات) -->
       <div class="card edit-only" id="homeSideTasksCard">
         <div class="card-header" style="margin-bottom:8px;">
@@ -638,6 +1057,8 @@
             <button class="btn btn-primary btn-sm edit-only" onclick="openAddTaskTab()">+ نشاط جديد</button>
           </div>
           <div id="homeOpenTasks"></div>
+        </div>
+          </div>
         </div>
       </section>
 
@@ -710,9 +1131,13 @@
           </div>
 
           <div id="sub-acc-controls">
-            <div class="form-grid" style="margin-bottom:10px;">
-              <input type="text" id="accSearch" placeholder="🔍 ابحث باسم الصفحة أو حساب إنستجرام..." oninput="renderAccounts()" />
+            <div class="acc-toolbar-row">
+            <input type="text" id="accSearch" placeholder="🔍 ابحث باسم الصفحة أو حساب إنستجرام..." oninput="renderAccounts()" />
+            <div class="seg-tabs" title="تبديل شكل عرض الأكونتات">
+              <button type="button" class="seg-btn active" id="btnAccViewDetailed" onclick="setAccViewMode('detailed')">📋 تفصيلي</button>
+              <button type="button" class="seg-btn" id="btnAccViewCompact" onclick="setAccViewMode('compact')">⚡ مختصر</button>
             </div>
+          </div>
             <div class="chips" id="accFilterChips">
               <button class="chip active" onclick="setAccFilter('all', this)">الكل</button>
               <button class="chip" onclick="setAccFilter('unreviewed', this)">⏳ لم يُراجع اليوم</button>
@@ -828,7 +1253,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V8.6)</h2></div>
+          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V9.0)</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -880,7 +1305,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V8.6</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V9.0</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -906,12 +1331,16 @@
 
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
-      <button class="nav-btn active" data-tab="today" onclick="switchTab('today')"><span class="nav-icon">🏠</span><span>اليوم</span></button>
-      <button class="nav-btn" data-tab="content" onclick="switchTab('content')"><span class="nav-icon">📱</span><span>النشر والاستوري</span></button>
-      <button class="nav-btn" data-tab="ads" onclick="switchTab('ads')"><span class="nav-icon">💳</span><span>الإعلانات</span></button>
-      <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')"><span class="nav-icon">📁</span><span>الأكونتات</span></button>
-      <button class="nav-btn edit-only" data-tab="settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
-    </nav>
+    <div class="nav-sidebar-head">
+      <div class="nav-sidebar-brand">⚡ مدير السوشيال <span class="badge badge-blue">V9.0</span></div>
+      <div class="nav-sidebar-sub">لوحة المتابعة اليومية الشاملة</div>
+    </div>
+    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')"><span class="nav-icon">🏠</span><span class="nav-label">اليوم</span><span class="nav-count is-accent hidden" id="navBadgeToday">0</span></button>
+    <button class="nav-btn" data-tab="content" onclick="switchTab('content')"><span class="nav-icon">📱</span><span class="nav-label">النشر والاستوري</span><span class="nav-count is-warn hidden" id="navBadgeContent">0</span></button>
+    <button class="nav-btn" data-tab="ads" onclick="switchTab('ads')"><span class="nav-icon">💳</span><span class="nav-label">الإعلانات</span><span class="nav-count hidden" id="navBadgeAds">0</span></button>
+    <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')"><span class="nav-icon">📁</span><span class="nav-label">الأكونتات</span><span class="nav-count is-accent hidden" id="navBadgeAccounts">0</span></button>
+    <button class="nav-btn edit-only" data-tab="settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span><span class="nav-label">الإعدادات</span></button>
+  </nav>
   </div>
 
   <!-- ================= MODAL 1: تقرير الحملات المفصّل ================= -->
@@ -942,7 +1371,7 @@
           <button class="btn btn-secondary btn-xs edit-only" onclick="syncSingleAccount(ACTIVE_CAMP_ID, 'camps')">🔄 تحديث الأكونت</button>
         </div>
       </div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;" id="campModalSyncedAt"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;"><div style="font-size:12px; color:var(--muted);" id="campModalSyncedAt"></div><div id="campModalQuickLinks"></div></div>
 
       <div id="campModalSummary" class="stat-box-4" style="margin-bottom:12px;"></div>
       <div id="campModalAlerts" style="margin-bottom:12px;"></div>
@@ -1653,6 +2082,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      loadAccViewMode();
       const creds = getSupabaseCreds();
       if (!creds.url || !creds.key) { document.getElementById('setupScreen').classList.remove('hidden'); return; }
       sb = window.supabase.createClient(creds.url, creds.key);
@@ -1965,25 +2395,127 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
+    // ====== V9.0: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
+    let ACC_VIEW_MODE = 'detailed';
+
+    function loadAccViewMode() {
+      try {
+        const saved = localStorage.getItem(ACC_VIEW_KEY);
+        if (saved === 'compact' || saved === 'detailed') ACC_VIEW_MODE = saved;
+      } catch (e) {}
+      syncAccViewButtons();
+    }
+
+    function setAccViewMode(mode) {
+      ACC_VIEW_MODE = (mode === 'compact') ? 'compact' : 'detailed';
+      try { localStorage.setItem(ACC_VIEW_KEY, ACC_VIEW_MODE); } catch (e) {}
+      syncAccViewButtons();
+      renderAccounts();
+    }
+
+    function syncAccViewButtons() {
+      const bDet = document.getElementById('btnAccViewDetailed');
+      const bCmp = document.getElementById('btnAccViewCompact');
+      if (bDet) bDet.classList.toggle('active', ACC_VIEW_MODE === 'detailed');
+      if (bCmp) bCmp.classList.toggle('active', ACC_VIEW_MODE === 'compact');
+      const grid = document.getElementById('sub-acc-list');
+      if (grid) grid.classList.toggle('is-compact', ACC_VIEW_MODE === 'compact');
+    }
+
+    function getMetaNumericActId(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      return s.replace(/^act_/i, '').trim();
+    }
+
+    function metaQuickLinksHTML(acc, opts) {
+      if (!acc) return '';
+      opts = opts || {};
+      const showAds = opts.ads !== false;
+      const showSuite = opts.suite !== false;
+      const showFb = opts.fb !== false;
+      const showIg = opts.ig !== false;
+
+      const links = [];
+      const numAct = getMetaNumericActId(acc.adAccountId);
+      const pid = String(acc.pageId || '').trim();
+      const igUser = String(acc.igUsername || '').trim().replace(/^@+/, '');
+
+      if (showAds && numAct) {
+        const adsUrl = `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${encodeURIComponent(numAct)}`;
+        links.push(`<a class="meta-link-pill lnk-ads" href="${adsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="فتح حساب الإعلانات مباشرة في Ads Manager">📊 Ads Manager</a>`);
+      }
+      if (showSuite && pid) {
+        const suiteUrl = `https://business.facebook.com/latest/home?asset_id=${encodeURIComponent(pid)}`;
+        links.push(`<a class="meta-link-pill lnk-suite" href="${suiteUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="فتح Meta Business Suite والجدولة لهذه الصفحة">🗓️ Business Suite</a>`);
+      }
+      if (showFb && pid) {
+        const fbUrl = `https://www.facebook.com/${encodeURIComponent(pid)}`;
+        links.push(`<a class="meta-link-pill lnk-fb" href="${fbUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="فتح صفحة فيسبوك">📘 فيسبوك</a>`);
+      }
+      if (showIg && igUser) {
+        const igUrl = `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
+        links.push(`<a class="meta-link-pill lnk-ig" href="${igUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="فتح حساب إنستجرام">📸 إنستجرام</a>`);
+      }
+      if (!links.length) return '';
+      return `<div class="meta-links-row">${links.join('')}</div>`;
+    }
+
+    function updateNavBadges(unreviewedCount, contentNeedCount, adAlertsCount, openTasksCount) {
+      const setB = (id, count, cls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const n = Number(count) || 0;
+        el.textContent = n > 99 ? '99+' : String(n);
+        el.classList.toggle('hidden', n <= 0);
+        el.classList.remove('is-warn', 'is-accent');
+        if (cls) el.classList.add(cls);
+      };
+      setB('navBadgeToday', unreviewedCount, 'is-accent');
+      setB('navBadgeContent', contentNeedCount, 'is-warn');
+      setB('navBadgeAds', adAlertsCount, '');
+      setB('navBadgeAccounts', openTasksCount, 'is-accent');
+    }
+
+    function countAccountOpenTasks(accName) {
+      if (!accName || !Array.isArray(APP_DATA.tasks)) return 0;
+      return APP_DATA.tasks.filter(t => t.accountName === accName && t.status !== 'تم').length;
+    }
+
     function renderKPIs() {
-      const accs = APP_DATA.accounts, total = accs.length;
+      const accs = APP_DATA.accounts;
+      const total = accs.length;
       const reviewed = accs.filter(a => a.reviewedToday).length;
+      const unreviewed = Math.max(0, total - reviewed);
       const adAlerts = accs.filter(a => isTrackAds(a) && (alertCount(a) > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2))).length;
       const storiesNeed = accs.filter(a => isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a) || isStorySoon(a))).length;
       const pubDue = accs.filter(a => isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة')).length;
+      const contentNeed = accs.filter(a => (isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة')) || (isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a) || isStorySoon(a)))).length;
+      const openTasksCount = (APP_DATA.tasks || []).filter(t => t.status !== 'تم').length;
+
+      updateNavBadges(unreviewed, contentNeed, adAlerts, openTasksCount);
 
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi clickable ${reviewed === total && total > 0 ? 'ok' : 'accent'}" onclick="document.getElementById('dailyReviewCard').scrollIntoView({behavior:'smooth'})">
-          <div class="kpi-label">📋 مراجعة اليوم</div><div class="kpi-val">${reviewed} / ${total}</div>
+          <div class="kpi-label">📋 مراجعة اليوم</div>
+          <div class="kpi-val">${reviewed} / ${total}</div>
+          <div class="kpi-sub">${unreviewed > 0 ? 'متبقي ' + unreviewed + ' حساب' : (total > 0 ? 'خلصت مراجعة اليوم 🎉' : 'لا توجد حسابات')}</div>
         </div>
         <div class="kpi clickable ${adAlerts > 0 ? 'danger' : 'ok'}" onclick="switchTab('ads')">
-          <div class="kpi-label">💳 تنبيهات إعلانات</div><div class="kpi-val">${adAlerts}</div>
+          <div class="kpi-label">💳 تنبيهات الإعلانات</div>
+          <div class="kpi-val">${adAlerts}</div>
+          <div class="kpi-sub">${adAlerts > 0 ? 'تحتاج متابعة أو شحن' : 'كل الإعلانات مستقرة'}</div>
         </div>
         <div class="kpi clickable ${storiesNeed > 0 ? 'purple' : 'ok'}" onclick="switchTab('content')">
-          <div class="kpi-label">📱 تحتاج ستوري</div><div class="kpi-val">${storiesNeed}</div>
+          <div class="kpi-label">📱 تحتاج ستوري</div>
+          <div class="kpi-val">${storiesNeed}</div>
+          <div class="kpi-sub">${storiesNeed > 0 ? 'فاضي أو قرب ينتهي' : 'الاستوريهات متأمنة'}</div>
         </div>
         <div class="kpi clickable ${pubDue > 0 ? 'warn' : 'ok'}" onclick="switchTab('content')">
-          <div class="kpi-label">📝 نشر متأخر / اليوم</div><div class="kpi-val">${pubDue}</div>
+          <div class="kpi-label">📝 نشر متأخر / اليوم</div>
+          <div class="kpi-val">${pubDue}</div>
+          <div class="kpi-sub">${pubDue > 0 ? 'اضغط لفتح جدول النشر' : 'جدول النشر تمام'}</div>
         </div>`;
     }
 
@@ -2116,39 +2648,55 @@
         const warnState = (tp && a.status === 'مطلوب النهاردة') || (ts && isStorySoon(a));
         const stateCls = (pubDanger || storyDanger) ? 'state-danger' : (warnState ? 'state-warn' : 'state-ok');
         const pubBadge = pubDanger ? 'badge-danger' : (a.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok');
+        const hasEng = tp && (a.lastPostLikes > 0 || a.lastPostComments > 0 || a.lastPostShares > 0);
 
-        const postsHtml = tp ? `<div class="sub-strip">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong>📝 النشر</strong>
+        const postsHtml = tp ? `<div class="sub-strip sec-posts">
+            <div class="sec-head">
+              <span>📝 البوستات والمحتوى</span>
               <span class="badge ${pubBadge}">${esc(a.status || 'غير محدد')}</span>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); flex-wrap:wrap; gap:4px;">
-              <span>آخر نشر: <strong style="color:var(--text);">${a.lastPublish || '—'}</strong></span>
-              <span>القادم: <strong style="color:var(--text);">${a.nextPublish || '—'}</strong></span>
-              <span>ماتريال: <strong style="color:${a.materialLeft <= 3 ? '#f87171' : 'var(--text)'};">${a.materialLeft}</strong></span>
+            <div class="acc-kv-grid cols-3">
+              <div class="acc-kv"><span class="acc-kv-lbl">آخر نشر</span><span class="acc-kv-val">${a.lastPublish || '—'}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">النشر القادم</span><span class="acc-kv-val">${a.nextPublish || '—'}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">المعدل</span><span class="acc-kv-val">${a.rateDays > 0 ? 'كل ' + a.rateDays + ' يوم' : '—'}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">الماتريال</span><span class="acc-kv-val" style="color:${a.materialLeft <= 3 ? '#f87171' : 'var(--text)'};">${a.materialLeft}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">التصوير</span><span class="acc-kv-val">${esc(a.shooting || '—')}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">مجدول</span><span class="acc-kv-val" style="color:${a.scheduledPostsCount > 0 ? '#7dd3fc' : 'var(--muted)'};">${a.scheduledPostsCount > 0 ? a.scheduledPostsCount + (a.scheduledUntil ? ' (' + a.scheduledUntil + ')' : '') : '0'}</span></div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              ${a.scheduledPostsCount > 0 ? `<span class="badge badge-purple">📅 مجدول ${a.scheduledPostsCount} بوست${a.scheduledUntil ? ' حتى ' + a.scheduledUntil : ''}</span>` : `<span style="font-size:11px; color:var(--muted);">يتحدث تلقائياً مع مزامنة ميتا</span>`}
-            </div>
+            ${hasEng ? `<div style="font-size:12px; color:var(--muted); border-top:1px solid rgba(148,163,184,0.16); padding-top:6px;">🔥 تفاعل آخر بوست: 👍 ${fmtNum(a.lastPostLikes)} • 💬 ${fmtNum(a.lastPostComments)} • 🔁 ${fmtNum(a.lastPostShares)}</div>` : ''}
           </div>` : '';
 
-        const storiesHtml = ts ? `<div class="sub-strip">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong>📱 الاستوريهات</strong>
+        const storiesHtml = ts ? `<div class="sub-strip sec-stories">
+            <div class="sec-head">
+              <span>📱 الاستوريهات (FB + IG)</span>
               ${storyBadgeHTML(a)}
             </div>
-            ${liveStoriesBadgesHTML(a) ? `<div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">${liveStoriesBadgesHTML(a)} ${a.fbStoryCheckedAt ? `<span style="font-size:10px; color:var(--muted);">(${esc(a.fbStoryCheckedAt)})</span>` : ''}</div>` : ''}
-            <div style="font-size:11.5px; color:var(--muted);">جدولة يدوية حتى: <strong style="color:var(--text);">${a.storyScheduledUntil || 'غير محدد'}</strong></div>
-            ${IS_READONLY ? '' : `<button class="btn btn-purple btn-xs" style="width:100%;" onclick="openStoryModal('${a.id}')">📱 ستوري</button>`}
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              ${liveStoriesBadgesHTML(a) || `<span style="font-size:12px; color:var(--muted);">لم يُفحص اللايف بعد</span>`}
+              ${a.fbStoryCheckedAt ? `<span style="font-size:11px; color:var(--muted);">• فحص ${esc(a.fbStoryCheckedAt)}</span>` : ''}
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--muted);">
+              <span>جدولة يدوية حتى: <strong style="color:var(--text);">${a.storyScheduledUntil || 'غير محدد'}</strong></span>
+              ${IS_READONLY ? '' : `<button class="btn btn-purple btn-xs" onclick="openStoryModal('${a.id}')">📱 تحديث الاستوري</button>`}
+            </div>
           </div>` : '';
 
+        const quickLinks = metaQuickLinksHTML(a, { ads: false, suite: true, fb: true, ig: true });
+
         return `<div class="item-card ${stateCls}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <div class="acc-title-wrap" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">${avatarHTML(a)}<div><strong style="font-size:14.5px;">${esc(a.name)}</strong>${(!tp || !ts) ? `<div style="margin-top:2px;">${trackBadgeHTML(a)}</div>` : ''}</div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="acc-title-wrap" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
+              ${avatarHTML(a)}
+              <div style="min-width:0;">
+                <strong style="font-size:15.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong>
+                ${(!tp || !ts) ? `<div style="margin-top:3px;">${trackBadgeHTML(a)}</div>` : ''}
+              </div>
+            </div>
             ${reviewBtnHTML(a, true)}
           </div>
           ${postsHtml}
           ${storiesHtml}
+          ${quickLinks}
         </div>`;
       }).join('');
     }
@@ -2258,6 +2806,7 @@
       else if (ADS_FILTER === 'none') list = list.filter(a => (!a.dailyAdSpend || a.dailyAdSpend <= 0) && !a.adAccountId);
       if (q) list = list.filter(a => a.name.toLowerCase().includes(q));
       list.sort((a, b) => (alertCount(b) - alertCount(a)) || (safeDays(a.adDaysLeft) - safeDays(b.adDaysLeft)));
+
       const grid = document.getElementById('adsDashboardGrid');
       if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">مفيش حسابات في القسم ده.</div>`; return; }
 
@@ -2267,41 +2816,76 @@
       grid.innerHTML = list.map(a => {
         const rep = a.fbAdsReport || {};
         const cur = rep.currency || 'EGP';
-        const als = getAlerts(a), ac = alertCount(a);
+        const als = getAlerts(a);
+        const ac = alertCount(a);
         const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
         const pData = (rep.periods && rep.periods[ADS_PERIOD]) ? rep.periods[ADS_PERIOD] : null;
         const hasMeta = Boolean(a.adAccountId || rep.currency || camps.length > 0 || a.fbAdSpendToday > 0 || hasFundsBalance(rep) || rep.isPrepayAccount === true);
-        const stateCls = (als.some(x => x.level === 'danger') || (a.dailyAdSpend > 0 && a.adDaysLeft <= 0)) ? 'state-danger' : (ac > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft <= 2) ? 'state-warn' : 'state-ok');
-        const balBadge = a.dailyAdSpend > 0 ? `<span class="badge ${a.adDaysLeft <= 0 ? 'badge-danger' : (a.adDaysLeft <= 2 ? 'badge-warn' : 'badge-ok')}">${formatDaysAr(a.adDaysLeft)}</span>` : `<span class="badge badge-muted">بدون صرف تقديري</span>`;
+
+        const stateCls = (als.some(x => x.level === 'danger') || (a.dailyAdSpend > 0 && a.adDaysLeft <= 0))
+          ? 'state-danger'
+          : (ac > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft <= 2) ? 'state-warn' : 'state-ok');
+
+        const balBadge = a.dailyAdSpend > 0
+          ? `<span class="badge ${a.adDaysLeft <= 0 ? 'badge-danger' : (a.adDaysLeft <= 2 ? 'badge-warn' : 'badge-ok')}">${formatDaysAr(a.adDaysLeft)}</span>`
+          : `<span class="badge badge-muted">بدون صرف تقديري</span>`;
+
         const metaBalTxt = metaHeaderBalText(rep, cur);
 
+        const topCampsHtml = camps.length ? `<div class="mini-camps-wrap">
+          <div style="font-size:11.5px; color:var(--muted); font-weight:700;">📌 أبرز الحملات (${pName}):</div>
+          ${camps.slice(0, 2).map(c => {
+            const m = c[ADS_PERIOD] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, perThousand: false };
+            const dot = (c.silentStop || c.statusCode === 'WITH_ISSUES' || c.statusCode === 'DISAPPROVED') ? '🔴' : ((c.zeroResultsBurn || c.endingSoon || c.statusCode === 'LEARNING_LIMITED') ? '🟡' : '🟢');
+            const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${cur}${m.perThousand ? '/ألف' : ''}` : '—';
+            return `<div class="mini-camp-row" style="cursor:pointer;" onclick="openCampaignsModal('${a.id}')">
+              <span class="mini-camp-name">${dot} ${esc(c.name)}</span>
+              <span class="mini-camp-stats">
+                <strong style="color:var(--accent);">${Number(m.results || 0).toLocaleString()} ${esc(m.resultLabel || 'نتيجة')}</strong>
+                <span>•</span>
+                <strong style="color:#fcd34d;">${cprTxt}</strong>
+              </span>
+            </div>`;
+          }).join('')}
+          ${camps.length > 2 ? `<div style="font-size:11px; color:#93c5fd; cursor:pointer; font-weight:700;" onclick="openCampaignsModal('${a.id}')">+ ${camps.length - 2} حملات أخرى — افتح التقرير الكامل ⬅</div>` : ''}
+        </div>` : '';
+
+        const quickLinks = metaQuickLinksHTML(a, { ads: true, suite: true, fb: false, ig: false });
+
         return `<div class="item-card ${stateCls}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <div class="acc-title-wrap" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">${avatarHTML(a)}<strong style="font-size:14.5px;">${esc(a.name)}</strong></div>
-            <div style="display:flex; gap:5px; align-items:center;">${balBadge} ${reviewBtnHTML(a, true)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="acc-title-wrap" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">${avatarHTML(a)}<strong style="font-size:15.5px;">${esc(a.name)}</strong></div>
+            <div style="display:flex; gap:6px; align-items:center;">${balBadge} ${reviewBtnHTML(a, true)}</div>
           </div>
+
           ${ac > 0 ? `<div class="alert-pill" onclick="openCampaignsModal('${a.id}')"><span>🚨 ${ac} تنبيه إعلاني — ${esc((als[0] && als[0].title) || a.fbAdIssuesText)}</span><span>التفاصيل ⬅</span></div>` : ''}
+
           <div class="stat-box-3">
             <div><div class="stat-lbl">الصرف اليومي</div><div class="stat-val">${a.dailyAdSpend.toLocaleString()}</div></div>
             <div><div class="stat-lbl">المتبقي للعميل</div><div class="stat-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()}</div></div>
-            <div><div class="stat-lbl">تاريخ الفصل</div><div class="stat-val" style="font-size:11.5px;">${a.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, a.adDaysLeft) : '—'}</div></div>
+            <div><div class="stat-lbl">تاريخ الفصل</div><div class="stat-val" style="font-size:12.5px;">${a.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, a.adDaysLeft) : '—'}</div></div>
           </div>
+
           ${hasMeta ? `<div class="meta-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; flex-wrap:wrap; gap:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; flex-wrap:wrap; gap:6px;">
               <strong style="color:#93c5fd;">📡 ميتا (${pName}) ${rep.accountStatusAr ? '• ' + esc(rep.accountStatusAr) : ''}</strong>
-              ${metaBalTxt ? `<span style="color:var(--muted);">${esc(metaBalTxt)}</span>` : ''}
+              ${metaBalTxt ? `<span style="color:var(--muted); font-size:11.5px;">${esc(metaBalTxt)}</span>` : ''}
             </div>
             ${fundsStripHTML(a, rep, cur)}
             <div class="stat-box-4">
-              <div><div class="stat-lbl">إجمالي الصرف</div><div class="stat-val" style="color:#fff;">${Number(pData ? pData.spend : a.fbAdSpendToday).toLocaleString()} <span style="font-size:9px;">${cur}</span></div></div>
+              <div><div class="stat-lbl">إجمالي الصرف</div><div class="stat-val" style="color:#fff;">${Number(pData ? pData.spend : a.fbAdSpendToday).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
               <div><div class="stat-lbl">الوصول</div><div class="stat-val">${fmtNum(pData ? pData.reach : 0)}</div></div>
               <div><div class="stat-lbl">حملات نشطة</div><div class="stat-val" style="color:#93c5fd;">${a.fbActiveCampaigns}</div></div>
-              <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()}</div></div>
+              <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
             </div>
+            ${topCampsHtml}
           </div>` : ''}
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+
+          ${quickLinks}
+
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
             ${hasMeta ? `<button class="btn btn-blue btn-sm" style="flex:1.4;" onclick="openCampaignsModal('${a.id}')">📊 تقرير الحملات (${camps.length})</button>` : ''}
-            ${IS_READONLY ? '' : `<button class="btn btn-warn btn-sm" style="flex:1;" onclick="promptRecharge('${a.id}')">💳 شحن</button><button class="btn btn-secondary btn-sm" style="flex:0.8;" onclick="promptEditDailySpend('${a.id}')">✏️ الصرف</button>`}
+            ${IS_READONLY ? '' : `<button class="btn btn-warn btn-sm" style="flex:1;" onclick="promptRecharge('${a.id}')">💳 شحن</button><button class="btn btn-secondary btn-sm" style="flex:0.85;" onclick="promptEditDailySpend('${a.id}')">✏️ الصرف</button>`}
           </div>
         </div>`;
       }).join('');
@@ -2336,6 +2920,8 @@
       document.getElementById('campModalSub').textContent = `${a.adAccountId || ''} • الحالة: ${rep.accountStatusAr || 'نشط'} • العملة: ${cur}${subExtra.length ? ' • ' + subExtra.join(' • ') : ''}`;
       document.getElementById('campModalReviewWrap').innerHTML = reviewBtnHTML(a, false);
       document.getElementById('campModalSyncedAt').textContent = rep.syncedAt ? ('آخر سحب: ' + rep.syncedAt) : '';
+      const qlEl = document.getElementById('campModalQuickLinks');
+      if (qlEl) qlEl.innerHTML = metaQuickLinksHTML(a, { ads: true, suite: true, fb: false, ig: false });
       document.querySelectorAll('#campModalPeriodTabs .seg-btn').forEach(b => b.classList.toggle('active-blue', b.dataset.period === CAMP_MODAL_PERIOD));
 
       let balLbl = rep.isPrepayAccount === false ? 'مستحق ميتا (آجل)' : 'رصيد/مستحق ميتا';
@@ -2824,36 +3410,123 @@
       if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || (a.igUsername && a.igUsername.toLowerCase().includes(q)));
 
       const grid = document.getElementById('sub-acc-list');
+      syncAccViewButtons();
       if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">مفيش حسابات مطابقة.</div>`; return; }
 
       grid.innerHTML = list.map(a => {
         const tp = isTrackPosts(a), ts = isTrackStories(a), td = isTrackAds(a);
+        const rep = a.fbAdsReport || {};
+        const cur = rep.currency || 'EGP';
+        const ac = alertCount(a);
+        const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+        const openTasks = countAccountOpenTasks(a.name);
+
+        const isDanger = (td && (ac > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 0)))
+          || (tp && a.status === 'متأخر - انشر فوراً')
+          || (ts && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a)));
+        const isWarn = (tp && a.status === 'مطلوب النهاردة')
+          || (ts && isStorySoon(a))
+          || (td && a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2);
+        const stateCls = isDanger ? 'state-danger' : (isWarn ? 'state-warn' : 'state-ok');
+        const pubCls = a.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (a.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok');
+
         const pills = [];
         const scopeBadge = trackBadgeHTML(a);
         if (scopeBadge) pills.push(scopeBadge);
         if (a.fbFollowers > 0) pills.push(`<span class="badge badge-blue">👥 FB: ${fmtNum(a.fbFollowers)}</span>`);
         if (a.igUsername) pills.push(`<span class="badge badge-pink">📸 @${esc(a.igUsername)} (${fmtNum(a.igFollowers)})</span>`);
-        if (tp && (a.lastPostLikes > 0 || a.lastPostComments > 0 || a.lastPostShares > 0)) pills.push(`<span class="badge badge-muted">👍 ${fmtNum(a.lastPostLikes)} • 💬 ${fmtNum(a.lastPostComments)} • 🔁 ${fmtNum(a.lastPostShares)}</span>`);
-        const pubCls = a.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (a.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok');
-
-        const metaCells = [];
-        if (tp) metaCells.push(`<div>النشر: <span class="badge ${pubCls}">${esc(a.status || '—')}</span></div>`);
-        if (ts) metaCells.push(`<div>الاستوري: ${storyBadgeHTML(a)}</div>`);
-        if (td) metaCells.push(`<div>إعلانات: <strong style="color:var(--accent);">${a.currentAdBalance.toLocaleString()} ج.م</strong></div>`);
-        if (IS_READONLY) {
-          if (tp) metaCells.push(`<div>الماتريال: <strong style="color:var(--text);">${a.materialLeft}</strong></div>`);
-        } else {
-          metaCells.push(`<div>ليا / عليا: <strong style="color:var(--text);">${a.moneyForMe.toLocaleString()} / ${a.moneyOnMe.toLocaleString()}</strong></div>`);
+        if (openTasks > 0) pills.push(`<span class="badge badge-warn">📌 ${openTasks} مهمة مفتوحة</span>`);
+        if (tp && (a.lastPostLikes > 0 || a.lastPostComments > 0 || a.lastPostShares > 0)) {
+          pills.push(`<span class="badge badge-muted">👍 ${fmtNum(a.lastPostLikes)} • 💬 ${fmtNum(a.lastPostComments)} • 🔁 ${fmtNum(a.lastPostShares)}</span>`);
         }
 
-        return `<div class="item-card" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <div class="acc-title-wrap">${avatarHTML(a)}<strong style="font-size:14.5px;">${esc(a.name)}</strong></div>
+        const quickLinks = metaQuickLinksHTML(a);
+
+        if (ACC_VIEW_MODE === 'compact') {
+          const metaCells = [];
+          if (tp) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">النشر</span><span class="acc-kv-val"><span class="badge ${pubCls}">${esc(a.status || '—')}</span></span></div>`);
+          if (ts) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">الاستوري</span><span class="acc-kv-val">${storyBadgeHTML(a)}</span></div>`);
+          if (td) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">المتبقي للعميل</span><span class="acc-kv-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()} ج.م</span></div>`);
+          if (td && hasFundsBalance(rep)) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">رصيد Funds</span><span class="acc-kv-val" style="color:#5eead4;">${Number(rep.fundsBalance).toLocaleString()} ${esc(cur)}</span></div>`);
+          if (!IS_READONLY) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">ليا / عليا</span><span class="acc-kv-val">${a.moneyForMe.toLocaleString()} / ${a.moneyOnMe.toLocaleString()}</span></div>`);
+
+          return `<div class="item-card ${stateCls}" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="acc-title-wrap">${avatarHTML(a)}<strong style="font-size:15.5px;">${esc(a.name)}</strong></div>
+              ${reviewBtnHTML(a, true)}
+            </div>
+            ${pills.length ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">${pills.join('')}</div>` : ''}
+            <div class="acc-kv-grid">${metaCells.join('')}</div>
+            ${quickLinks}
+          </div>`;
+        }
+
+        const postsSec = tp ? `<div class="sub-strip sec-posts">
+          <div class="sec-head">
+            <span>📝 النشر والمحتوى</span>
+            <span class="badge ${pubCls}">${esc(a.status || 'غير محدد')}</span>
+          </div>
+          <div class="acc-kv-grid cols-3">
+            <div class="acc-kv"><span class="acc-kv-lbl">آخر نشر</span><span class="acc-kv-val">${a.lastPublish || '—'}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">القادم</span><span class="acc-kv-val">${a.nextPublish || '—'}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">المعدل</span><span class="acc-kv-val">${a.rateDays > 0 ? 'كل ' + a.rateDays + ' يوم' : '—'}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">الماتريال</span><span class="acc-kv-val" style="color:${a.materialLeft <= 3 ? '#f87171' : 'var(--text)'};">${a.materialLeft}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">التصوير</span><span class="acc-kv-val">${esc(a.shooting || '—')}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">مجدول</span><span class="acc-kv-val" style="color:${a.scheduledPostsCount > 0 ? '#7dd3fc' : 'var(--muted)'};">${a.scheduledPostsCount > 0 ? a.scheduledPostsCount + (a.scheduledUntil ? ' (' + a.scheduledUntil + ')' : '') : '0'}</span></div>
+          </div>
+        </div>` : '';
+
+        const storiesSec = ts ? `<div class="sub-strip sec-stories">
+          <div class="sec-head">
+            <span>📱 الاستوريهات</span>
+            ${storyBadgeHTML(a)}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            ${liveStoriesBadgesHTML(a) || `<span style="font-size:12px; color:var(--muted);">لم يُفحص اللايف بعد</span>`}
+            ${a.fbStoryCheckedAt ? `<span style="font-size:11px; color:var(--muted);">(${esc(a.fbStoryCheckedAt)})</span>` : ''}
+          </div>
+          <div style="font-size:12px; color:var(--muted);">جدولة يدوية حتى: <strong style="color:var(--text);">${a.storyScheduledUntil || 'غير محدد'}</strong></div>
+        </div>` : '';
+
+        const adsSec = td ? `<div class="sub-strip sec-ads">
+          <div class="sec-head">
+            <span>💳 الإعلانات الممولة</span>
+            ${ac > 0 ? `<span class="badge badge-danger" onclick="event.stopPropagation(); openCampaignsModal('${a.id}');">🚨 ${ac} تنبيه</span>` : `<span class="badge badge-blue">${a.fbActiveCampaigns} حملة نشطة</span>`}
+          </div>
+          ${fundsStripHTML(a, rep, cur)}
+          <div class="acc-kv-grid cols-3">
+            <div class="acc-kv"><span class="acc-kv-lbl">المتبقي للعميل</span><span class="acc-kv-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">الصرف/يوم</span><span class="acc-kv-val">${a.dailyAdSpend.toLocaleString()}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">تاريخ الفصل</span><span class="acc-kv-val" style="font-size:12px;">${a.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, a.adDaysLeft) : '—'}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">صرف اليوم (ميتا)</span><span class="acc-kv-val">${Number(a.fbAdSpendToday || 0).toLocaleString()} ${esc(cur)}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">الميزانية/يوم</span><span class="acc-kv-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()} ${esc(cur)}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">الحالة</span><span class="acc-kv-val" style="font-size:12px;">${esc(rep.accountStatusAr || (a.adAccountId ? 'مربوط' : 'يدوي'))}</span></div>
+          </div>
+        </div>` : '';
+
+        const finNotesSec = (!IS_READONLY || a.notes) ? `<div class="sub-strip sec-fin">
+          ${!IS_READONLY ? `<div class="acc-kv-grid">
+            <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس ليا</span><span class="acc-kv-val" style="color:#86efac;">${a.moneyForMe.toLocaleString()} ج.م</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس عليا</span><span class="acc-kv-val" style="color:#fca5a5;">${a.moneyOnMe.toLocaleString()} ج.م</span></div>
+          </div>` : ''}
+          ${a.notes ? `<div style="font-size:12.5px; color:var(--text); ${!IS_READONLY ? 'border-top:1px solid rgba(148,163,184,0.16); padding-top:6px;' : ''}">🗒️ ${esc(a.notes)}</div>` : ''}
+        </div>` : '';
+
+        return `<div class="item-card ${stateCls}" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="acc-title-wrap">${avatarHTML(a)}<strong style="font-size:16px;">${esc(a.name)}</strong></div>
             ${reviewBtnHTML(a, true)}
           </div>
-          ${pills.length ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">${pills.join('')}</div>` : ''}
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:var(--muted);">
-            ${metaCells.join('')}
+          ${pills.length ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${pills.join('')}</div>` : ''}
+          ${postsSec}
+          ${storiesSec}
+          ${adsSec}
+          ${finNotesSec}
+          ${quickLinks}
+          <div style="display:flex; gap:7px; flex-wrap:wrap; padding-top:4px; border-top:1px solid rgba(148,163,184,0.14);">
+            <button type="button" class="btn btn-secondary btn-xs" style="flex:1;" onclick="event.stopPropagation(); openAccountModal('${a.id}','summary');">📂 التفاصيل الكاملة</button>
+            ${(td && (a.adAccountId || camps.length > 0)) ? `<button type="button" class="btn btn-blue btn-xs" style="flex:1;" onclick="event.stopPropagation(); openCampaignsModal('${a.id}');">📊 الحملات (${camps.length})</button>` : ''}
+            ${IS_READONLY ? '' : `<button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); openTimerForAccount('${a.id}');">⏱ مؤقت</button>`}
           </div>
         </div>`;
       }).join('');
@@ -2926,36 +3599,77 @@
 
       if (acc) {
         const rep = acc.fbAdsReport || {};
+        const cur = rep.currency || 'EGP';
         const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
         const ac = alertCount(acc);
         const tp = isTrackPosts(acc), ts = isTrackStories(acc), td = isTrackAds(acc);
         const canSyncAcc = (acc.pageId && (tp || ts)) || (acc.adAccountId && td) || Boolean(acc.pageId);
         const scopeBadge = trackBadgeHTML(acc);
+        const quickLinks = metaQuickLinksHTML(acc);
+
         document.getElementById('modalSummaryBody').innerHTML = `
-          ${(td && ac > 0) ? `<div class="alert-pill" style="margin-bottom:10px;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');"><span>🚨 يوجد ${ac} تنبيه إعلاني — اضغط لفتح تقرير الحملات</span><span>📊 فتح</span></div>` : ''}
-          ${tp ? `<div class="stat-box-3" style="margin-bottom:10px;">
-            <div><div class="stat-lbl">حالة النشر</div><div class="stat-val" style="font-size:12px;">${esc(acc.status || '—')}</div></div>
-            <div><div class="stat-lbl">آخر نشر / القادم</div><div class="stat-val" style="font-size:11.5px;">${acc.lastPublish || '—'} / ${acc.nextPublish || '—'}</div></div>
-            <div><div class="stat-lbl">الماتريال / التصوير</div><div class="stat-val" style="font-size:12px;">${acc.materialLeft} • ${esc(acc.shooting || '—')}</div></div>
-          </div>` : (td ? `<div class="stat-box-3" style="margin-bottom:10px;">
-            <div><div class="stat-lbl">الصرف اليومي</div><div class="stat-val">${acc.dailyAdSpend.toLocaleString()}</div></div>
-            <div><div class="stat-lbl">المتبقي للعميل</div><div class="stat-val" style="color:var(--accent);">${acc.currentAdBalance.toLocaleString()}</div></div>
-            <div><div class="stat-lbl">الحملات النشطة</div><div class="stat-val" style="color:#93c5fd;">${acc.fbActiveCampaigns}</div></div>
-          </div>` : '')}
-          <div class="sub-strip" style="margin-bottom:10px;">
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${(td && ac > 0) ? `<div class="alert-pill" style="margin-bottom:12px;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');"><span>🚨 يوجد ${ac} تنبيه إعلاني — اضغط لفتح تقرير الحملات</span><span>📊 فتح</span></div>` : ''}
+
+          <div class="sub-strip" style="margin-bottom:12px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               ${scopeBadge}
-              ${td ? fundsBadgeHTML(acc, rep, rep.currency || 'EGP') : ''}
               ${acc.fbFollowers > 0 ? `<span class="badge badge-blue">👥 FB: ${acc.fbFollowers.toLocaleString()}</span>` : ''}
               ${acc.igUsername ? `<span class="badge badge-pink">📸 @${esc(acc.igUsername)} (${acc.igFollowers.toLocaleString()})</span>` : ''}
-              ${(tp && acc.scheduledPostsCount > 0) ? `<span class="badge badge-purple">📅 مجدول ${acc.scheduledPostsCount} بوست حتى ${acc.scheduledUntil || '—'}</span>` : ''}
-              ${ts ? liveStoriesBadgesHTML(acc) : ''}
-              ${ts ? storyBadgeHTML(acc) : ''}
+              ${(tp && (acc.lastPostLikes > 0 || acc.lastPostComments > 0 || acc.lastPostShares > 0)) ? `<span class="badge badge-muted">🔥 تفاعل آخر بوست: 👍 ${acc.lastPostLikes.toLocaleString()} • 💬 ${acc.lastPostComments.toLocaleString()} • 🔁 ${acc.lastPostShares.toLocaleString()}</span>` : ''}
             </div>
-            ${(tp && (acc.lastPostLikes > 0 || acc.lastPostComments > 0 || acc.lastPostShares > 0)) ? `<div style="font-size:11.5px; color:var(--muted);">🔥 تفاعل آخر بوست: 👍 ${acc.lastPostLikes.toLocaleString()} • 💬 ${acc.lastPostComments.toLocaleString()} • 🔁 ${acc.lastPostShares.toLocaleString()}</div>` : ''}
-            ${acc.notes ? `<div style="font-size:12px; color:var(--text); border-top:1px solid var(--border); padding-top:6px;">📝 ${esc(acc.notes)}</div>` : ''}
+            ${quickLinks ? `<div style="padding-top:6px; border-top:1px solid rgba(148,163,184,0.16);"><div style="font-size:11px; color:var(--muted); margin-bottom:5px; font-weight:700;">🔗 فتح مباشر على ميتا:</div>${quickLinks}</div>` : ''}
           </div>
-          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+
+          ${tp ? `<div class="sub-strip sec-posts" style="margin-bottom:12px;">
+            <div class="sec-head">
+              <span>📝 النشر والمحتوى</span>
+              <span class="badge ${acc.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (acc.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok')}">${esc(acc.status || 'غير محدد')}</span>
+            </div>
+            <div class="acc-kv-grid cols-3">
+              <div class="acc-kv"><span class="acc-kv-lbl">آخر نشر</span><span class="acc-kv-val">${acc.lastPublish || '—'}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">النشر القادم</span><span class="acc-kv-val">${acc.nextPublish || '—'}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">معدل النشر</span><span class="acc-kv-val">${acc.rateDays > 0 ? 'كل ' + acc.rateDays + ' يوم' : '—'}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">الماتريال المتبقية</span><span class="acc-kv-val" style="color:${acc.materialLeft <= 3 ? '#f87171' : 'var(--text)'};">${acc.materialLeft}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">حالة التصوير</span><span class="acc-kv-val">${esc(acc.shooting || '—')}</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">البوستات المجدولة</span><span class="acc-kv-val" style="color:${acc.scheduledPostsCount > 0 ? '#7dd3fc' : 'var(--muted)'};">${acc.scheduledPostsCount > 0 ? acc.scheduledPostsCount + (acc.scheduledUntil ? ' حتى ' + acc.scheduledUntil : '') : '0'}</span></div>
+            </div>
+          </div>` : ''}
+
+          ${ts ? `<div class="sub-strip sec-stories" style="margin-bottom:12px;">
+            <div class="sec-head">
+              <span>📱 الاستوريهات</span>
+              ${storyBadgeHTML(acc)}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              ${liveStoriesBadgesHTML(acc) || `<span style="font-size:12px; color:var(--muted);">لم يُفحص اللايف بعد</span>`}
+              ${acc.fbStoryCheckedAt ? `<span style="font-size:11.5px; color:var(--muted);">• فحص ${esc(acc.fbStoryCheckedAt)}</span>` : ''}
+            </div>
+            <div style="font-size:12.5px; color:var(--muted);">جدولة يدوية حتى: <strong style="color:var(--text);">${acc.storyScheduledUntil || 'غير محدد'}</strong></div>
+          </div>` : ''}
+
+          ${td ? `<div class="sub-strip sec-ads" style="margin-bottom:12px;">
+            <div class="sec-head">
+              <span>💳 الإعلانات الممولة ورصيد ميتا</span>
+              <span class="badge badge-blue">${acc.fbActiveCampaigns} حملة نشطة</span>
+            </div>
+            ${fundsStripHTML(acc, rep, cur)}
+            <div class="stat-box-4">
+              <div><div class="stat-lbl">المتبقي للعميل</div><div class="stat-val" style="color:var(--accent);">${acc.currentAdBalance.toLocaleString()}</div></div>
+              <div><div class="stat-lbl">الصرف/يوم</div><div class="stat-val">${acc.dailyAdSpend.toLocaleString()}</div></div>
+              <div><div class="stat-lbl">تاريخ الفصل</div><div class="stat-val" style="font-size:12.5px;">${acc.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, acc.adDaysLeft) : '—'}</div></div>
+              <div><div class="stat-lbl">صرف اليوم (ميتا)</div><div class="stat-val">${Number(acc.fbAdSpendToday || 0).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${esc(cur)}</span></div></div>
+            </div>
+          </div>` : ''}
+
+          ${(!IS_READONLY || acc.notes) ? `<div class="sub-strip sec-fin" style="margin-bottom:12px;">
+            ${!IS_READONLY ? `<div class="acc-kv-grid">
+              <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس ليا</span><span class="acc-kv-val" style="color:#86efac;">${acc.moneyForMe.toLocaleString()} ج.م</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس عليا</span><span class="acc-kv-val" style="color:#fca5a5;">${acc.moneyOnMe.toLocaleString()} ج.م</span></div>
+            </div>` : ''}
+            ${acc.notes ? `<div style="font-size:13px; color:var(--text); ${!IS_READONLY ? 'border-top:1px solid rgba(148,163,184,0.16); padding-top:6px;' : ''}">🗒️ ${esc(acc.notes)}</div>` : ''}
+          </div>` : ''}
+
+          <div class="profile-action-bar">
             ${(td && (acc.adAccountId || camps.length > 0)) ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');">📊 تقرير الحملات (${camps.length})</button>` : ''}
             ${IS_READONLY ? '' : `${canSyncAcc ? `<button class="btn btn-secondary btn-sm" onclick="syncSingleAccount('${acc.id}', 'account')">🔄 مزامنة الأكونت</button>` : ''}<button class="btn btn-primary btn-sm" onclick="openTimerForAccount('${acc.id}')">⏱ بدء العمل</button>${ts ? `<button class="btn btn-purple btn-sm" onclick="openStoryModal('${acc.id}')">📱 ستوري</button>` : ''}${td ? `<button class="btn btn-warn btn-sm" onclick="closeAccountModal(); promptRecharge('${acc.id}');">💳 شحن</button>` : ''}${tp ? `<button class="btn btn-secondary btn-sm" onclick="if(confirm('تسجيل نشر يدوي اليوم وخصم -1 من الماتريال؟')){ closeAccountModal(); markPublished('${acc.id}'); }">📝 نشر يدوي</button>` : ''}`}
           </div>`;
@@ -3817,7 +4531,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V8.6</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V9.0</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -4029,7 +4743,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V8.6',
+          appVersion: 'V9.0',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
