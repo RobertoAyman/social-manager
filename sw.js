@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smm-pwa-v1';
+const CACHE_NAME = 'smm-pwa-v8-5';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // Network-first for API calls and external resources
   if (url.origin !== self.location.origin) {
     event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
     return;
