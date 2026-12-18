@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>مدير حسابات السوشيال ميديا V8.5</title>
+  <title>مدير حسابات السوشيال ميديا V8.6</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -418,7 +418,7 @@
     .wheel-opt-lbl input { width: auto; margin: 0; accent-color: var(--accent); cursor: pointer; }
     .wheel-count-hint { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .wheel-empty-actions { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-    /* V8.5: Persistent Error Box */
+    /* V8.6: Persistent Error Box */
     .fatal-error-box {
       background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55);
       border-radius: 12px; padding: 13px 14px; margin-bottom: 14px; color: #fecaca;
@@ -429,7 +429,7 @@
       background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 8px; padding: 8px 10px; word-break: break-word; white-space: pre-wrap; margin: 6px 0 10px;
     }
-    /* V8.5: Meta Prepaid Funds Strip */
+    /* V8.6: Meta Prepaid Funds Strip */
     .funds-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       padding: 7px 10px; border-radius: 9px; font-size: 12px;
@@ -448,7 +448,7 @@
     .funds-strip.is-warn .funds-val { color: #fcd34d; }
     .funds-strip.is-danger .funds-val { color: #f87171; }
     .funds-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
-    /* V8.5: WhatsApp Report Builder Checklist Modal */
+    /* V8.6: WhatsApp Report Builder Checklist Modal */
     .wa-checklist {
       display: flex; flex-direction: column; gap: 6px;
       max-height: 270px; overflow-y: auto; padding: 2px 1px; margin-bottom: 10px;
@@ -482,6 +482,27 @@
       resize: vertical; white-space: pre-wrap;
     }
     .wa-sec-title { font-size: 11.5px; color: var(--muted); font-weight: 700; margin: 6px 0 5px; }
+    /* V8.6: Full JSON Backup & Migration Modal */
+    .json-stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0;
+    }
+    @media (max-width: 480px) { .json-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .json-stat-box {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 7px; text-align: center;
+    }
+    .json-stat-num { font-size: 18px; font-weight: 800; color: var(--accent); line-height: 1.2; }
+    .json-stat-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .json-mode-opt {
+      display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px;
+      border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2);
+      cursor: pointer; margin-bottom: 7px; transition: 0.15s;
+    }
+    .json-mode-opt input { width: auto; margin: 3px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+    .json-mode-opt.is-selected { border-color: rgba(20, 184, 166, 0.65); background: rgba(20, 184, 166, 0.1); }
+    .json-mode-opt.is-danger.is-selected { border-color: rgba(239, 68, 68, 0.6); background: var(--danger-bg); }
+    details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+    details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -537,7 +558,7 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div>
-        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V8.5</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span></h1>
+        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V8.6</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span></h1>
         <div class="sub" id="todayLabel">جاري التحميل...</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -807,7 +828,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V8.5)</h2></div>
+          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V8.6)</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -854,12 +875,31 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">📥 استيراد من جوجل شيت (CSV) ونسخ احتياطي</h2></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="file" id="csvImportFile" accept=".csv" style="flex:1; min-width:200px;" />
-            <button class="btn btn-primary btn-sm" onclick="importAccountsFromCSV()">📥 استيراد CSV</button>
-            <button class="btn btn-secondary btn-sm" onclick="exportBackupJSON()">💾 تصدير JSON</button>
+          <div class="card-header">
+            <h2 class="card-title">📦 نقل البيانات والنسخ الاحتياطي الكامل (JSON)</h2>
+            <span class="badge badge-ok">موصى به</span>
           </div>
+          <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V8.6</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+          </p>
+          <label class="checkbox-row" style="margin-bottom:10px;">
+            <input type="checkbox" id="chkExportIncludeToken" />
+            <span>🔐 تضمين Meta Access Token عند التصدير (اختياري — احتفظ بالملف سري)</span>
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <button type="button" class="btn btn-ok btn-sm" onclick="exportBackupJSON()">💾 تصدير نسخة JSON كاملة</button>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="file" id="jsonImportFile" accept=".json,application/json" style="flex:1; min-width:200px;" onchange="onPickJsonFile(this)" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerJsonImportPreview()">📥 استيراد JSON</button>
+          </div>
+          <details class="csv-legacy-box">
+            <summary>استيراد قديم من CSV (حسابات فقط — قد يكرّر الصفوف أو يلخبط الأعمدة)</summary>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px;">
+              <input type="file" id="csvImportFile" accept=".csv" style="flex:1; min-width:200px;" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="importAccountsFromCSV()">📥 استيراد CSV</button>
+            </div>
+          </details>
         </div>
       </section>
     </div>
@@ -1212,7 +1252,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 8: منشئ تقرير الواتساب (V8.5) ================= -->
+  <!-- ================= MODAL 8: منشئ تقرير الواتساب (V8.6) ================= -->
   <div id="waBuilderModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeWaBuilderModal()">
     <div class="modal" style="max-width:560px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -1257,6 +1297,43 @@
       </div>
 
       <textarea id="waPreviewText" class="wa-preview-box hidden" readonly dir="auto" placeholder="هتظهر هنا معاينة الرسالة..."></textarea>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 9: معاينة واستيراد JSON الكامل (V8.6) ================= -->
+  <div id="jsonImportModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeJsonImportModal()">
+    <div class="modal" style="max-width:480px;">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div>
+          <h2 class="card-title">📦 استيراد نسخة JSON كاملة</h2>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="jiSourceMeta">—</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeJsonImportModal()">✕</button>
+      </div>
+
+      <div class="json-stats-grid" id="jiStatsGrid"></div>
+      <div id="jiExtraBadges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+
+      <div style="font-size:12px; font-weight:800; margin-bottom:6px;">اختار طريقة الاستيراد:</div>
+      <label class="json-mode-opt is-danger is-selected" id="jiModeReplaceLbl">
+        <input type="radio" name="jiMode" value="replace" checked onchange="onJiModeChange()" />
+        <div>
+          <div style="font-size:12.5px; font-weight:800; color:#fecaca;">🔄 استبدال كامل (مطابق للملف بالظبط)</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">بيمسح البيانات الحالية (بما فيها أي صفوف غلط من CSV) وبيحط نسخة الملف كاملة زي ما هي بالظبط.</div>
+        </div>
+      </label>
+      <label class="json-mode-opt" id="jiModeMergeLbl">
+        <input type="radio" name="jiMode" value="merge" onchange="onJiModeChange()" />
+        <div>
+          <div style="font-size:12.5px; font-weight:800;">➕ دمج ذكي (بدون حذف)</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">بيحدّث الأكونتات المتطابقة بالاسم أو Page ID ويضيف الجديد بس من غير ما يمسح أي بيانات موجودة.</div>
+        </div>
+      </label>
+
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="confirmRunJsonImport()">🚀 تنفيذ الاستيراد</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeJsonImportModal()">إلغاء</button>
+      </div>
     </div>
   </div>
 
@@ -2109,7 +2186,7 @@
     function setAdsPeriod(p, btn) { ADS_PERIOD = p; document.querySelectorAll('#adsPeriodTabs .seg-btn').forEach(b => b.classList.remove('active-blue')); if (btn) btn.classList.add('active-blue'); renderAdsDashboard(); }
     function setAdsFilter(f, btn) { ADS_FILTER = f; document.querySelectorAll('#adsFilterChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderAdsDashboard(); }
 
-    // ====== V8.5: Meta Funds Display Helpers ======
+    // ====== V8.6: Meta Funds Display Helpers ======
     function hasFundsBalance(rep) {
       return Boolean(rep && rep.fundsBalance !== null && rep.fundsBalance !== undefined && isFinite(Number(rep.fundsBalance)));
     }
@@ -2336,7 +2413,7 @@
       catch (e) { prompt('انسخ التقرير يدوياً:', text); }
       document.body.removeChild(ta);
     }
-    // ====== V8.5: Multi-Account WhatsApp Report Builder ======
+    // ====== V8.6: Multi-Account WhatsApp Report Builder ======
     const WA_LAST_SEL_KEY = 'SMM_WA_LAST_SEL_V85';
     let WA_SELECTED_KEYS = new Set();
     let WA_PERIOD = 'today';
@@ -3660,10 +3737,542 @@
       try { const { error } = await sb.from('accounts').insert(toInsert); if (error) throw error; input.value = ''; await loadAllData(); showToast(`✅ تم استيراد ${toInsert.length} حساب`); }
       catch (err) { setLoading(false); showToast('خطأ في الاستيراد: ' + err.message); }
     }
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), accounts: APP_DATA.accounts, tasks: APP_DATA.tasks, archivedTasks: APP_DATA.archivedTasks }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `social-media-backup-${APP_DATA.today}.json`; a.click();
+    // ====== V8.6: Full JSON Export/Import Preview & Helpers ======
+    let PENDING_JSON_BACKUP = null;
+
+    function triggerDownloadJson(filename, jsonText) {
+      const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
     }
+
+    function normalizeJsonDateClient(val) {
+      if (!val) return '';
+      const m = String(val).trim().match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+    }
+
+    function boolFromAnyClient(val, fallback) {
+      if (val === true || val === false) return val;
+      if (val === null || val === undefined || val === '') return Boolean(fallback);
+      const s = String(val).trim().toLowerCase();
+      if (s === 'نعم' || s === 'true' || s === '1' || s === 'yes' || s === 'on') return true;
+      if (s === 'لا' || s === 'false' || s === '0' || s === 'no' || s === 'off') return false;
+      return Boolean(fallback);
+    }
+
+    function onJiModeChange() {
+      const checked = document.querySelector('input[name="jiMode"]:checked');
+      const mode = checked ? checked.value : 'replace';
+      const rLbl = document.getElementById('jiModeReplaceLbl');
+      const mLbl = document.getElementById('jiModeMergeLbl');
+      if (rLbl) rLbl.classList.toggle('is-selected', mode === 'replace');
+      if (mLbl) mLbl.classList.toggle('is-selected', mode === 'merge');
+    }
+
+    function closeJsonImportModal() {
+      document.getElementById('jsonImportModal').classList.add('hidden');
+      PENDING_JSON_BACKUP = null;
+    }
+
+    function openJsonImportPreview(parsed) {
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.accounts)) {
+        showToast('⚠️ الملف ده مش نسخة احتياطية صالحة (مفيش قائمة accounts)');
+        return;
+      }
+      const accs = parsed.accounts.filter(a => a && String(a.name || '').trim());
+      const tasks = Array.isArray(parsed.tasks) ? parsed.tasks.filter(t => t && (String(t.accountName || t.account_name || '').trim() || String(t.details || '').trim())) : [];
+      const arch = Array.isArray(parsed.archivedTasks) ? parsed.archivedTasks.filter(t => t && (String(t.accountName || t.account_name || '').trim() || String(t.details || '').trim())) : [];
+      const side = Array.isArray(parsed.sideTasks) ? parsed.sideTasks.filter(s => s && String(s.title || '').trim()) : [];
+      const settings = (parsed.settings && typeof parsed.settings === 'object') ? parsed.settings : {};
+      const hasTok = Boolean(settings.fbAccessToken && String(settings.fbAccessToken).trim() && String(settings.fbAccessToken).trim() !== 'محفوظ في Script Properties');
+
+      PENDING_JSON_BACKUP = {
+        format: parsed.format || 'LEGACY_JSON',
+        schemaVersion: parsed.schemaVersion || 0,
+        source: parsed.source || 'غير معروف',
+        exportedAt: parsed.exportedAt || '',
+        today: parsed.today || APP_DATA.today,
+        accounts: accs,
+        tasks: tasks,
+        archivedTasks: arch,
+        sideTasks: side,
+        settings: settings
+      };
+
+      const srcLabel = PENDING_JSON_BACKUP.source === 'google_sheets' ? 'Google Sheets' : (PENDING_JSON_BACKUP.source === 'github_pwa' ? 'GitHub + Supabase' : 'ملف JSON قديم');
+      const expDate = PENDING_JSON_BACKUP.exportedAt ? String(PENDING_JSON_BACKUP.exportedAt).slice(0, 16).replace('T', ' ') : '—';
+      document.getElementById('jiSourceMeta').textContent = `المصدر: ${srcLabel} • تاريخ التصدير: ${expDate}`;
+
+      document.getElementById('jiStatsGrid').innerHTML = `
+        <div class="json-stat-box"><div class="json-stat-num">${accs.length}</div><div class="json-stat-lbl">أكونت</div></div>
+        <div class="json-stat-box"><div class="json-stat-num">${tasks.length}</div><div class="json-stat-lbl">مهمة يومية</div></div>
+        <div class="json-stat-box"><div class="json-stat-num">${arch.length}</div><div class="json-stat-lbl">مهمة مؤرشفة</div></div>
+        <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
+
+      const badges = [];
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V8.6</span>');
+      else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
+      if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
+      if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
+      document.getElementById('jiExtraBadges').innerHTML = badges.join('');
+
+      const rInput = document.querySelector('input[name="jiMode"][value="replace"]');
+      if (rInput) rInput.checked = true;
+      onJiModeChange();
+      document.getElementById('jsonImportModal').classList.remove('hidden');
+    }
+
+    async function onPickJsonFile(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      try {
+        const text = await input.files[0].text();
+        const parsed = JSON.parse(text);
+        openJsonImportPreview(parsed);
+      } catch (e) {
+        showToast('⚠️ تعذّر قراءة ملف JSON: تأكد إنه ملف سليم');
+      }
+    }
+
+    function triggerJsonImportPreview() {
+      const inp = document.getElementById('jsonImportFile');
+      if (!inp || !inp.files || !inp.files[0]) {
+        showToast('اختار ملف .json الأول');
+        return;
+      }
+      onPickJsonFile(inp);
+    }
+
+    async function fetchAllSbRows(table, opts) {
+      const pageSize = 500;
+      let from = 0;
+      let out = [];
+      for (let step = 0; step < 40; step++) {
+        let q = sb.from(table).select('*');
+        if (opts && opts.eq) {
+          opts.eq.forEach(pair => { q = q.eq(pair[0], pair[1]); });
+        }
+        if (opts && opts.orderCol) q = q.order(opts.orderCol, { ascending: Boolean(opts.asc) });
+        const { data, error } = await q.range(from, from + pageSize - 1);
+        if (error) return { data: null, error };
+        if (!data || !data.length) break;
+        out = out.concat(data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return { data: out, error: null };
+    }
+
+    async function insertSbInChunks(table, rows, chunkSize) {
+      const size = chunkSize || 100;
+      for (let i = 0; i < rows.length; i += size) {
+        const chunk = rows.slice(i, i + size);
+        const { error } = await sb.from(table).insert(chunk);
+        if (error) throw error;
+      }
+    }
+
+    function mapBackupAccountToDb(acc, today) {
+      const rawBaseBal = (acc.adBalance !== undefined && acc.adBalance !== null && acc.adBalance !== '')
+        ? acc.adBalance
+        : (acc.ad_balance !== undefined ? acc.ad_balance : (acc.currentAdBalance || 0));
+      const baseBal = Number(rawBaseBal);
+      const dailySpend = Number(acc.dailyAdSpend !== undefined ? acc.dailyAdSpend : acc.daily_ad_spend);
+      const fbLiveRaw = (acc.fbLiveStoriesCount !== undefined) ? acc.fbLiveStoriesCount : acc.fb_live_stories_count;
+      const igLiveRaw = (acc.igLiveStoriesCount !== undefined) ? acc.igLiveStoriesCount : acc.ig_live_stories_count;
+      const repRaw = (acc.fbAdsReport && typeof acc.fbAdsReport === 'object')
+        ? acc.fbAdsReport
+        : ((acc.fb_ads_report && typeof acc.fb_ads_report === 'object') ? acc.fb_ads_report : {});
+
+      return {
+        name: String(acc.name || '').trim(),
+        page_id: String(acc.pageId !== undefined ? acc.pageId : (acc.page_id || '')).trim(),
+        ad_account_id: String(acc.adAccountId !== undefined ? acc.adAccountId : (acc.ad_account_id || '')).trim(),
+        profile_pic: String(acc.profilePic !== undefined ? acc.profilePic : (acc.profile_pic || '')).trim(),
+        rate_days: parseFloat(acc.rateDays !== undefined ? acc.rateDays : acc.rate_days) || 1,
+        last_publish: normalizeJsonDateClient(acc.lastPublish !== undefined ? acc.lastPublish : acc.last_publish) || null,
+        stories_status: String(acc.stories !== undefined ? acc.stories : (acc.stories_status || '')).trim(),
+        story_scheduled_until: normalizeJsonDateClient(acc.storyScheduledUntil !== undefined ? acc.storyScheduledUntil : acc.story_scheduled_until) || null,
+        shooting_status: String(acc.shooting !== undefined ? acc.shooting : (acc.shooting_status || '')).trim(),
+        material_left: Math.round(Number(acc.materialLeft !== undefined ? acc.materialLeft : acc.material_left) || 0),
+        money_for_me: Number(acc.moneyForMe !== undefined ? acc.moneyForMe : acc.money_for_me) || 0,
+        money_on_me: Number(acc.moneyOnMe !== undefined ? acc.moneyOnMe : acc.money_on_me) || 0,
+        ad_balance: isFinite(baseBal) ? baseBal : 0,
+        daily_ad_spend: isFinite(dailySpend) ? dailySpend : 0,
+        ad_balance_date: normalizeJsonDateClient(acc.adBalanceDate !== undefined ? acc.adBalanceDate : acc.ad_balance_date) || today,
+        notes: String(acc.notes || '').trim(),
+        fb_followers: Math.round(Number(acc.fbFollowers !== undefined ? acc.fbFollowers : acc.fb_followers) || 0),
+        fb_live_stories_count: (fbLiveRaw === null || fbLiveRaw === undefined || fbLiveRaw === '') ? null : Math.round(Number(fbLiveRaw) || 0),
+        fb_story_checked_at: String(acc.fbStoryCheckedAt !== undefined ? acc.fbStoryCheckedAt : (acc.fb_story_checked_at || '')).trim(),
+        scheduled_posts_count: Math.round(Number(acc.scheduledPostsCount !== undefined ? acc.scheduledPostsCount : acc.scheduled_posts_count) || 0),
+        scheduled_until: normalizeJsonDateClient(acc.scheduledUntil !== undefined ? acc.scheduledUntil : acc.scheduled_until) || null,
+        last_post_likes: Math.round(Number(acc.lastPostLikes !== undefined ? acc.lastPostLikes : acc.last_post_likes) || 0),
+        last_post_comments: Math.round(Number(acc.lastPostComments !== undefined ? acc.lastPostComments : acc.last_post_comments) || 0),
+        last_post_shares: Math.round(Number(acc.lastPostShares !== undefined ? acc.lastPostShares : acc.last_post_shares) || 0),
+        ig_id: String(acc.igId !== undefined ? acc.igId : (acc.ig_id || '')).trim(),
+        ig_username: String(acc.igUsername !== undefined ? acc.igUsername : (acc.ig_username || '')).trim(),
+        ig_followers: Math.round(Number(acc.igFollowers !== undefined ? acc.igFollowers : acc.ig_followers) || 0),
+        ig_live_stories_count: (igLiveRaw === null || igLiveRaw === undefined || igLiveRaw === '') ? null : Math.round(Number(igLiveRaw) || 0),
+        ig_last_publish: normalizeJsonDateClient(acc.igLastPublish !== undefined ? acc.igLastPublish : acc.ig_last_publish) || null,
+        fb_ad_spend_today: Number(acc.fbAdSpendToday !== undefined ? acc.fbAdSpendToday : acc.fb_ad_spend_today) || 0,
+        fb_active_campaigns: Math.round(Number(acc.fbActiveCampaigns !== undefined ? acc.fbActiveCampaigns : acc.fb_active_campaigns) || 0),
+        fb_daily_budget: Number(acc.fbDailyBudget !== undefined ? acc.fbDailyBudget : acc.fb_daily_budget) || 0,
+        fb_ad_issues_count: Math.round(Number(acc.fbAdIssuesCount !== undefined ? acc.fbAdIssuesCount : acc.fb_ad_issues_count) || 0),
+        fb_ad_issues_text: String(acc.fbAdIssuesText !== undefined ? acc.fbAdIssuesText : (acc.fb_ad_issues_text || '')).trim(),
+        fb_ads_report: normalizeAdsReport(repRaw),
+        last_review_at: String(acc.lastReview !== undefined ? acc.lastReview : (acc.last_review_at || '')).trim(),
+        track_posts: boolFromAnyClient(acc.trackPosts !== undefined ? acc.trackPosts : acc.track_posts, true),
+        track_stories: boolFromAnyClient(acc.trackStories !== undefined ? acc.trackStories : acc.track_stories, true),
+        track_ads: boolFromAnyClient(acc.trackAds !== undefined ? acc.trackAds : acc.track_ads, true)
+      };
+    }
+
+    async function exportBackupJSON() {
+      const chk = document.getElementById('chkExportIncludeToken');
+      const includeToken = Boolean(chk && chk.checked);
+      setLoading(true, '⏳ جاري تجهيز ملف JSON بكل بياناتك من Supabase...');
+      try {
+        const [accRes, taskRes, archRes, sideRes, setRes] = await Promise.all([
+          fetchAllSbRows('accounts', { orderCol: 'created_at', asc: true }),
+          fetchAllSbRows('tasks', { eq: [['is_archived', false]], orderCol: 'created_at', asc: true }),
+          fetchAllSbRows('tasks', { eq: [['is_archived', true]], orderCol: 'created_at', asc: true }),
+          fetchAllSbRows('side_tasks', { orderCol: 'created_at', asc: true }),
+          sb.from('user_settings').select('*').eq('user_id', CURRENT_USER.id).maybeSingle()
+        ]);
+        if (accRes.error) throw accRes.error;
+        if (taskRes.error) throw taskRes.error;
+
+        const today = APP_DATA.today || getLocalToday();
+        const accounts = (accRes.data || []).map(a => ({
+          externalId: String(a.id || ''),
+          name: a.name || '',
+          pageId: a.page_id || '',
+          adAccountId: a.ad_account_id || '',
+          profilePic: a.profile_pic || '',
+          rateDays: parseFloat(a.rate_days) || 1,
+          lastPublish: a.last_publish ? String(a.last_publish).slice(0, 10) : '',
+          stories: a.stories_status || '',
+          storyScheduledUntil: a.story_scheduled_until ? String(a.story_scheduled_until).slice(0, 10) : '',
+          shooting: a.shooting_status || '',
+          materialLeft: Number(a.material_left) || 0,
+          moneyForMe: Number(a.money_for_me) || 0,
+          moneyOnMe: Number(a.money_on_me) || 0,
+          adBalance: Number(a.ad_balance) || 0,
+          dailyAdSpend: Number(a.daily_ad_spend) || 0,
+          adBalanceDate: a.ad_balance_date ? String(a.ad_balance_date).slice(0, 10) : today,
+          notes: a.notes || '',
+          fbFollowers: Number(a.fb_followers) || 0,
+          fbLiveStoriesCount: (a.fb_live_stories_count === null || a.fb_live_stories_count === undefined) ? null : Number(a.fb_live_stories_count),
+          fbStoryCheckedAt: a.fb_story_checked_at || '',
+          scheduledPostsCount: Number(a.scheduled_posts_count) || 0,
+          scheduledUntil: a.scheduled_until ? String(a.scheduled_until).slice(0, 10) : '',
+          lastPostLikes: Number(a.last_post_likes) || 0,
+          lastPostComments: Number(a.last_post_comments) || 0,
+          lastPostShares: Number(a.last_post_shares) || 0,
+          igId: a.ig_id || '',
+          igUsername: a.ig_username || '',
+          igFollowers: Number(a.ig_followers) || 0,
+          igLiveStoriesCount: (a.ig_live_stories_count === null || a.ig_live_stories_count === undefined) ? null : Number(a.ig_live_stories_count),
+          igLastPublish: a.ig_last_publish ? String(a.ig_last_publish).slice(0, 10) : '',
+          fbAdSpendToday: Number(a.fb_ad_spend_today) || 0,
+          fbActiveCampaigns: Number(a.fb_active_campaigns) || 0,
+          fbDailyBudget: Number(a.fb_daily_budget) || 0,
+          fbAdIssuesCount: Number(a.fb_ad_issues_count) || 0,
+          fbAdIssuesText: a.fb_ad_issues_text || '',
+          fbAdsReport: normalizeAdsReport(a.fb_ads_report),
+          lastReview: String(a.last_review_at || '').trim(),
+          trackPosts: a.track_posts !== false,
+          trackStories: a.track_stories !== false,
+          trackAds: a.track_ads !== false
+        }));
+
+        const tasks = (taskRes.data || []).map(t => ({
+          externalId: String(t.id || ''),
+          date: t.task_date ? String(t.task_date).slice(0, 10) : '',
+          accountName: t.account_name || '',
+          type: t.type || '',
+          otherType: t.other_type || '',
+          details: t.details || '',
+          priority: t.priority || 'متوسط',
+          status: t.status || 'جديد'
+        }));
+
+        const archivedTasks = (archRes.data || []).map(t => ({
+          externalId: String(t.id || ''),
+          date: t.task_date ? String(t.task_date).slice(0, 10) : '',
+          accountName: t.account_name || '',
+          type: t.type || '',
+          otherType: t.other_type || '',
+          details: t.details || '',
+          priority: t.priority || 'متوسط',
+          status: t.status || 'تم',
+          archivedAt: t.archived_at ? String(t.archived_at).slice(0, 10) : today
+        }));
+
+        const sideTasks = (!sideRes.error && Array.isArray(sideRes.data)) ? sideRes.data.map(s => ({
+          externalId: String(s.id || ''),
+          dueDate: s.due_date ? String(s.due_date).slice(0, 10) : today,
+          title: s.title || '',
+          isStarred: Boolean(s.is_starred),
+          isDone: Boolean(s.is_done),
+          completedAt: s.completed_at ? String(s.completed_at).slice(0, 10) : ''
+        })) : [];
+
+        const sData = (setRes && setRes.data) ? setRes.data : (APP_DATA.settings || {});
+        const tokVal = (includeToken && sData.fb_access_token) ? String(sData.fb_access_token).trim() : '';
+        const payload = {
+          format: 'SMM_FULL_BACKUP',
+          schemaVersion: 86,
+          appVersion: 'V8.6',
+          source: 'github_pwa',
+          exportedAt: new Date().toISOString(),
+          today,
+          includesToken: Boolean(tokVal),
+          accounts,
+          tasks,
+          archivedTasks,
+          sideTasks,
+          settings: {
+            burnThreshold: Number(sData.burn_alert_threshold) > 0 ? Number(sData.burn_alert_threshold) : 50,
+            lastFbSync: String(sData.last_fb_sync || ''),
+            lastArchiveDate: String(sData.last_archive_date || '')
+          }
+        };
+        if (tokVal) payload.settings.fbAccessToken = tokVal;
+
+        setLoading(false);
+        triggerDownloadJson(`smm-full-backup-${today}.json`, JSON.stringify(payload, null, 2));
+        showToast(`💾 تم تنزيل JSON: ${accounts.length} أكونت | ${tasks.length} مهمة | ${archivedTasks.length} مؤرشفة | ${sideTasks.length} جانبية`);
+      } catch (err) {
+        setLoading(false);
+        showToast('خطأ التصدير: ' + err.message);
+      }
+    }
+
+    async function confirmRunJsonImport() {
+      if (!PENDING_JSON_BACKUP) return;
+      const checked = document.querySelector('input[name="jiMode"]:checked');
+      const mode = checked ? checked.value : 'replace';
+      const data = PENDING_JSON_BACKUP;
+      if (mode === 'replace') {
+        if (!confirm(`متأكد من الاستبدال الكامل؟ هيتم مسح كل البيانات الحالية في حسابك على Supabase واستبدالها بـ ${data.accounts.length} أكونت و${data.tasks.length} مهمة من الملف.`)) return;
+      }
+      closeJsonImportModal();
+      const today = APP_DATA.today || getLocalToday();
+      setLoading(true, '⏳ جاري استيراد ملف JSON إلى Supabase...');
+
+      let accAdded = 0, accUpdated = 0, tasksAdded = 0, archAdded = 0, sideAdded = 0;
+      let sideWarn = '';
+      try {
+        if (mode === 'replace') {
+          const delAcc = await sb.from('accounts').delete().eq('user_id', CURRENT_USER.id);
+          if (delAcc.error) throw delAcc.error;
+          const delTasks = await sb.from('tasks').delete().eq('user_id', CURRENT_USER.id);
+          if (delTasks.error) throw delTasks.error;
+          const delSide = await sb.from('side_tasks').delete().eq('user_id', CURRENT_USER.id);
+          if (delSide.error && !String(delSide.error.message || '').toLowerCase().includes('side_tasks')) {
+            console.warn('side_tasks delete warning:', delSide.error.message);
+          }
+
+          const accRows = data.accounts.map(a => mapBackupAccountToDb(a, today));
+          if (accRows.length) {
+            await insertSbInChunks('accounts', accRows, 50);
+            accAdded = accRows.length;
+          }
+
+          const taskRows = data.tasks.map(t => ({
+            task_date: normalizeJsonDateClient(t.date || t.task_date) || today,
+            account_name: String(t.accountName || t.account_name || '').trim(),
+            type: String(t.type || '').trim(),
+            other_type: String(t.otherType || t.other_type || '').trim(),
+            details: String(t.details || '').trim(),
+            priority: String(t.priority || 'متوسط').trim(),
+            status: String(t.status || 'جديد').trim(),
+            is_archived: false,
+            archived_at: null
+          }));
+          if (taskRows.length) {
+            await insertSbInChunks('tasks', taskRows, 100);
+            tasksAdded = taskRows.length;
+          }
+
+          const archRows = data.archivedTasks.map(t => ({
+            task_date: normalizeJsonDateClient(t.date || t.task_date) || today,
+            account_name: String(t.accountName || t.account_name || '').trim(),
+            type: String(t.type || '').trim(),
+            other_type: String(t.otherType || t.other_type || '').trim(),
+            details: String(t.details || '').trim(),
+            priority: String(t.priority || 'متوسط').trim(),
+            status: String(t.status || 'تم').trim(),
+            is_archived: true,
+            archived_at: normalizeJsonDateClient(t.archivedAt || t.archived_at) || today
+          }));
+          if (archRows.length) {
+            await insertSbInChunks('tasks', archRows, 100);
+            archAdded = archRows.length;
+          }
+
+          const sideRows = data.sideTasks.map(s => ({
+            title: String(s.title || '').trim(),
+            due_date: normalizeJsonDateClient(s.dueDate || s.due_date) || today,
+            is_starred: boolFromAnyClient(s.isStarred !== undefined ? s.isStarred : s.is_starred, false),
+            is_done: boolFromAnyClient(s.isDone !== undefined ? s.isDone : s.is_done, false),
+            completed_at: normalizeJsonDateClient(s.completedAt || s.completed_at) || null
+          }));
+          if (sideRows.length) {
+            try {
+              await insertSbInChunks('side_tasks', sideRows, 100);
+              sideAdded = sideRows.length;
+            } catch (sErr) {
+              sideWarn = ' | ⚠️ شغّل supabase_update_v8.2.sql لاستيراد المهام الجانبية';
+            }
+          }
+        } else {
+          // Merge mode
+          const exAccRes = await fetchAllSbRows('accounts', { orderCol: 'created_at', asc: true });
+          if (exAccRes.error) throw exAccRes.error;
+          const byName = {}, byPage = {};
+          (exAccRes.data || []).forEach(ea => {
+            const nm = String(ea.name || '').trim().toLowerCase();
+            const pid = String(ea.page_id || '').trim();
+            if (nm) byName[nm] = ea.id;
+            if (pid) byPage[pid] = ea.id;
+          });
+
+          const newAccs = [];
+          for (let i = 0; i < data.accounts.length; i++) {
+            const mapped = mapBackupAccountToDb(data.accounts[i], today);
+            if (!mapped.name) continue;
+            const matchId = byName[mapped.name.toLowerCase()] || (mapped.page_id ? byPage[mapped.page_id] : '');
+            if (matchId) {
+              const { error } = await sb.from('accounts').update(mapped).eq('id', matchId);
+              if (error) throw error;
+              accUpdated++;
+            } else {
+              newAccs.push(mapped);
+            }
+          }
+          if (newAccs.length) {
+            await insertSbInChunks('accounts', newAccs, 50);
+            accAdded = newAccs.length;
+          }
+
+          const tKey = (d, a, tp, dt) => [d, a.toLowerCase(), tp.toLowerCase(), dt.toLowerCase()].join('|');
+          const exTaskRes = await fetchAllSbRows('tasks', { orderCol: 'created_at', asc: true });
+          if (exTaskRes.error) throw exTaskRes.error;
+          const seenActive = {}, seenArch = {};
+          (exTaskRes.data || []).forEach(et => {
+            const k = tKey(et.task_date ? String(et.task_date).slice(0, 10) : '', String(et.account_name || '').trim(), String(et.type || '').trim(), String(et.details || '').trim());
+            if (et.is_archived) seenArch[k] = true;
+            else seenActive[k] = true;
+          });
+
+          const newTasks = [];
+          data.tasks.forEach(t => {
+            const dt = normalizeJsonDateClient(t.date || t.task_date) || today;
+            const an = String(t.accountName || t.account_name || '').trim();
+            const tp = String(t.type || '').trim();
+            const det = String(t.details || '').trim();
+            const k = tKey(dt, an, tp, det);
+            if (seenActive[k]) return;
+            seenActive[k] = true;
+            newTasks.push({
+              task_date: dt, account_name: an, type: tp,
+              other_type: String(t.otherType || t.other_type || '').trim(),
+              details: det, priority: String(t.priority || 'متوسط').trim(), status: String(t.status || 'جديد').trim(),
+              is_archived: false, archived_at: null
+            });
+          });
+          if (newTasks.length) {
+            await insertSbInChunks('tasks', newTasks, 100);
+            tasksAdded = newTasks.length;
+          }
+
+          const newArch = [];
+          data.archivedTasks.forEach(t => {
+            const dt = normalizeJsonDateClient(t.date || t.task_date) || today;
+            const an = String(t.accountName || t.account_name || '').trim();
+            const tp = String(t.type || '').trim();
+            const det = String(t.details || '').trim();
+            const k = tKey(dt, an, tp, det);
+            if (seenArch[k]) return;
+            seenArch[k] = true;
+            newArch.push({
+              task_date: dt, account_name: an, type: tp,
+              other_type: String(t.otherType || t.other_type || '').trim(),
+              details: det, priority: String(t.priority || 'متوسط').trim(), status: String(t.status || 'تم').trim(),
+              is_archived: true, archived_at: normalizeJsonDateClient(t.archivedAt || t.archived_at) || today
+            });
+          });
+          if (newArch.length) {
+            await insertSbInChunks('tasks', newArch, 100);
+            archAdded = newArch.length;
+          }
+
+          if (data.sideTasks.length) {
+            const exSideRes = await fetchAllSbRows('side_tasks', { orderCol: 'created_at', asc: true });
+            if (exSideRes.error) {
+              sideWarn = ' | ⚠️ شغّل supabase_update_v8.2.sql لاستيراد المهام الجانبية';
+            } else {
+              const seenSide = {};
+              (exSideRes.data || []).forEach(es => {
+                seenSide[(es.due_date ? String(es.due_date).slice(0, 10) : '') + '|' + String(es.title || '').trim().toLowerCase()] = true;
+              });
+              const newSide = [];
+              data.sideTasks.forEach(s => {
+                const title = String(s.title || '').trim();
+                const dd = normalizeJsonDateClient(s.dueDate || s.due_date) || today;
+                const k = dd + '|' + title.toLowerCase();
+                if (!title || seenSide[k]) return;
+                seenSide[k] = true;
+                newSide.push({
+                  title, due_date: dd,
+                  is_starred: boolFromAnyClient(s.isStarred !== undefined ? s.isStarred : s.is_starred, false),
+                  is_done: boolFromAnyClient(s.isDone !== undefined ? s.isDone : s.is_done, false),
+                  completed_at: normalizeJsonDateClient(s.completedAt || s.completed_at) || null
+                });
+              });
+              if (newSide.length) {
+                await insertSbInChunks('side_tasks', newSide, 100);
+                sideAdded = newSide.length;
+              }
+            }
+          }
+        }
+
+        // Settings update (never wipe existing token if omitted/empty)
+        if (data.settings) {
+          const sPatch = {};
+          const bt = Number(data.settings.burnThreshold);
+          if (isFinite(bt) && bt > 0) sPatch.burn_alert_threshold = Math.round(bt);
+          if (data.settings.lastFbSync) sPatch.last_fb_sync = String(data.settings.lastFbSync);
+          if (data.settings.lastArchiveDate) sPatch.last_archive_date = String(data.settings.lastArchiveDate);
+          const tok = String(data.settings.fbAccessToken || '').trim();
+          if (tok && tok !== 'محفوظ في Script Properties') sPatch.fb_access_token = tok;
+          if (Object.keys(sPatch).length) await upsertSettings(sPatch);
+        }
+
+        const inp = document.getElementById('jsonImportFile');
+        if (inp) inp.value = '';
+        await loadAllData();
+        const modeLbl = mode === 'replace' ? 'استبدال كامل' : 'دمج ذكي';
+        showToast(`✅ تم استيراد JSON (${modeLbl}): ${accAdded} جديد${accUpdated ? ' + ' + accUpdated + ' محدّث' : ''} | ${tasksAdded} مهمة | ${archAdded} مؤرشفة | ${sideAdded} جانبية${sideWarn}`);
+      } catch (err) {
+        setLoading(false);
+        const rawMsg = (err && err.message) ? err.message : String(err);
+        const hint = (rawMsg.includes('track_posts') || rawMsg.includes('track_stories') || rawMsg.includes('track_ads') || rawMsg.includes('PGRST204'))
+          ? ' — شغّل ملف supabase_update_v8.2.sql في Supabase الأول!'
+          : '';
+        showToast('خطأ الاستيراد: ' + rawMsg + hint);
+      }
+    }
+
 
     // ====== Spin Wheel ======
     // ====== Spin Wheel V8.3 (Remembers Last Scope + Auto-Open After Daily Review) ======
