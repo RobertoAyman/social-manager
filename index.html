@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V11</title>
+  <title>Social Manager — V11.1.5</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V11: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V11.1.5: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V11 Feature #1: 1-Click Meta Deep Links */
+    /* V11.1.5 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V11: Morning Summary Modal & Notification Settings */
+    /* V11.1.5: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V11: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V11.1.5: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V11: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V11.1.5: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V11: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V11.1.5: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1580,7 +1580,7 @@
       color: var(--text);
     }
     /* ============================================================
-       V11: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       V11.1.5: Strict RTL Alignment, Table-Like Rows & Zero Duplication
        ============================================================ */
     .apple-popover {
       direction: rtl;
@@ -1694,7 +1694,7 @@
     .review-row .acc-title-wrap { flex: 1; min-width: 0; }
     .review-btn { flex-shrink: 0; }
     /* ============================================================
-       V11: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
+       V11.1.5: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
        ============================================================ */
     .focus-bar {
       background: rgba(24, 24, 27, 0.88) !important;
@@ -1748,7 +1748,7 @@
     }
     .timer-big-time { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
     /* ============================================================
-       V11: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
+       V11.1.5: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
        ============================================================ */
     .scan-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -1787,7 +1787,7 @@
       .scan-link-select { max-width: 100%; width: 100%; }
     }
     /* ============================================================
-       V11: Architecture Switch + High-Visibility Alert Center
+       V11.1.5: Architecture Switch + High-Visibility Alert Center
        ============================================================ */
     .today-switch-bar {
       margin-bottom: 14px;
@@ -1861,6 +1861,112 @@
       border-radius: 12px;
       font-weight: 700;
     }
+    /* ============================================================
+       V11.1.5: Radar Matrix, Command Palette, Leaderboard & Activity Log
+       ============================================================ */
+    .today-switch-bar .seg-tabs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 520px) {
+      .today-switch-bar .seg-btn { font-size: 11.5px; padding: 8px 4px; gap: 4px; }
+    }
+
+    /* Command Radar Matrix (1-Glance Monitoring) */
+    .radar-wrap { display: flex; flex-direction: column; gap: 7px; }
+    .radar-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .radar-row:hover { border-color: var(--border-strong); background: #222225; }
+    .radar-row.is-crit { border-right: 3.5px solid var(--danger); }
+    .radar-row.is-warn { border-right: 3.5px solid var(--warn); }
+    .radar-row.is-ok { border-right: 3.5px solid var(--ok); }
+    .radar-brand {
+      display: flex; align-items: center; gap: 9px; min-width: 160px; flex: 1.3; cursor: pointer;
+    }
+    .radar-name {
+      font-size: 13.5px; font-weight: 800; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px;
+    }
+    .radar-score {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .radar-score.ok { background: var(--ok-bg); color: #5CE07B; }
+    .radar-score.warn { background: var(--warn-bg); color: #FFB84D; }
+    .radar-score.danger { background: var(--danger-bg); color: #FF6961; }
+
+    .radar-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .radar-dot-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .radar-dot-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--border-strong); }
+    .radar-dot-btn.is-off { opacity: 0.42; cursor: default; }
+
+    .pacing-pill {
+      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    }
+    .pacing-pill.ok { background: var(--ok-bg); color: #5CE07B; }
+    .pacing-pill.slow { background: var(--warn-bg); color: #FFB84D; }
+    .pacing-pill.fast { background: var(--danger-bg); color: #FF6961; }
+
+    .radar-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    /* Cross-Account Ads Leaderboard */
+    .lb-table-wrap {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2);
+    }
+    .lb-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 560px; }
+    .lb-table th {
+      text-align: right; padding: 9px 10px; font-size: 11px; color: var(--muted);
+      font-weight: 700; border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025); white-space: nowrap;
+    }
+    .lb-table td {
+      padding: 9px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .lb-table tr:last-child td { border-bottom: none; }
+    .lb-table tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    .lb-table tbody tr:hover { background: rgba(255, 255, 255, 0.045); }
+
+    /* Command Palette (Spotlight Ctrl+K) */
+    .cmd-modal { max-width: 580px !important; padding: 14px !important; }
+    .cmd-input-wrap {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 10px 13px; margin-bottom: 10px;
+    }
+    .cmd-input-wrap input {
+      border: none !important; background: transparent !important;
+      padding: 0 !important; box-shadow: none !important; font-size: 14.5px; flex: 1;
+    }
+    .cmd-results { max-height: 54dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .cmd-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .cmd-item-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .cmd-item-acts { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    /* Activity Log list inside Account Profile */
+    .act-log-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 12px;
+    }
+    .act-log-row:last-child { border-bottom: none; }
+    .act-log-time { font-size: 10.5px; color: var(--muted); direction: ltr; white-space: nowrap; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -1916,10 +2022,13 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V11</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V11.1.5</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
+        <button type="button" class="apple-icon-btn" onclick="openCommandPalette()" title="بحث وأوامر سريعة (Ctrl+K)" aria-label="بحث سريع">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
         <button type="button" class="apple-icon-btn is-primary edit-only" onclick="openAccountModal('', 'edit')" title="إضافة حساب جديد" aria-label="إضافة حساب">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -1929,7 +2038,7 @@
       </div>
     </div>
 
-    <!-- V11: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V11.1.5: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -1959,7 +2068,7 @@
       </button>
     </div>
 
-    <!-- V11: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V11.1.5: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -1977,20 +2086,42 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V11: High-Visibility Critical Alerts Center -->
+        <!-- V11.1.5: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
 
-        <!-- V11: Clean Segmented Switch for Today Workspace -->
+        <!-- V11.1.5: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar">
           <div class="seg-tabs" id="todaySubTabs">
-            <button type="button" class="seg-btn active" data-tsub="priority" onclick="setTodaySubTab('priority')">الأولويات <span class="badge badge-danger" id="priorityCount">0</span></button>
-            <button type="button" class="seg-btn" data-tsub="check" onclick="setTodaySubTab('check')">Daily Check</button>
+            <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
+            <button type="button" class="seg-btn" data-tsub="priority" onclick="setTodaySubTab('priority')">المحتوى <span class="badge badge-warn" id="priorityCount">0</span></button>
+            <button type="button" class="seg-btn" data-tsub="check" onclick="setTodaySubTab('check')">Check</button>
             <button type="button" class="seg-btn" data-tsub="tasks" onclick="setTodaySubTab('tasks')">المهام <span class="badge badge-blue" id="todayTasksBadge">0</span></button>
           </div>
         </div>
 
-        <!-- VIEW 1: Priority -->
-        <div id="today-pane-priority">
+        <!-- VIEW 0: Command Radar Matrix (1-Glance Monitoring) -->
+        <div id="today-pane-radar">
+          <div class="card" style="padding:14px;">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <h2 class="card-title">Command Radar — نظرة شاملة <span class="badge badge-blue" id="radarCountBadge">0</span></h2>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">مرتّبة تلقائياً حسب الأولوية — اضغط على أي مؤشر للوصول المباشر.</div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <div class="seg-tabs" id="radarFilterTabs">
+                  <button type="button" class="seg-btn active" data-rf="all" onclick="setRadarFilter('all')">الكل</button>
+                  <button type="button" class="seg-btn" data-rf="attention" onclick="setRadarFilter('attention')">تحتاج متابعة</button>
+                  <button type="button" class="seg-btn" data-rf="healthy" onclick="setRadarFilter('healthy')">مستقرة</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs edit-only" onclick="syncFB()">Meta Sync</button>
+              </div>
+            </div>
+            <div id="radarMatrixList" class="radar-wrap"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 1: Content & Renewals Priority (Zero Duplication with Critical Banner) -->
+        <div id="today-pane-priority" class="hidden">
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">الأولويات (Priority)</h2>
@@ -2165,6 +2296,13 @@
             <button class="chip" onclick="setAdsFilter('none', this)">بدون صرف</button>
           </div>
         </div>
+        <div id="adsLeaderboardWrap" class="card hidden" style="padding:13px;">
+          <div class="card-header" style="margin-bottom:9px;">
+            <h2 class="card-title">Leaderboard — مقارنة أداء الحسابات</h2>
+            <button type="button" class="btn btn-secondary btn-xs" id="btnToggleLeaderboard" onclick="toggleAdsLeaderboard()">إخفاء الجدول</button>
+          </div>
+          <div id="adsLeaderboardBody"></div>
+        </div>
         <div class="cards-grid" id="adsDashboardGrid"></div>
       </section>
 
@@ -2313,7 +2451,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.1.5</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -2340,7 +2478,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.1.5</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -2395,6 +2533,7 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-ok btn-xs" onclick="copyWhatsAppReport()">نسخ للواتساب</button>
+          <button type="button" class="btn btn-purple btn-xs" onclick="exportClientSnapshotPNG()">صورة للعميل (PNG)</button>
           <button class="btn btn-secondary btn-xs edit-only" onclick="syncSingleAccount(ACTIVE_CAMP_ID, 'camps')">🔄 تحديث الأكونت</button>
         </div>
       </div>
@@ -2528,6 +2667,8 @@
           <div class="field grp-ads"><label>الصرف اليومي التقديري</label><input type="number" min="0" id="aDailySpend" value="0" /></div>
           <div class="field"><label>المستحقات (Receivables)</label><input type="number" id="aForMe" value="0" /></div>
           <div class="field"><label>الالتزامات (Payables)</label><input type="number" id="aOnMe" value="0" /></div>
+          <div class="field"><label>يوم تجديد الباقة (1–31)</label><input type="number" id="aRetainerDay" min="1" max="31" placeholder="مثلاً: 1 أو 15" /></div>
+          <div class="field"><label>قيمة الباقة الشهرية (EGP)</label><input type="number" id="aRetainerAmount" min="0" placeholder="مثلاً: 5000" /></div>
           <div class="field full"><label>ملاحظات</label><textarea id="aNotes" rows="2"></textarea></div>
         </div>
         <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
@@ -2801,7 +2942,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.1.5) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2818,7 +2959,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V11) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V11.1.5) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -2849,6 +2990,18 @@
         <button type="button" id="btnApplyMetaScan" class="btn btn-primary" style="flex:1;" onclick="applyMetaScanSelection()">تطبيق التحديد (إضافة / ربط)</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeMetaScannerModal()">Cancel</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.1.5) ================= -->
+  <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeCommandPalette()">
+    <div class="modal cmd-modal">
+      <div class="cmd-input-wrap">
+        <svg viewBox="0 0 24 24" style="width:18px; height:18px; stroke:var(--muted); fill:none; stroke-width:2; flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="cmdPaletteInput" placeholder="ابحث عن براند أو أمر سريع (Ctrl+K)..." oninput="renderCommandPalette()" autocomplete="off" />
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeCommandPalette()">Esc</button>
+      </div>
+      <div id="cmdPaletteResults" class="cmd-results"></div>
     </div>
   </div>
 
@@ -2975,7 +3128,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V11: Apple Frosted Popover Menus Engine ======
+    // ====== V11.1.5: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3167,7 +3320,8 @@
         pausedSpentCount: Number(obj.pausedSpentCount) || 0,
         campaigns: Array.isArray(obj.campaigns) ? obj.campaigns : [],
         alerts: Array.isArray(obj.alerts) ? obj.alerts : [],
-        syncedAt: obj.syncedAt || ''
+        syncedAt: obj.syncedAt || '',
+        _meta: (obj._meta && typeof obj._meta === 'object') ? obj._meta : {}
       };
     }
 
@@ -3286,7 +3440,7 @@
     }
 
     function hasAnyOpenModal() {
-      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal'];
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal'];
       return ids.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -3332,7 +3486,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V11: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V11.1.5: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3546,13 +3700,13 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    let TODAY_SUBTAB = 'priority';
+    let TODAY_SUBTAB = 'radar';
     let TASKS_HUB_TAB = 'account';
 
     function setTodaySubTab(sub) {
-      TODAY_SUBTAB = sub || 'priority';
+      TODAY_SUBTAB = sub || 'radar';
       document.querySelectorAll('#todaySubTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tsub === TODAY_SUBTAB));
-      ['priority', 'check', 'tasks'].forEach(k => {
+      ['radar', 'priority', 'check', 'tasks'].forEach(k => {
         const el = document.getElementById('today-pane-' + k);
         if (el) el.classList.toggle('hidden', k !== TODAY_SUBTAB);
       });
@@ -3593,7 +3747,7 @@
       const expBan = document.getElementById('tokenExpiredBanner');
       if (expBan && !IS_READONLY) expBan.classList.toggle('hidden', !isTokExp);
       const td = document.getElementById('tDate'); if (td && !td.value) td.value = APP_DATA.today;
-      renderKPIs(); renderCriticalAlertsBanner(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
+      renderKPIs(); renderCriticalAlertsBanner(); renderRadarMatrix(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
       renderContentHub(); renderAdsDashboard(); renderAccounts(); renderAllTasks();
       renderSideTasks();
       if (!IS_READONLY) syncWheelPrefCheckboxes();
@@ -3667,7 +3821,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V11: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V11.1.5: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'compact';
 
@@ -3868,6 +4022,13 @@
       return list;
     }
 
+    let ALERTS_BANNER_EXPANDED = false;
+
+    function toggleAlertsBannerExpanded() {
+      ALERTS_BANNER_EXPANDED = !ALERTS_BANNER_EXPANDED;
+      renderCriticalAlertsBanner();
+    }
+
     function renderCriticalAlertsBanner() {
       const box = document.getElementById('criticalAlertsBanner');
       if (!box) return;
@@ -3878,7 +4039,8 @@
         return;
       }
       const critCount = items.filter(x => x.level === 'critical').length;
-      const topItems = items.slice(0, 4);
+      const visibleItems = ALERTS_BANNER_EXPANDED ? items : items.slice(0, 4);
+      const remaining = items.length - 4;
       box.classList.remove('hidden');
       box.innerHTML = `
         <div class="alert-center-head">
@@ -3887,18 +4049,21 @@
             <span>تحذيرات نشطة (${items.length})</span>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            ${!IS_READONLY ? `<button type="button" class="btn btn-danger btn-xs" onclick="notifyCriticalAlertsOnDevice(true)">إرسال كإشعار</button>` : ''}
             <button type="button" class="btn btn-secondary btn-xs" onclick="switchTab('ads')">كل الإعلانات</button>
           </div>
         </div>
-        ${topItems.map(it => `<div class="alert-center-row ${it.level === 'warning' ? 'is-warn' : ''}">
+        ${visibleItems.map(it => `<div class="alert-center-row ${it.level === 'warning' ? 'is-warn' : ''}">
           <div style="min-width:0; flex:1;">
             <div style="font-size:13px; font-weight:800; color:var(--text);">${esc(it.title)}</div>
             ${it.detail ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(it.detail)}</div>` : ''}
           </div>
           <button type="button" class="btn ${it.level === 'critical' ? 'btn-danger' : 'btn-warn'} btn-xs" onclick="${it.action}">${esc(it.actionLabel)}</button>
         </div>`).join('')}
-        ${items.length > 4 ? `<div style="font-size:11.5px; color:var(--muted); margin-top:6px; text-align:center;">+ ${items.length - 4} تحذيرات إضافية في تبويب الإعلانات</div>` : ''}`;
+        ${remaining > 0 ? `<div style="margin-top:8px; text-align:center;">
+          <button type="button" class="btn btn-secondary btn-xs" style="width:100%;" onclick="toggleAlertsBannerExpanded()">
+            ${ALERTS_BANNER_EXPANDED ? 'عرض أقل (Show less) ▲' : `عرض باقي التحذيرات (+${remaining}) — See more ▼`}
+          </button>
+        </div>` : ''}`;
     }
 
     async function notifyCriticalAlertsOnDevice(manualTrigger) {
@@ -3940,16 +4105,366 @@
       } catch (e) {}
     }
 
+    // ====== V11.1.5: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
+    let RADAR_FILTER = 'all';
+    let ADS_LB_VISIBLE = true;
+
+    function daysUntilRetainer(dayOfMonth) {
+      const d = Number(dayOfMonth) || 0;
+      if (d < 1 || d > 31) return null;
+      const now = new Date();
+      const todayD = now.getDate();
+      if (d >= todayD) return d - todayD;
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      return (daysInMonth - todayD) + d;
+    }
+
+    function computeBudgetPacing(a) {
+      const rep = a.fbAdsReport || {};
+      const budget = Number(rep.totalDailyBudget || a.fbDailyBudget || 0);
+      const spend = Number((rep.periods && rep.periods.today && rep.periods.today.spend !== undefined) ? rep.periods.today.spend : (a.fbAdSpendToday || 0));
+      if (budget <= 0) return null;
+      const now = new Date();
+      const elapsedRatio = Math.max(0.08, (now.getHours() + now.getMinutes() / 60) / 24);
+      const expected = budget * elapsedRatio;
+      const pctOfBudget = Math.round((spend / budget) * 100);
+      const ratioToExpected = expected > 0 ? (spend / expected) : 1;
+      let status = 'ok', label = `متوازن ${pctOfBudget}%`;
+      if (now.getHours() >= 10 && ratioToExpected < 0.5) { status = 'slow'; label = `بطيء ${pctOfBudget}%`; }
+      else if (ratioToExpected > 1.45 && pctOfBudget >= 65) { status = 'fast'; label = `سريع ${pctOfBudget}%`; }
+      return { status, label, pctOfBudget, spend, budget };
+    }
+
+    function computeAccountHealth(a) {
+      let score = 100;
+      const tp = isTrackPosts(a), ts = isTrackStories(a), td = isTrackAds(a);
+      const rep = a.fbAdsReport || {};
+      const als = td ? getAlerts(a) : [];
+      const hasCritAds = als.some(x => x.level === 'danger');
+      const hasWarnAds = als.some(x => x.level === 'warn');
+
+      let adsState = td ? (hasCritAds ? 'danger' : (hasWarnAds ? 'warn' : 'ok')) : 'off';
+      if (adsState === 'danger') score -= 40;
+      else if (adsState === 'warn') score -= 18;
+
+      let balState = 'off';
+      if (td) {
+        const fState = hasFundsBalance(rep) ? getFundsState(a, rep) : 'ok';
+        const cState = (a.dailyAdSpend > 0 && a.adDaysLeft !== null) ? (a.adDaysLeft <= 0 ? 'danger' : (a.adDaysLeft <= 2 ? 'warn' : 'ok')) : 'ok';
+        balState = (fState === 'danger' || cState === 'danger') ? 'danger' : ((fState === 'warn' || cState === 'warn') ? 'warn' : 'ok');
+        if (balState === 'danger') score -= 30;
+        else if (balState === 'warn') score -= 14;
+      }
+
+      let storyState = 'off';
+      if (ts && a.stories !== 'متوقف') {
+        if (a.fbLiveStoriesCount === 0 || isStoryUrgent(a)) { storyState = 'danger'; score -= 18; }
+        else if (isStorySoon(a)) { storyState = 'warn'; score -= 8; }
+        else storyState = 'ok';
+      }
+
+      let pubState = 'off';
+      if (tp) {
+        if (a.status === 'متأخر - انشر فوراً') { pubState = 'danger'; score -= 15; }
+        else if (a.status === 'مطلوب النهاردة') { pubState = 'warn'; score -= 6; }
+        else pubState = 'ok';
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      const level = (score < 60 || adsState === 'danger' || balState === 'danger') ? 'danger' : (score < 90 ? 'warn' : 'ok');
+      return { score, level, adsState, balState, storyState, pubState };
+    }
+
+    function setRadarFilter(f) {
+      RADAR_FILTER = f || 'all';
+      document.querySelectorAll('#radarFilterTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.rf === RADAR_FILTER));
+      renderRadarMatrix();
+    }
+
+    function renderRadarMatrix() {
+      const wrap = document.getElementById('radarMatrixList');
+      if (!wrap) return;
+      let rows = (APP_DATA.accounts || []).map(a => ({ acc: a, h: computeAccountHealth(a), pacing: isTrackAds(a) ? computeBudgetPacing(a) : null }));
+      rows.sort((x, y) => (x.h.score - y.h.score) || x.acc.name.localeCompare(y.acc.name, 'ar'));
+
+      if (RADAR_FILTER === 'attention') rows = rows.filter(r => r.h.level !== 'ok');
+      else if (RADAR_FILTER === 'healthy') rows = rows.filter(r => r.h.level === 'ok');
+
+      const badge = document.getElementById('radarCountBadge');
+      if (badge) badge.textContent = String(rows.length);
+
+      if (!rows.length) {
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:13px;">لا توجد حسابات مطابقة لهذا الفلتر.</div>`;
+        return;
+      }
+
+      const dotBtn = (label, state, onclickCode) => {
+        if (state === 'off') return `<span class="radar-dot-btn is-off"><span class="status-dot muted"></span>${label}</span>`;
+        return `<button type="button" class="radar-dot-btn" onclick="${onclickCode}"><span class="status-dot ${state}"></span>${label}</button>`;
+      };
+
+      wrap.innerHTML = rows.map(({ acc: a, h, pacing }) => {
+        const rep = a.fbAdsReport || {};
+        const cur = rep.currency || 'EGP';
+        const rowCls = h.level === 'danger' ? 'is-crit' : (h.level === 'warn' ? 'is-warn' : 'is-ok');
+        const spendToday = Number((rep.periods && rep.periods.today && rep.periods.today.spend !== undefined) ? rep.periods.today.spend : (a.fbAdSpendToday || 0));
+        return `<div class="radar-row ${rowCls}">
+          <div class="radar-brand" onclick="openAccountModal('${a.id}','summary')">
+            ${avatarHTML(a, true)}
+            <div style="min-width:0;">
+              <div class="radar-name">${esc(a.name)}</div>
+              <div style="margin-top:2px; display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <span class="radar-score ${h.level}">${h.score}%</span>
+                ${isTrackAds(a) ? `<span style="font-size:11px; color:var(--muted);">${spendToday.toLocaleString()} ${esc(cur)}</span>` : ''}
+                ${pacing ? `<span class="pacing-pill ${pacing.status}">${esc(pacing.label)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="radar-dots">
+            ${dotBtn('إعلانات', h.adsState, `openCampaignsModal('${a.id}')`)}
+            ${dotBtn('رصيد', h.balState, IS_READONLY ? `openAccountModal('${a.id}','summary')` : `promptRecharge('${a.id}')`)}
+            ${dotBtn('ستوري', h.storyState, IS_READONLY ? `openAccountModal('${a.id}','summary')` : `openStoryModal('${a.id}')`)}
+            ${dotBtn('نشر', h.pubState, IS_READONLY ? `openAccountModal('${a.id}','summary')` : `markPublished('${a.id}')`)}
+          </div>
+          <div class="radar-actions">
+            ${!IS_READONLY && h.pubState === 'danger' ? `<button type="button" class="btn btn-ok btn-xs" title="تسجيل النشر اليوم" onclick="markPublished('${a.id}')">✓ نُشر</button>` : ''}
+            ${!IS_READONLY && h.storyState === 'danger' ? `<button type="button" class="btn btn-purple btn-xs" title="جدولة ستوري +7 أيام" onclick="quickScheduleStory('${a.id}', 7)">+7d ستوري</button>` : ''}
+            ${reviewBtnHTML(a, true)}
+            ${accMenuBtnHTML(a.id)}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleAdsLeaderboard() {
+      ADS_LB_VISIBLE = !ADS_LB_VISIBLE;
+      const body = document.getElementById('adsLeaderboardBody');
+      const btn = document.getElementById('btnToggleLeaderboard');
+      if (body) body.classList.toggle('hidden', !ADS_LB_VISIBLE);
+      if (btn) btn.textContent = ADS_LB_VISIBLE ? 'إخفاء الجدول' : 'إظهار الجدول';
+    }
+
+    function renderAdsLeaderboard(list) {
+      const wrap = document.getElementById('adsLeaderboardWrap');
+      const body = document.getElementById('adsLeaderboardBody');
+      if (!wrap || !body) return;
+      const active = (list || []).filter(a => a.adAccountId || a.fbAdSpendToday > 0 || a.dailyAdSpend > 0);
+      if (active.length < 2) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+
+      const ranked = active.map(a => {
+        const rep = a.fbAdsReport || {};
+        const pData = (rep.periods && rep.periods[ADS_PERIOD]) ? rep.periods[ADS_PERIOD] : { spend: a.fbAdSpendToday || 0, reach: 0, ctr: 0 };
+        const pacing = computeBudgetPacing(a);
+        return {
+          a, cur: rep.currency || 'EGP',
+          spend: Number(pData.spend || 0),
+          reach: Number(pData.reach || 0),
+          ctr: Number(pData.ctr || 0),
+          activeCamps: Number(a.fbActiveCampaigns || 0),
+          alerts: alertCount(a),
+          pacing
+        };
+      }).sort((x, y) => y.spend - x.spend);
+
+      body.classList.toggle('hidden', !ADS_LB_VISIBLE);
+      body.innerHTML = `<div class="lb-table-wrap"><table class="lb-table">
+        <thead><tr>
+          <th>الحساب</th>
+          <th>الإنفاق</th>
+          <th>الوصول</th>
+          <th>CTR</th>
+          <th>وتيرة الصرف</th>
+          <th>الحملات</th>
+          <th>الحالة</th>
+        </tr></thead>
+        <tbody>
+          ${ranked.map(r => `<tr onclick="openCampaignsModal('${r.a.id}')">
+            <td style="font-weight:800;">${esc(r.a.name)}</td>
+            <td style="font-weight:800; color:var(--text);">${r.spend.toLocaleString()} <span style="color:var(--muted); font-size:10.5px;">${esc(r.cur)}</span></td>
+            <td>${fmtNum(r.reach)}</td>
+            <td>${r.ctr.toFixed(2)}%</td>
+            <td>${r.pacing ? `<span class="pacing-pill ${r.pacing.status}">${esc(r.pacing.label)}</span>` : '—'}</td>
+            <td>${r.activeCamps}</td>
+            <td>${r.alerts > 0 ? `<span class="badge badge-danger">${r.alerts} تنبيه</span>` : '<span class="badge badge-ok">مستقر</span>'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>`;
+    }
+
+    // ====== Command Palette (Ctrl+K) ======
+    function openCommandPalette() {
+      closeAllPopovers();
+      const modal = document.getElementById('commandPaletteModal');
+      const inp = document.getElementById('cmdPaletteInput');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 40); }
+      renderCommandPalette();
+    }
+    function closeCommandPalette() {
+      const modal = document.getElementById('commandPaletteModal');
+      if (modal) modal.classList.add('hidden');
+    }
+    function renderCommandPalette() {
+      const wrap = document.getElementById('cmdPaletteResults');
+      if (!wrap) return;
+      const q = String((document.getElementById('cmdPaletteInput') && document.getElementById('cmdPaletteInput').value) || '').trim().toLowerCase();
+      const rows = [];
+
+      const globalCmds = [
+        { name: 'Meta Sync — مزامنة كل الحسابات', kw: 'sync meta مزامنة تحديث', act: "closeCommandPalette(); syncFB();", editOnly: true },
+        { name: 'Daily Brief — التقرير اليومي', kw: 'daily brief تقرير ملخص', act: "closeCommandPalette(); openMorningSummaryModal();", editOnly: false },
+        { name: 'WhatsApp Report — تقرير واتساب', kw: 'whatsapp واتساب تقرير', act: "closeCommandPalette(); openWaBuilderModal();", editOnly: false },
+        { name: 'Scan Meta Assets — فحص وربط الأصول', kw: 'scan meta assets فحص ربط', act: "closeCommandPalette(); openMetaScannerModal();", editOnly: true },
+        { name: 'Smart Picker — اختيار عشوائي', kw: 'smart picker عجلة عشوائي', act: "closeCommandPalette(); openWheelModal();", editOnly: true }
+      ].filter(c => (!c.editOnly || !IS_READONLY) && (!q || c.name.toLowerCase().includes(q) || c.kw.includes(q)));
+
+      const accMatches = (APP_DATA.accounts || []).filter(a =>
+        !q || String(a.name || '').toLowerCase().includes(q) || String(a.igUsername || '').toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      accMatches.forEach(a => {
+        const numAct = getMetaNumericActId(a.adAccountId);
+        rows.push(`<div class="cmd-item">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            ${avatarHTML(a, true)}
+            <span class="cmd-item-title">${esc(a.name)}</span>
+          </div>
+          <div class="cmd-item-acts">
+            <button type="button" class="btn btn-secondary btn-xs" onclick="closeCommandPalette(); openAccountModal('${a.id}','summary');">Profile</button>
+            ${isTrackAds(a) ? `<button type="button" class="btn btn-blue btn-xs" onclick="closeCommandPalette(); openCampaignsModal('${a.id}');">Ads</button>` : ''}
+            ${!IS_READONLY && isTrackAds(a) ? `<button type="button" class="btn btn-warn btn-xs" onclick="closeCommandPalette(); promptRecharge('${a.id}');">Top-up</button>` : ''}
+            ${!IS_READONLY && isTrackPosts(a) ? `<button type="button" class="btn btn-ok btn-xs" onclick="closeCommandPalette(); markPublished('${a.id}');">✓ نُشر</button>` : ''}
+            ${!IS_READONLY ? `<button type="button" class="btn btn-purple btn-xs" onclick="closeCommandPalette(); openTimerForAccount('${a.id}');">Timer</button>` : ''}
+            ${numAct ? `<a class="btn btn-secondary btn-xs" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${encodeURIComponent(numAct)}" onclick="closeCommandPalette()">Ads Mgr</a>` : ''}
+          </div>
+        </div>`);
+      });
+
+      globalCmds.forEach(c => {
+        rows.push(`<div class="cmd-item" style="cursor:pointer;" onclick="${c.act}">
+          <span class="cmd-item-title">${esc(c.name)}</span>
+          <span class="badge badge-blue">أمر سريع</span>
+        </div>`);
+      });
+
+      wrap.innerHTML = rows.length ? rows.join('') : `<div style="text-align:center; color:var(--muted); padding:18px; font-size:13px;">لا توجد نتائج مطابقة.</div>`;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+      }
+    });
+
+    // ====== Client Report Snapshot PNG Exporter (Canvas) ======
+    function exportClientSnapshotPNG() {
+      const a = APP_DATA.accounts.find(x => x.id === ACTIVE_CAMP_ID);
+      if (!a) return;
+      const rep = a.fbAdsReport || {};
+      const cur = rep.currency || 'EGP';
+      const pNames = { today: 'تقرير اليوم', last7d: 'تقرير آخر 7 أيام', thisMonth: 'تقرير الشهر الحالي' };
+      const pTitle = pNames[CAMP_MODAL_PERIOD] || 'تقرير الحملات';
+      const pData = (rep.periods && rep.periods[CAMP_MODAL_PERIOD]) ? rep.periods[CAMP_MODAL_PERIOD] : { spend: a.fbAdSpendToday || 0, reach: 0, ctr: 0 };
+      const camps = (Array.isArray(rep.campaigns) ? rep.campaigns : [])
+        .filter(c => Number(((c[CAMP_MODAL_PERIOD] || {}).spend) || 0) > 0 || !c.isPaused)
+        .slice(0, 4);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+      grad.addColorStop(0, '#090B10');
+      grad.addColorStop(1, '#14161D');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.fillStyle = 'rgba(10, 132, 255, 0.14)';
+      ctx.beginPath(); ctx.arc(940, 120, 260, 0, Math.PI * 2); ctx.fill();
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0A84FF';
+      ctx.font = '700 28px Cairo, sans-serif';
+      ctx.fillText(`SOCIAL MANAGER • ${pTitle}`, 1010, 92);
+
+      ctx.fillStyle = '#F5F5F7';
+      ctx.font = '800 54px Cairo, sans-serif';
+      ctx.fillText(String(a.name || '').slice(0, 32), 1010, 165);
+
+      ctx.fillStyle = '#8E8E93';
+      ctx.font = '600 24px Cairo, sans-serif';
+      ctx.fillText(`التاريخ: ${APP_DATA.today}  •  العملة: ${cur}`, 1010, 212);
+
+      const kpis = [
+        { lbl: 'إجمالي الإنفاق', val: `${Number(pData.spend || 0).toLocaleString()} ${cur}`, col: '#FFFFFF' },
+        { lbl: 'إجمالي الوصول', val: fmtNum(pData.reach || 0), col: '#64B5FF' },
+        { lbl: 'معدل النقر (CTR)', val: `${Number(pData.ctr || 0).toFixed(2)}%`, col: '#5CE07B' }
+      ];
+      kpis.forEach((k, idx) => {
+        const w = 300, x = 710 - idx * 320, y = 260, hBox = 150;
+        ctx.fillStyle = '#1C1C1E';
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(x, y, w, hBox, 22); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8E8E93';
+        ctx.font = '700 24px Cairo, sans-serif';
+        ctx.fillText(k.lbl, x + w - 24, y + 52);
+        ctx.fillStyle = k.col;
+        ctx.font = '800 38px Cairo, sans-serif';
+        ctx.fillText(k.val, x + w - 24, y + 114);
+      });
+
+      ctx.fillStyle = '#F5F5F7';
+      ctx.font = '800 30px Cairo, sans-serif';
+      ctx.fillText('أبرز الحملات الإعلانية', 1010, 480);
+
+      camps.forEach((c, idx) => {
+        const m = c[CAMP_MODAL_PERIOD] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0 };
+        const y = 510 + idx * 124;
+        ctx.fillStyle = '#1C1C1E';
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath(); ctx.roundRect(70, y, 940, 106, 18); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#F5F5F7';
+        ctx.font = '800 26px Cairo, sans-serif';
+        ctx.fillText(String(c.name || '').slice(0, 42), 982, y + 42);
+
+        ctx.fillStyle = '#AEAEB2';
+        ctx.font = '600 22px Cairo, sans-serif';
+        const cprStr = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${cur}` : '—';
+        ctx.fillText(`الإنفاق: ${Number(m.spend || 0).toLocaleString()} ${cur}   •   النتائج: ${Number(m.results || 0).toLocaleString()} ${m.resultLabel || 'نتيجة'}   •   سعر النتيجة: ${cprStr}`, 982, y + 82);
+      });
+
+      ctx.fillStyle = '#636366';
+      ctx.font = '600 20px Cairo, sans-serif';
+      ctx.fillText('Generated by Social Manager V11.1.5', 1010, 1038);
+
+      const link = document.createElement('a');
+      link.download = `report-${String(a.name || 'client').replace(/[^a-zA-Z0-9؀-ۿ]+/g, '-')}-${APP_DATA.today}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('تم تحميل صورة التقرير (PNG) جاهزة للإرسال للعميل.');
+    }
+
     function renderPriorityList() {
       const items = [];
       APP_DATA.accounts.forEach(a => {
-        const ac = alertCount(a);
-        if (isTrackAds(a) && ac > 0) {
-          const als = getAlerts(a);
-          items.push({ rank: 1, level: als.some(x => x.level === 'danger') || !als.length ? 'danger' : 'warn', acc: a, title: `🚨 ${esc(a.name)} — ${ac} تنبيه إعلاني`, sub: esc(als.length ? als[0].text : a.fbAdIssuesText), accId: a.id, kind: 'camps' });
+        if (isTrackAds(a) && a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft > 0 && a.adDaysLeft <= 2) {
+          items.push({ rank: 2.5, level: 'warn', acc: a, title: `${esc(a.name)} — الرصيد يكفي ${formatDaysAr(a.adDaysLeft)}`, sub: `المتبقي للعميل: ${a.currentAdBalance.toLocaleString()} EGP`, accId: a.id, kind: 'recharge' });
         }
-        if (isTrackAds(a) && a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2) {
-          items.push({ rank: a.adDaysLeft <= 0 ? 1.5 : 2.5, level: a.adDaysLeft <= 0 ? 'danger' : 'warn', acc: a, title: `💳 ${esc(a.name)} — ${formatDaysAr(a.adDaysLeft)}`, sub: `المتبقي للعميل: ${a.currentAdBalance.toLocaleString()} ج.م`, accId: a.id, kind: 'recharge' });
+        const _rm = (a.fbAdsReport && a.fbAdsReport._meta) ? a.fbAdsReport._meta : {};
+        if (_rm.retainerDay) {
+          const dRet = daysUntilRetainer(Number(_rm.retainerDay));
+          if (dRet !== null && dRet <= 3) {
+            items.push({ rank: 2.8, level: dRet === 0 ? 'danger' : 'warn', acc: a, title: `${esc(a.name)} — موعد تجديد الباقة ${dRet === 0 ? 'اليوم' : ('خلال ' + dRet + ' يوم')}`, sub: _rm.retainerAmount ? `قيمة الباقة: ${Number(_rm.retainerAmount).toLocaleString()} EGP` : `يوم ${_rm.retainerDay} من الشهر`, accId: a.id, kind: 'publish' });
+          }
         }
         if (isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a))) {
           const msg = a.fbLiveStoriesCount === 0 ? 'لا توجد قصة مباشرة على فيسبوك الآن' : a.storyAutoStatus;
@@ -4192,6 +4707,7 @@
       const pNames = { today: 'النهاردة', last7d: 'آخر 7 أيام', thisMonth: 'الشهر الحالي' };
       const pName = pNames[ADS_PERIOD] || 'النهاردة';
 
+      renderAdsLeaderboard(list);
       grid.innerHTML = list.map(a => {
         const rep = a.fbAdsReport || {};
         const cur = rep.currency || 'EGP';
@@ -4241,7 +4757,7 @@
                   <span class="status-dot ${dotCls}"></span>
                   <strong style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong>
                 </div>
-                <div style="margin-top:3px; display:flex; gap:5px; flex-wrap:wrap;">${balBadge} ${allCamps.some(c => c.adFatigue) ? '<span class="badge badge-warn">Ad Fatigue</span>' : ''}</div>
+                <div style="margin-top:3px; display:flex; gap:5px; flex-wrap:wrap;">${balBadge} ${allCamps.some(c => c.adFatigue) ? '<span class="badge badge-warn">Ad Fatigue</span>' : ''} ${(() => { const pc = computeBudgetPacing(a); return pc ? `<span class="pacing-pill ${pc.status}">${esc(pc.label)}</span>` : ''; })()}</div>
               </div>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">${reviewBtnHTML(a, true)} ${accMenuBtnHTML(a.id)}</div>
@@ -4517,6 +5033,7 @@
         if (c.silentStop) flags.push(`<span class="badge badge-danger">🔇 توقف صامت</span>`);
         if (c.zeroResultsBurn) flags.push(`<span class="badge badge-warn">🔥 صرف بدون نتائج</span>`);
         if (c.adFatigue) flags.push(`<span class="badge badge-warn">😵 إرهاق إعلاني (تكرار ${Number(c.fatigueFreq || m.frequency || 0).toFixed(1)})</span>`);
+        if (c.cprSpike) flags.push(`<span class="badge badge-danger">📈 ارتفاع CPR (+${Number(c.cprSpikePct || 0)}%)</span>`);
         const freqVal = Number(m.frequency || 0);
 
         return `<div class="camp-card ${cls}">
@@ -5196,8 +5713,26 @@
             <div class="ap-group-head"><span>Finance & Notes</span></div>
             ${!IS_READONLY ? `<div class="ap-row"><span class="ap-row-lbl">المستحقات</span><span class="ap-row-val" style="color:var(--ok);">${acc.moneyForMe.toLocaleString()} EGP</span></div>
             <div class="ap-row"><span class="ap-row-lbl">الالتزامات</span><span class="ap-row-val" style="color:var(--danger);">${acc.moneyOnMe.toLocaleString()} EGP</span></div>` : ''}
+            ${(() => {
+            const _m = (rep && rep._meta) ? rep._meta : {};
+            const rd = Number(_m.retainerDay || 0), ra = Number(_m.retainerAmount || 0);
+            if (!rd && !ra) return '';
+            const dLeft = rd ? daysUntilRetainer(rd) : null;
+            return `<div class="ap-row"><span class="ap-row-lbl">تجديد الباقة الشهرية</span><span class="ap-row-val ar">${rd ? ('يوم ' + rd + ' من كل شهر' + (dLeft !== null ? ' (متبقي ' + dLeft + ' يوم)' : '')) : ''}${ra ? (' • ' + ra.toLocaleString() + ' EGP') : ''}</span></div>`;
+          })()}
             ${acc.notes ? `<div class="ap-row"><span class="ap-row-lbl">ملاحظات</span><span class="ap-row-val ar">${esc(acc.notes)}</span></div>` : ''}
           </div>` : ''}
+          ${(() => {
+            const logs = (rep && rep._meta && Array.isArray(rep._meta.activityLog)) ? rep._meta.activityLog : [];
+            if (!logs.length) return '';
+            return `<div class="ap-group">
+              <div class="ap-group-head"><span>Activity & Billing Log</span><span class="badge badge-muted">${logs.length}</span></div>
+              ${logs.slice(0, 10).map(lg => `<div class="act-log-row">
+                <span style="color:var(--text);">${esc(lg.text)}</span>
+                <span class="act-log-time">${esc(lg.date)} ${esc(lg.time || '')}</span>
+              </div>`).join('')}
+            </div>`;
+          })()}
 
           <div class="profile-action-bar">
             ${(td && (acc.adAccountId || camps.length > 0)) ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');">تحليل الحملات (${camps.length})</button>` : ''}
@@ -5226,6 +5761,9 @@
         document.getElementById('aForMe').value = acc ? acc.moneyForMe : 0;
         document.getElementById('aOnMe').value = acc ? acc.moneyOnMe : 0;
         document.getElementById('aNotes').value = acc ? acc.notes : '';
+        const _rm = (acc && acc.fbAdsReport && acc.fbAdsReport._meta) ? acc.fbAdsReport._meta : {};
+        const elRd = document.getElementById('aRetainerDay'); if (elRd) elRd.value = _rm.retainerDay || '';
+        const elRa = document.getElementById('aRetainerAmount'); if (elRa) elRa.value = _rm.retainerAmount || '';
         document.getElementById('aTrackPosts').checked = acc ? isTrackPosts(acc) : true;
         document.getElementById('aTrackStories').checked = acc ? isTrackStories(acc) : true;
         document.getElementById('aTrackAds').checked = acc ? isTrackAds(acc) : true;
@@ -5276,6 +5814,15 @@
         track_ads: document.getElementById('aTrackAds').checked
       };
       if (resetClock) { row.ad_balance = newBal; row.ad_balance_date = APP_DATA.today; }
+      const rDay = Number((document.getElementById('aRetainerDay') && document.getElementById('aRetainerDay').value) || 0) || 0;
+      const rAmt = Number((document.getElementById('aRetainerAmount') && document.getElementById('aRetainerAmount').value) || 0) || 0;
+      const existingAcc = id ? APP_DATA.accounts.find(x => x.id === id) : null;
+      const existingRep = (existingAcc && existingAcc.fbAdsReport && typeof existingAcc.fbAdsReport === 'object') ? Object.assign({}, existingAcc.fbAdsReport) : {};
+      const existingMeta = (existingRep._meta && typeof existingRep._meta === 'object') ? Object.assign({}, existingRep._meta) : {};
+      existingMeta.retainerDay = (rDay >= 1 && rDay <= 31) ? rDay : 0;
+      existingMeta.retainerAmount = rAmt > 0 ? rAmt : 0;
+      existingRep._meta = existingMeta;
+      row.fb_ads_report = existingRep;
       setLoading(true);
       try {
         const res = id ? await sb.from('accounts').update(row).eq('id', id) : await sb.from('accounts').insert(row);
@@ -5284,35 +5831,64 @@
       } catch (err) { setLoading(false); showToast(err.message); }
     }
 
+    function buildUpdatedReportWithLog(acc, type, text) {
+      const rep = (acc && acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? Object.assign({}, acc.fbAdsReport) : {};
+      const meta = (rep._meta && typeof rep._meta === 'object') ? Object.assign({}, rep._meta) : {};
+      const logs = Array.isArray(meta.activityLog) ? meta.activityLog.slice(0, 39) : [];
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      logs.unshift({ date: APP_DATA.today, time: nowTime, type, text });
+      meta.activityLog = logs;
+      rep._meta = meta;
+      return rep;
+    }
     async function promptRecharge(accId) {
       const acc = APP_DATA.accounts.find(a => a.id === accId); if (!acc) return;
-      const val = prompt(`هتشحن كام جنيه لـ "${acc.name}"؟ (المتبقي الآن: ${acc.currentAdBalance.toLocaleString()})`);
+      const val = prompt(`مبلغ الشحن لـ "${acc.name}" (المتبقي الآن: ${acc.currentAdBalance.toLocaleString()} EGP):`);
       if (!val || isNaN(Number(val)) || Number(val) <= 0) return;
+      const amt = Number(val);
+      const before = Math.max(0, acc.currentAdBalance);
+      const after = before + amt;
       setLoading(true);
       try {
-        const { error } = await sb.from('accounts').update({ ad_balance: Math.max(0, acc.currentAdBalance) + Number(val), ad_balance_date: APP_DATA.today }).eq('id', accId);
+        const rep = buildUpdatedReportWithLog(acc, 'topup', `شحن رصيد +${amt.toLocaleString()} EGP (${before.toLocaleString()} ← ${after.toLocaleString()})`);
+        const { error } = await sb.from('accounts').update({ ad_balance: after, ad_balance_date: APP_DATA.today, fb_ads_report: rep }).eq('id', accId);
         if (error) throw error;
-        await loadAllData(); showToast(`💳 تم إضافة ${Number(val).toLocaleString()} ج.م`);
+        await loadAllData(); showToast(`تم شحن +${amt.toLocaleString()} EGP`);
       } catch (err) { setLoading(false); showToast(err.message); }
     }
     async function promptEditDailySpend(accId) {
       const acc = APP_DATA.accounts.find(a => a.id === accId); if (!acc) return;
       const val = prompt(`الصرف اليومي التقديري لـ "${acc.name}":`, acc.dailyAdSpend);
       if (val === null || val.trim() === '' || isNaN(Number(val)) || Number(val) < 0) return;
+      const nVal = Number(val);
       setLoading(true);
       try {
-        const { error } = await sb.from('accounts').update({ ad_balance: Math.max(0, acc.currentAdBalance), daily_ad_spend: Number(val), ad_balance_date: APP_DATA.today }).eq('id', accId);
+        const rep = buildUpdatedReportWithLog(acc, 'spend', `تعديل الصرف اليومي: ${acc.dailyAdSpend.toLocaleString()} ← ${nVal.toLocaleString()} EGP`);
+        const { error } = await sb.from('accounts').update({ ad_balance: Math.max(0, acc.currentAdBalance), daily_ad_spend: nVal, ad_balance_date: APP_DATA.today, fb_ads_report: rep }).eq('id', accId);
         if (error) throw error;
-        await loadAllData(); showToast('Synced الصرف اليومي');
+        await loadAllData(); showToast('تم تحديث الصرف اليومي');
       } catch (err) { setLoading(false); showToast(err.message); }
     }
     async function markPublished(accId) {
       const acc = APP_DATA.accounts.find(a => a.id === accId); if (!acc) return;
       setLoading(true);
       try {
-        const { error } = await sb.from('accounts').update({ last_publish: APP_DATA.today, material_left: Math.max(0, (acc.materialLeft || 0) - 1) }).eq('id', accId);
+        const newMat = Math.max(0, (acc.materialLeft || 0) - 1);
+        const rep = buildUpdatedReportWithLog(acc, 'publish', `تسجيل نشر اليوم (الماتريال المتبقية: ${newMat})`);
+        const { error } = await sb.from('accounts').update({ last_publish: APP_DATA.today, material_left: newMat, fb_ads_report: rep }).eq('id', accId);
         if (error) throw error;
-        await loadAllData(); showToast('Synced آخر نشر لليوم');
+        await loadAllData(); showToast(`تم تسجيل النشر اليوم لـ ${acc.name}`);
+      } catch (err) { setLoading(false); showToast(err.message); }
+    }
+    async function quickScheduleStory(accId, days) {
+      const acc = APP_DATA.accounts.find(a => a.id === accId); if (!acc) return;
+      const targetDate = addDaysClient(APP_DATA.today, Number(days) || 7);
+      setLoading(true);
+      try {
+        const rep = buildUpdatedReportWithLog(acc, 'story', `جدولة ستوريهات حتى ${targetDate} (+${days} أيام)`);
+        const { error } = await sb.from('accounts').update({ stories_status: 'مجدول', story_scheduled_until: targetDate, fb_ads_report: rep }).eq('id', accId);
+        if (error) throw error;
+        await loadAllData(); showToast(`تم جدولة Stories لـ ${acc.name} حتى ${targetDate}`);
       } catch (err) { setLoading(false); showToast(err.message); }
     }
     async function confirmDeleteAccount() {
@@ -5346,7 +5922,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V11: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V11.1.5: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -5527,7 +6103,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.1.5', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -5996,7 +6572,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V11: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V11.1.5: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -6038,7 +6614,7 @@
           }
 
           if (latestPub) {
-            // V11: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V11.1.5: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -6273,10 +6849,14 @@
               const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
               const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
               const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
+              const cprSpikePct = (eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= 20 && cToday.results >= 1 && c7d.results >= 3 && c7d.cpr > 0)
+                ? Math.round(((cToday.cpr - c7d.cpr) / c7d.cpr) * 100) : 0;
+              const cprSpike = Boolean(cprSpikePct >= 30);
 
               if (silentStop) alerts.push({ level:'danger', code:'silent_stop', title:`🔇 توقف صامت: ${c.name}`, detail:'الحملة نشطة لكن صرفها اليوم = 0', text:`🔇 حملة "${c.name}" نشطة لكن صرفها اليوم 0 (توقف صامت)` });
               if (zeroResultsBurn) alerts.push({ level:'warn', code:'zero_results', title:`🔥 صرف بدون نتائج: ${c.name}`, detail:`صرفت ${cToday.spend} ${currency} اليوم بدون أي ${cToday.resultLabel} (الحد: ${burnThreshold})`, text:`🔥 حملة "${c.name}" صرفت ${cToday.spend} ${currency} اليوم بدون ${cToday.resultLabel}` });
               if (adFatigue) alerts.push({ level:'warn', code:'ad_fatigue', title:`😵 إرهاق إعلاني (${fatigueFreq.toFixed(1)}): ${c.name}`, detail:`التكرار وصل ${fatigueFreq.toFixed(2)} — يفضّل تجديد الكرياتيف`, text:`😵 إرهاق إعلاني لحملة "${c.name}" (التكرار ${fatigueFreq.toFixed(1)} — غيّر الكرياتيف)` });
+              if (cprSpike) alerts.push({ level:'warn', code:'cpr_spike', title:`📈 ارتفاع CPR (+${cprSpikePct}%): ${c.name}`, detail:`سعر النتيجة اليوم ${cToday.cpr} ${currency} مقابل متوسط 7 أيام ${c7d.cpr} ${currency}`, text:`📈 ارتفاع مفاجئ في سعر النتيجة (+${cprSpikePct}%) لحملة "${c.name}"` });
               if (endingSoon) alerts.push({ level:'warn', code:'ending_soon', title:`⏰ تنتهي خلال ${hoursLeft} ساعة: ${c.name}`, detail:`تنتهي يوم ${endDate}`, text:`⏰ حملة "${c.name}" هتنتهي خلال ${hoursLeft} ساعة (${endDate})` });
               if (stCode === 'LEARNING_LIMITED') alerts.push({ level:'warn', code:'learning_limited', title:`📉 تعلم محدود: ${c.name}`, detail:'Learning Limited', text:`📉 حملة "${c.name}" في حالة تعلم محدود` });
 
@@ -6296,7 +6876,7 @@
                 .sort((a, b) => (b.thisMonth.spend - a.thisMonth.spend) || (b.today.spend - a.today.spend))
                 .slice(0, 15);
 
-              campaigns.push({ id:c.id, name:c.name, isPaused, goalAr:goalSpec.goalAr, statusCode:stCode, statusAr:stAr, dailyBudget:dailyB, lifetimeBudget:lifeB, budgetMode, endDate, hoursLeft, endingSoon, silentStop, zeroResultsBurn, adFatigue, fatigueFreq, today:cToday, last7d:c7d, thisMonth:cMonth, ads:campAds });
+              campaigns.push({ id:c.id, name:c.name, isPaused, goalAr:goalSpec.goalAr, statusCode:stCode, statusAr:stAr, dailyBudget:dailyB, lifetimeBudget:lifeB, budgetMode, endDate, hoursLeft, endingSoon, silentStop, zeroResultsBurn, adFatigue, fatigueFreq, cprSpike, cprSpikePct, today:cToday, last7d:c7d, thisMonth:cMonth, ads:campAds });
             });
           }
 
@@ -6306,7 +6886,7 @@
           totalLifetimeBudget = Math.round(totalLifetimeBudget * 100) / 100;
 
           if (spendCap > 0 && spendCapLeft !== null) {
-            if (spendCapLeft <= 0) alerts.push({ level:'danger', code:'spend_cap', title:'🚨 حد الصرف في ميتا خلص!', detail:`وصل للحد الأقصى (${spendCap} ${currency})`, text:`🚨 حد الصرف في ميتا وصل للحد الأقصى (${spendCap} ${currency})` });
+            if (spendCapLeft <= 0) alerts.push({ level:'danger', code:'spend_cap', title:'🚨 الحساب الإعلاني فصل (وصل لحد الصرف)', detail:`الحد الأقصى: ${spendCap.toLocaleString()} ${currency} — ارفع أو صفّر حد الصرف في ميتا`, text:`🚨 الحساب الإعلاني فصل بسبب الوصول لحد الصرف (${spendCap.toLocaleString()} ${currency})` });
             else if (totalDailyBudget > 0 && spendCapLeft <= totalDailyBudget * 2) alerts.push({ level:'warn', code:'spend_cap', title:'⚠️ حد الصرف في ميتا قرب يخلص', detail:`متبقي ${spendCapLeft} ${currency}`, text:`⚠️ حد الصرف في ميتا قرب يخلص (متبقي ${spendCapLeft} ${currency})` });
           }
           if (fundsBalance !== null && (isPrepayAccount === true || fundsInfo.hasBalanceKeyword)) {
@@ -6328,7 +6908,7 @@
             totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
             periods: { today:pToday, last7d:p7d, thisMonth:pMonth },
             comparison, dailySeries,
-            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime
+            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: (acc.fbAdsReport && acc.fbAdsReport._meta) ? acc.fbAdsReport._meta : {}
           };
           if (fundsBalance !== null) { out.fundsFound = 1; out.fundsBalance = fundsBalance; out.fundsCurrency = currency; }
           out.alertsCount = alerts.length;
@@ -6343,7 +6923,7 @@
       return out;
     }
 
-    // ====== V11: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
+    // ====== V11.1.5: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
     let SCAN_TAB = 'pages';
     let SCAN_PAGES = [];
     let SCAN_ADS = [];
@@ -6719,13 +7299,20 @@
         let syncedPages = 0, liveStoriesFound = 0, igSynced = 0, adsSynced = 0, totalFundsFound = 0, totalAlerts = 0, totalMatDeducted = 0;
         const postErrors = [];
 
-        for (let i = 0; i < targets.length; i++) {
-          setLoading(true, `⏳ مزامنة ميتا (${i + 1} / ${targets.length}): ${targets[i].name}...`);
-          const out = await syncOneAccountCore(targets[i], pageTokens, masterToken, nowTime, burnThreshold);
-          if (out.tokenExpired) { setLoading(false); handleExpiredTokenUI(); return; }
-          syncedPages += out.syncedPage; liveStoriesFound += out.liveStory; igSynced += out.igSynced;
-          adsSynced += out.adsSynced; totalFundsFound += out.fundsFound || 0; totalAlerts += out.alertsCount; totalMatDeducted += out.matDeducted;
-          if (out.postError) postErrors.push(out.postError);
+        const BATCH_SIZE = 2;
+        for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+          const batch = targets.slice(i, i + BATCH_SIZE);
+          setLoading(true, `Meta Sync (${Math.min(i + batch.length, targets.length)} / ${targets.length}): ${batch.map(x => x.name).join(' • ')}`);
+          const results = await Promise.all(batch.map(acc => syncOneAccountCore(acc, pageTokens, masterToken, nowTime, burnThreshold)));
+          for (const out of results) {
+            if (out.tokenExpired) { setLoading(false); handleExpiredTokenUI(); return; }
+            syncedPages += out.syncedPage; liveStoriesFound += out.liveStory; igSynced += out.igSynced;
+            adsSynced += out.adsSynced; totalFundsFound += out.fundsFound || 0; totalAlerts += out.alertsCount; totalMatDeducted += out.matDeducted;
+            if (out.postError) postErrors.push(out.postError);
+          }
+          if (i + BATCH_SIZE < targets.length) {
+            await new Promise(r => setTimeout(r, 400));
+          }
         }
 
         await upsertSettings({ last_fb_sync: APP_DATA.today + ' ' + nowTime, fb_token_status: 'ok', last_sync_error: '' });
@@ -6883,7 +7470,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.1.5</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -7095,7 +7682,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V11',
+          appVersion: 'V11.1.5',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
@@ -7721,7 +8308,7 @@
     function toggleSideAddStar(ctx) {
       if (ctx === 'home') {
         SIDE_ADD_STAR_HOME = !SIDE_ADD_STAR_HOME;
-        const b = document.getElementById('sideStarHomeBtn');
+        const b = null;
         if (b) { b.classList.toggle('starred', SIDE_ADD_STAR_HOME); b.textContent = SIDE_ADD_STAR_HOME ? '★' : '☆'; }
       } else {
         SIDE_ADD_STAR_FULL = !SIDE_ADD_STAR_FULL;
@@ -7776,21 +8363,7 @@
       const overduePending = open.filter(t => t.dueDate && t.dueDate < APP_DATA.today);
       const done = all.filter(t => t.isDone);
 
-      const hb = document.getElementById('homeSideStarBadge');
-      const hc = document.getElementById('homeSideOpenCount');
-      const hl = document.getElementById('homeSideTasksList');
-      if (hb) hb.textContent = `★ ${starredPending.length} / 3`;
-      if (hc) hc.textContent = open.length;
-      if (hl) {
-        const seen = {};
-        const featured = [];
-        starredPending.forEach(t => { featured.push(t); seen[t.id] = true; });
-        overduePending.forEach(t => { if (!seen[t.id]) { featured.push(t); seen[t.id] = true; } });
-        const homeList = featured.length ? featured : open.slice(0, 4);
-        hl.innerHTML = homeList.length
-          ? homeList.map(sideTaskRowHTML).join('')
-          : `<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">لا توجد مهام جانبية مفتوحة حالياً.</div>`;
-      }
+
 
       const fb = document.getElementById('fullSideStarBadge');
       const fc = document.getElementById('btnClearDoneSide');
