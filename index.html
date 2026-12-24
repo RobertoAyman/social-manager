@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V10.1</title>
+  <title>Social Manager — V10.3</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V10.1: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V10.3: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V10.1 Feature #1: 1-Click Meta Deep Links */
+    /* V10.3 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V10.1: Morning Summary Modal & Notification Settings */
+    /* V10.3: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V10.1: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V10.3: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V10.1: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V10.3: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V10.1: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V10.3: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1580,7 +1580,7 @@
       color: var(--text);
     }
     /* ============================================================
-       V10.1: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       V10.3: Strict RTL Alignment, Table-Like Rows & Zero Duplication
        ============================================================ */
     .apple-popover {
       direction: rtl;
@@ -1693,6 +1693,99 @@
     }
     .review-row .acc-title-wrap { flex: 1; min-width: 0; }
     .review-btn { flex-shrink: 0; }
+    /* ============================================================
+       V10.3: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
+       ============================================================ */
+    .focus-bar {
+      background: rgba(24, 24, 27, 0.88) !important;
+      backdrop-filter: blur(24px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important;
+    }
+    .focus-bar.is-paused { border-color: rgba(255, 159, 10, 0.45) !important; }
+    .focus-bar.is-done { border-color: rgba(255, 69, 58, 0.55) !important; }
+    .focus-clock { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
+
+    .focus-fullscreen {
+      background:
+        radial-gradient(circle at 50% 38%, rgba(10, 132, 255, 0.16), transparent 60%),
+        #000000 !important;
+    }
+    .ff-status-pill {
+      background: rgba(10, 132, 255, 0.15) !important;
+      color: #64B5FF !important;
+      border: 1px solid rgba(10, 132, 255, 0.3) !important;
+    }
+    .ff-clock { color: #F5F5F7 !important; font-variant-numeric: tabular-nums; }
+    .ff-progress-fill { background: var(--accent) !important; }
+    .ff-btn {
+      background: rgba(28, 28, 30, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 16px !important;
+    }
+    .ff-btn-primary {
+      background: var(--accent) !important;
+      color: #FFFFFF !important;
+      border-color: transparent !important;
+    }
+
+    #timerModal .modal, #timerDoneModal .modal, #storyModal .modal {
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+    .timer-preset-btn {
+      background: var(--surface-2) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 14px !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-preset-btn:hover {
+      border-color: var(--accent) !important;
+      background: rgba(10, 132, 255, 0.16) !important;
+      color: #64B5FF !important;
+    }
+    .timer-big-time { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
+    /* ============================================================
+       V10.3: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
+       ============================================================ */
+    .scan-list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 52dvh; overflow-y: auto; padding: 2px 1px; margin-top: 10px;
+    }
+    .scan-row {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 13px;
+      display: flex; align-items: center; gap: 11px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .scan-row.is-selected {
+      border-color: rgba(10, 132, 255, 0.55);
+      background: rgba(10, 132, 255, 0.08);
+    }
+    .scan-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin: 0; accent-color: var(--accent);
+      flex-shrink: 0; cursor: pointer;
+    }
+    .scan-body { flex: 1; min-width: 0; }
+    .scan-title {
+      font-size: 13.5px; font-weight: 800; color: var(--text);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .scan-sub {
+      font-size: 11.5px; color: var(--muted); margin-top: 2px;
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+      direction: ltr; text-align: right;
+    }
+    .scan-link-select {
+      max-width: 195px; padding: 6px 8px; font-size: 11.5px;
+      border-radius: 10px; flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .scan-row { flex-wrap: wrap; }
+      .scan-link-select { max-width: 100%; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1748,7 +1841,7 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V10.1</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V10.3</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
@@ -1761,7 +1854,7 @@
       </div>
     </div>
 
-    <!-- V10.1: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V10.3: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -1791,7 +1884,7 @@
       </button>
     </div>
 
-    <!-- V10.1: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V10.3: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -2085,7 +2178,7 @@
               ⚠️ لتفعيل إشعارات الجهاز، أضف <code>VAPID_PUBLIC_KEY</code> داخل ملف <code>config.js</code> على GitHub (موجود جاهز في ملف الإعداد).
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button type="button" id="btnToggleDevicePush" class="btn btn-ok btn-sm" onclick="toggleDevicePush()">🔔 تفعيل الإشعارات على هذا الجهاز</button>
+              <button type="button" id="btnToggleDevicePush" class="btn btn-ok btn-sm" onclick="toggleDevicePush()">Enable Push on Device</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="sendLocalTestNotification()">إرسال إشعار تجريبي</button>
               <button type="button" class="btn btn-warn btn-sm" onclick="openMorningSummaryModal()">معاينة Daily Brief</button>
             </div>
@@ -2094,7 +2187,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V10.1)</h2></div>
+          <div class="card-header"><h2 class="card-title">Meta Integration</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -2109,8 +2202,9 @@
             <input type="password" id="sToken" dir="ltr" placeholder="الصق الـ Access Token هنا..." />
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button class="btn btn-primary btn-sm" onclick="saveFbToken()">💾 حفظ الـ Token</button>
-            <button class="btn btn-secondary btn-sm" onclick="syncFB()">🔄 مزامنة ميتا الكاملة الآن</button>
+            <button class="btn btn-primary btn-sm" onclick="saveFbToken()">Save Token</button>
+            <button type="button" class="btn btn-blue btn-sm edit-only" onclick="openMetaScannerModal()">Scan Meta Assets</button>
+            <button class="btn btn-secondary btn-sm" onclick="syncFB()">Run Meta Sync</button>
           </div>
           <div id="tokenExpiredBanner" class="alert-pill hidden" style="margin-top:10px; cursor:default;">⚠️ انتهت صلاحية Access Token — يرجى توليد توكن جديد وحفظه بالأعلى.</div>
           <div style="margin-top:10px; font-size:12px; color:var(--muted);">آخر مزامنة: <strong id="lastSyncLabel" style="color:var(--text);">—</strong></div>
@@ -2119,13 +2213,13 @@
               <label>حد تنبيه Zero Results (بالعملة — الافتراضي 50)</label>
               <input type="number" min="1" step="1" id="sBurnThreshold" placeholder="50" />
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="saveBurnThresholdUI()">💾 حفظ الحد</button>
+            <button class="btn btn-secondary btn-sm" onclick="saveBurnThresholdUI()">Save Threshold</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📋 المراجعة اليومية والأرشفة</h2>
+            <h2 class="card-title">Daily Check & Archive</h2>
             <span class="badge badge-purple" id="archiveEligibleBadge">0 جاهز</span>
           </div>
           <label class="checkbox-row" style="margin-bottom:10px;">
@@ -2133,37 +2227,37 @@
             <span>🎡 فتح العجلة تلقائياً بعد الضغط على «مراجعة اليوم» (على آخر قسم كنت واقف عليه)</span>
           </label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-warn btn-sm" onclick="confirmResetReviews()">🔄 تصفير مراجعات اليوم</button>
-            <button class="btn btn-primary btn-sm" onclick="runArchiveNow(30)">🗄️ أرشفة المنتهي (+30 يوم)</button>
-            <button class="btn btn-secondary btn-sm" onclick="runArchiveNow(0)">🧹 أرشفة كل المكتمل</button>
-            <button class="btn btn-purple btn-sm" onclick="openArchiveModal()">👁️ عرض الأرشيف</button>
+            <button class="btn btn-warn btn-sm" onclick="confirmResetReviews()">Reset Daily Check</button>
+            <button class="btn btn-primary btn-sm" onclick="runArchiveNow(30)">Archive (+30d)</button>
+            <button class="btn btn-secondary btn-sm" onclick="runArchiveNow(0)">Archive Completed</button>
+            <button class="btn btn-purple btn-sm" onclick="openArchiveModal()">View Archive</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📦 نقل البيانات والنسخ الاحتياطي الكامل (JSON)</h2>
+            <h2 class="card-title">Backup & Restore (JSON)</h2>
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V10.1</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V10.3</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
             <span>🔐 تضمين Meta Access Token عند التصدير (اختياري — احتفظ بالملف سري)</span>
           </label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-            <button type="button" class="btn btn-ok btn-sm" onclick="exportBackupJSON()">💾 تصدير نسخة JSON كاملة</button>
+            <button type="button" class="btn btn-ok btn-sm" onclick="exportBackupJSON()">Export JSON</button>
           </div>
           <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="file" id="jsonImportFile" accept=".json,application/json" style="flex:1; min-width:200px;" onchange="onPickJsonFile(this)" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="triggerJsonImportPreview()">📥 استيراد JSON</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerJsonImportPreview()">Import JSON</button>
           </div>
           <details class="csv-legacy-box">
             <summary>استيراد قديم من CSV (حسابات فقط — قد يكرّر الصفوف أو يلخبط الأعمدة)</summary>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px;">
               <input type="file" id="csvImportFile" accept=".csv" style="flex:1; min-width:200px;" />
-              <button type="button" class="btn btn-secondary btn-sm" onclick="importAccountsFromCSV()">📥 استيراد CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="importAccountsFromCSV()">Import CSV</button>
             </div>
           </details>
         </div>
@@ -2173,7 +2267,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V10.1</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V10.3</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -2458,12 +2552,12 @@
   <div id="focusFullScreen" class="focus-fullscreen hidden edit-only">
     <div class="ff-top">
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <span class="ff-status-pill"><span class="ff-status-dot"></span><span id="ffStatusText">قيد التركيز</span></span>
+        <span class="ff-status-pill"><span class="ff-status-dot"></span><span id="ffStatusText">Focusing</span></span>
         <span class="badge badge-muted" id="ffTodayTotalBadge">اليوم: 0 د</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <button type="button" id="ffNativeFsBtn" class="btn btn-secondary btn-sm hidden" onclick="toggleNativeFullscreen()" title="ملء شاشة الجهاز">⛶</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="setFocusMinimized(true)" title="تصغير للشريط الصغير">🗕 تصغير</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="setFocusMinimized(true)" title="تصغير للشريط الصغير">Minimize</button>
       </div>
     </div>
 
@@ -2482,10 +2576,10 @@
       </div>
 
       <div class="ff-controls">
-        <button type="button" id="ffPauseBtn" class="ff-btn ff-btn-warn" onclick="toggleFocusPause()">⏸ إيقاف مؤقت</button>
+        <button type="button" id="ffPauseBtn" class="ff-btn ff-btn-warn" onclick="toggleFocusPause()">Pause</button>
         <button type="button" id="ffPlus5Btn" class="ff-btn" onclick="addFocusMinutes(5)">+5 د</button>
-        <button type="button" id="ffFinishBtn" class="ff-btn ff-btn-primary" onclick="finishFocusEarly()">✅ خلّصت</button>
-        <button type="button" class="ff-btn ff-btn-danger" onclick="cancelFocusTimer()">✕ إلغاء</button>
+        <button type="button" id="ffFinishBtn" class="ff-btn ff-btn-primary" onclick="finishFocusEarly()">Done</button>
+        <button type="button" class="ff-btn ff-btn-danger" onclick="cancelFocusTimer()">Cancel</button>
       </div>
     </div>
 
@@ -2515,7 +2609,7 @@
     <div class="modal" style="max-width:440px;">
       <div class="card-header" style="margin-bottom:10px;">
         <div>
-          <h2 class="card-title">⏱ بدء العمل (مؤقت التركيز)</h2>
+          <h2 class="card-title">Focus Timer</h2>
           <div style="font-size:12px; color:var(--accent); font-weight:700; margin-top:2px;" id="tmTargetLabel">—</div>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeTimerModal()">✕</button>
@@ -2532,9 +2626,9 @@
       </div>
       <form onsubmit="submitCustomTimer(event)" style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
         <input type="number" id="tmCustomMins" min="1" max="360" value="20" required style="flex:1;" placeholder="أي عدد دقائق..." />
-        <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">▶ ابدأ بالدقايق دي</button>
+        <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Start Timer</button>
       </form>
-      <button type="button" class="btn btn-purple" style="width:100%;" onclick="startFocusStopwatch()">♾️ وقت مفتوح (عدّاد تصاعدي)</button>
+      <button type="button" class="btn btn-purple" style="width:100%;" onclick="startFocusStopwatch()">Stopwatch — Stopwatch</button>
     </div>
   </div>
 
@@ -2634,7 +2728,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V10.1) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V10.3) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2648,6 +2742,40 @@
         </div>
       </div>
       <div id="morningModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 11: Meta Asset Scanner (V10.3) ================= -->
+  <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
+    <div class="modal" style="max-width:740px;">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div>
+          <h2 class="card-title">Meta Asset Scanner <span class="badge badge-blue" id="scanSelectedBadge">0 Selected</span></h2>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="scanMetaSub">اختر الصفحات والحسابات الإعلانية لإضافتها أو ربطها بحساباتك.</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-secondary btn-xs" onclick="runMetaScan()">Rescan</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeMetaScannerModal()">✕</button>
+        </div>
+      </div>
+
+      <div class="seg-tabs" id="scanTypeTabs" style="margin-bottom:10px;">
+        <button type="button" class="seg-btn active" data-stype="pages" onclick="setScanTab('pages')">Pages & IG (<span id="scanPagesCount">0</span>)</button>
+        <button type="button" class="seg-btn" data-stype="ads" onclick="setScanTab('ads')">Ad Accounts (<span id="scanAdsCount">0</span>)</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+        <input type="text" id="scanSearch" placeholder="بحث بالاسم أو ID..." oninput="renderMetaScannerList()" style="flex:1; min-width:190px; padding:8px 11px; font-size:12.5px;" />
+        <button type="button" class="chip" onclick="scanSelectAllVisible(true)">Select Visible</button>
+        <button type="button" class="chip" onclick="scanSelectAllVisible(false)">Clear</button>
+      </div>
+
+      <div id="scanListWrap" class="scan-list"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" id="btnApplyMetaScan" class="btn btn-primary" style="flex:1;" onclick="applyMetaScanSelection()">تطبيق التحديد (إضافة / ربط)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeMetaScannerModal()">Cancel</button>
+      </div>
     </div>
   </div>
 
@@ -2774,7 +2902,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V10.1: Apple Frosted Popover Menus Engine ======
+    // ====== V10.3: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3131,7 +3259,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V10.1: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V10.3: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3439,7 +3567,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V10.1: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V10.3: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'detailed';
 
@@ -4970,7 +5098,7 @@
       try {
         const { error } = await sb.from('accounts').update({ ad_balance: Math.max(0, acc.currentAdBalance), daily_ad_spend: Number(val), ad_balance_date: APP_DATA.today }).eq('id', accId);
         if (error) throw error;
-        await loadAllData(); showToast('✅ تم تحديث الصرف اليومي');
+        await loadAllData(); showToast('Synced الصرف اليومي');
       } catch (err) { setLoading(false); showToast(err.message); }
     }
     async function markPublished(accId) {
@@ -4979,7 +5107,7 @@
       try {
         const { error } = await sb.from('accounts').update({ last_publish: APP_DATA.today, material_left: Math.max(0, (acc.materialLeft || 0) - 1) }).eq('id', accId);
         if (error) throw error;
-        await loadAllData(); showToast('✅ تم تحديث آخر نشر لليوم');
+        await loadAllData(); showToast('Synced آخر نشر لليوم');
       } catch (err) { setLoading(false); showToast(err.message); }
     }
     async function confirmDeleteAccount() {
@@ -5013,7 +5141,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V10.1: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V10.3: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -5081,11 +5209,11 @@
         const sub = await reg.pushManager.getSubscription();
         if (sub && Notification.permission === 'granted') {
           btn.className = 'btn btn-danger btn-sm';
-          btn.textContent = '🔕 إيقاف الإشعارات على هذا الجهاز';
+          btn.textContent = 'Disable Push on Device';
           hint.textContent = `حالة هذا الجهاز: ✅ مفعّل (${detectDeviceLabel()}) — سيصلك إشعار الصبح الساعة 9 وطوارئ الإعلانات.`;
         } else {
           btn.className = 'btn btn-ok btn-sm';
-          btn.textContent = '🔔 تفعيل الإشعارات على هذا الجهاز';
+          btn.textContent = 'Enable Push on Device';
           hint.textContent = Notification.permission === 'denied'
             ? 'حالة هذا الجهاز: 🚫 الإشعارات محظورة من إعدادات المتصفح — اسمح بالإشعارات للموقع ثم اضغط تفعيل.'
             : 'حالة هذا الجهاز: غير مفعّل بعد — اضغط تفعيل واسمح بالإشعارات.';
@@ -5125,7 +5253,7 @@
         showToast('هذا المتصفح لا يدعم إشعارات Push');
         return;
       }
-      setLoading(true, '⏳ جاري تحديث اشتراك إشعارات الجهاز...');
+      setLoading(true, 'Syncing اشتراك إشعارات الجهاز...');
       try {
         const reg = await navigator.serviceWorker.ready;
         const existing = await reg.pushManager.getSubscription();
@@ -5194,7 +5322,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V10.1', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V10.3', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -5663,7 +5791,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V10.1: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V10.3: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -5705,7 +5833,7 @@
           }
 
           if (latestPub) {
-            // V10.1: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V10.3: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -6010,19 +6138,341 @@
       return out;
     }
 
+    // ====== V10.3: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
+    let SCAN_TAB = 'pages';
+    let SCAN_PAGES = [];
+    let SCAN_ADS = [];
+    let SCAN_SEL_PAGES = new Set();
+    let SCAN_SEL_ADS = new Set();
+    let SCAN_PAGE_LINKS = {};
+    let SCAN_AD_LINKS = {};
+
+    function openMetaScannerModal() {
+      if (IS_READONLY) return;
+      const masterToken = (APP_DATA.settings || {}).fb_access_token;
+      if (!masterToken) {
+        showToast('Add Meta Access Token in Settings first.');
+        switchTab('settings');
+        return;
+      }
+      SCAN_TAB = 'pages';
+      const sInp = document.getElementById('scanSearch');
+      if (sInp) sInp.value = '';
+      document.querySelectorAll('#scanTypeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.stype === 'pages'));
+      document.getElementById('metaScannerModal').classList.remove('hidden');
+      if (!SCAN_PAGES.length && !SCAN_ADS.length) runMetaScan();
+      else renderMetaScannerList();
+    }
+
+    function closeMetaScannerModal() {
+      document.getElementById('metaScannerModal').classList.add('hidden');
+    }
+
+    function setScanTab(tab) {
+      SCAN_TAB = (tab === 'ads') ? 'ads' : 'pages';
+      document.querySelectorAll('#scanTypeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.stype === SCAN_TAB));
+      renderMetaScannerList();
+    }
+
+    function findMatchingAccountId(pageId, adAccountId, name) {
+      const pid = String(pageId || '').trim();
+      const aid = String(adAccountId || '').replace(/^act_/i, '').trim();
+      const nm = String(name || '').trim().toLowerCase();
+      const accs = APP_DATA.accounts || [];
+      if (pid) {
+        const m = accs.find(a => String(a.pageId || '').trim() === pid);
+        if (m) return m.id;
+      }
+      if (aid) {
+        const m = accs.find(a => String(a.adAccountId || '').replace(/^act_/i, '').trim() === aid);
+        if (m) return m.id;
+      }
+      if (nm) {
+        const m = accs.find(a => String(a.name || '').trim().toLowerCase() === nm);
+        if (m) return m.id;
+      }
+      return '__new__';
+    }
+
+    async function runMetaScan() {
+      const masterToken = (APP_DATA.settings || {}).fb_access_token;
+      if (!masterToken) { showToast('Add Meta Access Token in Settings first.'); return; }
+      setLoading(true, 'Scanning Meta pages, Instagram & ad accounts...');
+      try {
+        const pages = [];
+        let nextPages = `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,followers_count,fan_count,picture.type(large){url},instagram_business_account{id,username,followers_count}&limit=100&access_token=${encodeURIComponent(masterToken)}`;
+        for (let p = 0; p < 6 && nextPages; p++) {
+          const resp = await safeFetchJson(nextPages);
+          if (isTokenExpiredError(resp)) { setLoading(false); closeMetaScannerModal(); handleExpiredTokenUI(); return; }
+          if (Array.isArray(resp && resp.data)) {
+            resp.data.forEach(pg => {
+              if (!pg || !pg.id) return;
+              const ig = pg.instagram_business_account || null;
+              pages.push({
+                id: String(pg.id),
+                name: String(pg.name || 'Page'),
+                followers: Number(pg.followers_count !== undefined ? pg.followers_count : (pg.fan_count || 0)) || 0,
+                pic: (pg.picture && pg.picture.data && pg.picture.data.url) ? String(pg.picture.data.url) : '',
+                igId: ig && ig.id ? String(ig.id) : '',
+                igUsername: ig && ig.username ? String(ig.username) : '',
+                igFollowers: ig && ig.followers_count ? Number(ig.followers_count) || 0 : 0
+              });
+            });
+          }
+          nextPages = (resp && resp.paging && resp.paging.next) ? resp.paging.next : '';
+        }
+
+        const ads = [];
+        let nextAds = `https://graph.facebook.com/v21.0/me/adaccounts?fields=id,account_id,name,currency,account_status&limit=100&access_token=${encodeURIComponent(masterToken)}`;
+        for (let p = 0; p < 6 && nextAds; p++) {
+          const resp = await safeFetchJson(nextAds);
+          if (isTokenExpiredError(resp)) { setLoading(false); closeMetaScannerModal(); handleExpiredTokenUI(); return; }
+          if (Array.isArray(resp && resp.data)) {
+            resp.data.forEach(act => {
+              if (!act || !act.id) return;
+              const numId = String(act.account_id || act.id).replace(/^act_/i, '');
+              ads.push({
+                id: String(act.id),
+                numId,
+                name: String(act.name || ('Ad Account ' + numId)),
+                currency: String(act.currency || 'EGP'),
+                status: mapAdAccountStatus(Number(act.account_status || 1))
+              });
+            });
+          }
+          nextAds = (resp && resp.paging && resp.paging.next) ? resp.paging.next : '';
+        }
+
+        SCAN_PAGES = pages;
+        SCAN_ADS = ads;
+        SCAN_SEL_PAGES = new Set();
+        SCAN_SEL_ADS = new Set();
+        SCAN_PAGE_LINKS = {};
+        SCAN_AD_LINKS = {};
+
+        pages.forEach(pg => {
+          const match = findMatchingAccountId(pg.id, '', pg.name);
+          SCAN_PAGE_LINKS[pg.id] = match;
+          if (match === '__new__') SCAN_SEL_PAGES.add(pg.id);
+        });
+        ads.forEach(act => {
+          const match = findMatchingAccountId('', act.numId, act.name);
+          SCAN_AD_LINKS[act.id] = match;
+          if (match === '__new__') SCAN_SEL_ADS.add(act.id);
+        });
+
+        document.getElementById('scanPagesCount').textContent = pages.length;
+        document.getElementById('scanAdsCount').textContent = ads.length;
+        document.getElementById('scanMetaSub').textContent = `Found ${pages.length} Pages • ${ads.length} Ad Accounts`;
+        renderMetaScannerList();
+        showToast(`Scan complete: ${pages.length} Pages, ${ads.length} Ad Accounts`);
+      } catch (err) {
+        showToast('Scan error: ' + err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function accountLinkOptionsHTML(selectedVal) {
+      const accs = APP_DATA.accounts || [];
+      const opts = [`<option value="__new__" ${selectedVal === '__new__' ? 'selected' : ''}>+ New Account</option>`];
+      accs.forEach(a => {
+        const sel = (String(a.id) === String(selectedVal)) ? 'selected' : '';
+        opts.push(`<option value="${esc(a.id)}" ${sel}>Link: ${esc(a.name)}</option>`);
+      });
+      return opts.join('');
+    }
+
+    function getScanFilteredItems() {
+      const q = String((document.getElementById('scanSearch') && document.getElementById('scanSearch').value) || '').trim().toLowerCase();
+      const src = SCAN_TAB === 'ads' ? SCAN_ADS : SCAN_PAGES;
+      if (!q) return src;
+      return src.filter(it =>
+        String(it.name || '').toLowerCase().includes(q) ||
+        String(it.id || '').toLowerCase().includes(q) ||
+        String(it.igUsername || '').toLowerCase().includes(q)
+      );
+    }
+
+    function renderMetaScannerList() {
+      const wrap = document.getElementById('scanListWrap');
+      if (!wrap) return;
+      const items = getScanFilteredItems();
+      const isAds = SCAN_TAB === 'ads';
+      const selSet = isAds ? SCAN_SEL_ADS : SCAN_SEL_PAGES;
+      const linksMap = isAds ? SCAN_AD_LINKS : SCAN_PAGE_LINKS;
+
+      const totalSel = SCAN_SEL_PAGES.size + SCAN_SEL_ADS.size;
+      const badge = document.getElementById('scanSelectedBadge');
+      if (badge) badge.textContent = `${totalSel} Selected`;
+      const applyBtn = document.getElementById('btnApplyMetaScan');
+      if (applyBtn) applyBtn.textContent = totalSel > 0 ? `تطبيق التحديد (${totalSel})` : 'تطبيق التحديد';
+
+      if (!items.length) {
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:12.5px;">لا توجد عناصر مطابقة.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = items.map(it => {
+        const checked = selSet.has(it.id);
+        const linkVal = linksMap[it.id] || '__new__';
+        const isLinkedExisting = linkVal !== '__new__';
+        const avatar = (!isAds && it.pic)
+          ? `<img class="avatar avatar-sm" src="${esc(it.pic)}" onerror="this.outerHTML='<span class=\'avatar-fallback avatar-sm\'>FB</span>'" />`
+          : `<span class="avatar-fallback avatar-sm">${isAds ? 'AD' : 'FB'}</span>`;
+        const subParts = isAds
+          ? [it.id, it.currency, it.status]
+          : [`ID: ${it.id}`, it.followers ? `${fmtNum(it.followers)} FB` : '', it.igUsername ? `@${it.igUsername}` : ''].filter(Boolean);
+
+        return `<div class="scan-row ${checked ? 'is-selected' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScanItem('${isAds ? 'ads' : 'pages'}', '${esc(it.id)}', this.checked)" />
+          ${avatar}
+          <div class="scan-body">
+            <div class="scan-title">
+              <span>${esc(it.name)}</span>
+              ${isLinkedExisting ? '<span class="badge badge-ok">Matched</span>' : '<span class="badge badge-blue">New</span>'}
+            </div>
+            <div class="scan-sub">${esc(subParts.join(' • '))}</div>
+          </div>
+          <select class="scan-link-select" onchange="changeScanLink('${isAds ? 'ads' : 'pages'}', '${esc(it.id)}', this.value)">
+            ${accountLinkOptionsHTML(linkVal)}
+          </select>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleScanItem(type, id, checked) {
+      const set = type === 'ads' ? SCAN_SEL_ADS : SCAN_SEL_PAGES;
+      if (checked) set.add(id);
+      else set.delete(id);
+      renderMetaScannerList();
+    }
+
+    function changeScanLink(type, id, targetVal) {
+      if (type === 'ads') {
+        SCAN_AD_LINKS[id] = targetVal;
+        SCAN_SEL_ADS.add(id);
+      } else {
+        SCAN_PAGE_LINKS[id] = targetVal;
+        SCAN_SEL_PAGES.add(id);
+      }
+      renderMetaScannerList();
+    }
+
+    function scanSelectAllVisible(selectOn) {
+      const items = getScanFilteredItems();
+      const set = SCAN_TAB === 'ads' ? SCAN_SEL_ADS : SCAN_SEL_PAGES;
+      items.forEach(it => {
+        if (selectOn) set.add(it.id);
+        else set.delete(it.id);
+      });
+      renderMetaScannerList();
+    }
+
+    async function applyMetaScanSelection() {
+      const chosenPages = SCAN_PAGES.filter(pg => SCAN_SEL_PAGES.has(pg.id));
+      const chosenAds = SCAN_ADS.filter(act => SCAN_SEL_ADS.has(act.id));
+      if (!chosenPages.length && !chosenAds.length) {
+        showToast('اختر صفحة أو حساب إعلاني واحد على الأقل.');
+        return;
+      }
+
+      setLoading(true, 'Applying selected Meta assets...');
+      let created = 0, updated = 0;
+      const pendingUpdates = {};
+
+      const ensurePatch = (accId) => {
+        if (!pendingUpdates[accId]) pendingUpdates[accId] = {};
+        return pendingUpdates[accId];
+      };
+
+      try {
+        for (const pg of chosenPages) {
+          const target = SCAN_PAGE_LINKS[pg.id] || '__new__';
+          if (target === '__new__') {
+            const row = {
+              name: pg.name,
+              page_id: pg.id,
+              profile_pic: pg.pic || '',
+              fb_followers: pg.followers || 0,
+              ig_id: pg.igId || '',
+              ig_username: pg.igUsername || '',
+              ig_followers: pg.igFollowers || 0,
+              rate_days: 1,
+              track_posts: true,
+              track_stories: true,
+              track_ads: true
+            };
+            const { data, error } = await sb.from('accounts').insert(row).select('id').single();
+            if (error) throw error;
+            created++;
+            const matchingAd = chosenAds.find(act =>
+              (SCAN_AD_LINKS[act.id] || '__new__') === '__new__' &&
+              String(act.name || '').trim().toLowerCase() === String(pg.name || '').trim().toLowerCase()
+            );
+            if (matchingAd && data && data.id) {
+              SCAN_AD_LINKS[matchingAd.id] = data.id;
+            }
+          } else {
+            const p = ensurePatch(target);
+            p.page_id = pg.id;
+            if (pg.pic) p.profile_pic = pg.pic;
+            if (pg.followers) p.fb_followers = pg.followers;
+            if (pg.igId) p.ig_id = pg.igId;
+            if (pg.igUsername) p.ig_username = pg.igUsername;
+            if (pg.igFollowers) p.ig_followers = pg.igFollowers;
+          }
+        }
+
+        for (const act of chosenAds) {
+          const target = SCAN_AD_LINKS[act.id] || '__new__';
+          if (target === '__new__') {
+            const row = {
+              name: act.name,
+              ad_account_id: act.id,
+              rate_days: 1,
+              track_posts: false,
+              track_stories: false,
+              track_ads: true
+            };
+            const { error } = await sb.from('accounts').insert(row);
+            if (error) throw error;
+            created++;
+          } else {
+            const p = ensurePatch(target);
+            p.ad_account_id = act.id;
+          }
+        }
+
+        const accIds = Object.keys(pendingUpdates);
+        for (const accId of accIds) {
+          const { error } = await sb.from('accounts').update(pendingUpdates[accId]).eq('id', accId);
+          if (error) throw error;
+          updated++;
+        }
+
+        closeMetaScannerModal();
+        await loadAllData();
+        showToast(`Done: ${created} added, ${updated} linked.`);
+      } catch (err) {
+        setLoading(false);
+        showToast('Apply error: ' + err.message);
+      }
+    }
+
     function handleExpiredTokenUI() {
       document.getElementById('tokenExpiredBanner').classList.remove('hidden');
-      showToast('⚠️ انتهت صلاحية Meta Access Token! افتح «⚙️ الإعدادات» وجدّد التوكن ثم أعد المحاولة.');
+      showToast('⚠️ Meta Access Token expired. Update it in Settings. افتح «⚙️ الإعدادات» وجدّد التوكن ثم أعد المحاولة.');
       switchTab('settings');
     }
 
     async function syncSingleAccount(accId, refreshModal) {
       const masterToken = (APP_DATA.settings || {}).fb_access_token;
-      if (!masterToken) { showToast('أضف Meta Access Token أولاً من الإعدادات'); switchTab('settings'); return; }
+      if (!masterToken) { showToast('Add Meta Access Token in Settings first.'); switchTab('settings'); return; }
       const acc = APP_DATA.accounts.find(a => a.id === accId); if (!acc) return;
       const burnThreshold = (Number(APP_DATA.settings.burn_alert_threshold) > 0) ? Number(APP_DATA.settings.burn_alert_threshold) : 50;
 
-      setLoading(true, `⏳ جاري تحديث "${acc.name}" الآن...`);
+      setLoading(true, `Syncing "${acc.name}" الآن...`);
       try {
         let pageTokens = {};
         if (acc.pageId && (isTrackPosts(acc) || isTrackStories(acc))) {
@@ -6039,13 +6489,13 @@
         await loadAllData();
         if (refreshModal === 'camps' && !document.getElementById('campaignsModal').classList.contains('hidden')) renderCampaignsModal();
         else if (refreshModal === 'account' && !document.getElementById('accountModal').classList.contains('hidden')) openAccountModal(accId, 'summary');
-        showToast(`✅ تم تحديث "${acc.name}" الآن${out.matDeducted ? ' (خصم -1 ماتريال تلقائياً)' : ''}${out.latestPub ? ` | 📝 آخر نشر: ${out.latestPub}${out.latestPubSource ? ' (' + out.latestPubSource + ')' : ''}` : ''}${out.fundsBalance !== null ? ` | 💰 Funds: ${Number(out.fundsBalance).toLocaleString()} ${out.fundsCurrency || ''}` : ''}${out.postError ? ' | ⚠️ خطأ قراءة البوستات: ' + out.postError : ''}`);
+        showToast(`Synced "${acc.name}" الآن${out.matDeducted ? ' (خصم -1 ماتريال تلقائياً)' : ''}${out.latestPub ? ` | 📝 آخر نشر: ${out.latestPub}${out.latestPubSource ? ' (' + out.latestPubSource + ')' : ''}` : ''}${out.fundsBalance !== null ? ` | 💰 Funds: ${Number(out.fundsBalance).toLocaleString()} ${out.fundsCurrency || ''}` : ''}${out.postError ? ' | ⚠️ خطأ قراءة البوستات: ' + out.postError : ''}`);
       } catch (err) { setLoading(false); showToast('خطأ في المزامنة: ' + err.message); }
     }
 
     async function syncFB() {
       const masterToken = (APP_DATA.settings || {}).fb_access_token;
-      if (!masterToken) { showToast('أضف Meta Access Token أولاً من الإعدادات'); switchTab('settings'); return; }
+      if (!masterToken) { showToast('Add Meta Access Token in Settings first.'); switchTab('settings'); return; }
       const targets = APP_DATA.accounts.filter(a => a.pageId || (a.adAccountId && isTrackAds(a)));
       if (!targets.length) { showToast('أضف Facebook Page ID أو Ad Account ID لحساباتك أولاً'); return; }
       const burnThreshold = (Number(APP_DATA.settings.burn_alert_threshold) > 0) ? Number(APP_DATA.settings.burn_alert_threshold) : 50;
@@ -6073,7 +6523,7 @@
         document.getElementById('tokenExpiredBanner').classList.add('hidden');
         await loadAllData();
         const errNote = postErrors.length ? ` | ⚠️ خطأ قراءة بوستات (${postErrors.length}): ${postErrors[0]}` : '';
-        showToast(`✅ تمت المزامنة: ${syncedPages} صفحة | 🟢 ${liveStoriesFound} ستوري لايف | 📸 ${igSynced} إنستجرام | 💳 ${adsSynced} إعلانات${totalFundsFound > 0 ? ' | 💰 رصيد Funds: ' + totalFundsFound : ''}${totalMatDeducted > 0 ? ' | 📦 خصم ماتريال: ' + totalMatDeducted : ''}${totalAlerts > 0 ? ' | 🚨 ' + totalAlerts + ' تنبيه' : ''}${errNote}`);
+        showToast(`Meta Sync complete: ${syncedPages} صفحة | 🟢 ${liveStoriesFound} ستوري لايف | 📸 ${igSynced} إنستجرام | 💳 ${adsSynced} إعلانات${totalFundsFound > 0 ? ' | 💰 رصيد Funds: ' + totalFundsFound : ''}${totalMatDeducted > 0 ? ' | 📦 خصم ماتريال: ' + totalMatDeducted : ''}${totalAlerts > 0 ? ' | 🚨 ' + totalAlerts + ' تنبيه' : ''}${errNote}`);
       } catch (err) { setLoading(false); showToast('خطأ في المزامنة: ' + err.message); }
     }
 
@@ -6223,7 +6673,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V10.1</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V10.3</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -6435,7 +6885,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V10.1',
+          appVersion: 'V10.3',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
@@ -7306,7 +7756,7 @@
       if (IS_READONLY) return;
       PENDING_TIMER_TARGET = { targetType, targetId, targetTitle };
       document.getElementById('tmTargetLabel').textContent = (targetType === 'account' ? '📁 أكونت: ' : '📝 مهمة: ') + targetTitle;
-      document.getElementById('tmTodayTotalBadge').textContent = `تركيز اليوم: ${Math.round(getTodayFocusMinutes())} د`;
+      document.getElementById('tmTodayTotalBadge').textContent = `Focus Today: ${Math.round(getTodayFocusMinutes())} د`;
       document.getElementById('timerModal').classList.remove('hidden');
     }
     function closeTimerModal() {
@@ -7520,7 +7970,7 @@
       const displayClock = FOCUS_STATE.mode === 'stopwatch' ? ('+' + clockTxt) : clockTxt;
       const prefix = FOCUS_STATE.targetType === 'account' ? '📁 ' : '📝 ';
 
-      document.title = isDone ? ('⏰ خلص الوقت! — ' + ORIG_DOC_TITLE) : `⏱ ${clockTxt} — ${FOCUS_STATE.targetTitle}`;
+      document.title = isDone ? ('Session Complete — ' + ORIG_DOC_TITLE) : `⏱ ${clockTxt} — ${FOCUS_STATE.targetTitle}`;
 
       const natBtn = document.getElementById('ffNativeFsBtn');
       if (natBtn) {
@@ -7537,9 +7987,9 @@
         full.classList.toggle('is-paused', isPaused);
         full.classList.toggle('is-done', isDone);
 
-        const stTxt = isDone ? 'خلص الوقت!' : (isPaused ? 'متوقّف مؤقتاً' : (FOCUS_STATE.mode === 'stopwatch' ? 'عدّاد مفتوح' : 'قيد التركيز'));
+        const stTxt = isDone ? 'خلص الوقت!' : (isPaused ? 'Paused' : (FOCUS_STATE.mode === 'stopwatch' ? 'Stopwatch' : 'Focusing'));
         document.getElementById('ffStatusText').textContent = stTxt;
-        document.getElementById('ffTodayTotalBadge').textContent = `تركيز اليوم: ${Math.round(getTodayFocusMinutes())} د`;
+        document.getElementById('ffTodayTotalBadge').textContent = `Focus Today: ${Math.round(getTodayFocusMinutes())} د`;
 
         const ffClockEl = document.getElementById('ffClock');
         ffClockEl.textContent = displayClock;
@@ -7559,11 +8009,11 @@
             : `المدة الإجمالية: ${totalMins} دقيقة`;
         } else {
           pWrap.classList.add('hidden');
-          subNote.textContent = isPaused ? 'العدّاد التصاعدي متوقّف مؤقتاً' : 'بيحسب وقت شغلك الفعلي تصاعدياً';
+          subNote.textContent = isPaused ? 'العدّاد التصاعدي Paused' : 'بيحسب وقت شغلك الفعلي تصاعدياً';
         }
 
         const ffPauseBtn = document.getElementById('ffPauseBtn');
-        ffPauseBtn.textContent = isDone ? '➕ +5 د' : (isPaused ? '▶️ استكمال' : '⏸ إيقاف مؤقت');
+        ffPauseBtn.textContent = isDone ? '➕ +5 د' : (isPaused ? 'Resume' : 'Pause');
         document.getElementById('ffPlus5Btn').classList.toggle('hidden', FOCUS_STATE.mode !== 'countdown' || isDone);
 
         renderFocusFullScreenMeta(false);
@@ -7644,13 +8094,13 @@
       if (FOCUS_STATE.targetType === 'account') {
         const acc = APP_DATA.accounts.find(a => String(a.id) === String(FOCUS_STATE.targetId));
         if (acc && !acc.reviewedToday) {
-          btns.push(`<button type="button" class="btn btn-primary" onclick="closeTimerDoneModal(true)">✅ خلّصت + مراجعة اليوم</button>`);
+          btns.push(`<button type="button" class="btn btn-primary" onclick="closeTimerDoneModal(true)">Done + مراجعة اليوم</button>`);
         }
         btns.push(`<button type="button" class="btn btn-secondary" onclick="closeTimerDoneModal(false)">إنهاء التايمر فقط</button>`);
       } else {
         const st = getSideTasksList().find(t => String(t.id) === String(FOCUS_STATE.targetId));
         if (st && !st.isDone) {
-          btns.push(`<button type="button" class="btn btn-primary" onclick="closeTimerDoneModal(true)">✅ خلّصت المهمة</button>`);
+          btns.push(`<button type="button" class="btn btn-primary" onclick="closeTimerDoneModal(true)">Done المهمة</button>`);
         }
         btns.push(`<button type="button" class="btn btn-secondary" onclick="closeTimerDoneModal(false)">إنهاء التايمر فقط</button>`);
       }
