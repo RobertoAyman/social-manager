@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V9.4 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V11 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -787,7 +787,10 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
               out.emergencies.push({ key: `${rawAcc.id}:silent_stop:${c.id}`, text: `${name}: توقف صامت لحملة "${c.name}"` });
             }
           }
-          if (zeroResultsBurn) alerts.push({ level:'warn', code:'zero_results', title:`🔥 صرف بدون نتائج: ${c.name}`, detail:`صرفت ${cToday.spend} ${currency} اليوم بدون أي ${cToday.resultLabel} (الحد: ${burnThreshold})`, text:`🔥 حملة "${c.name}" صرفت ${cToday.spend} ${currency} اليوم بدون ${cToday.resultLabel}` });
+          if (zeroResultsBurn) {
+            alerts.push({ level:'warn', code:'zero_results', title:`🔥 صرف بدون نتائج: ${c.name}`, detail:`صرفت ${cToday.spend} ${currency} اليوم بدون أي ${cToday.resultLabel} (الحد: ${burnThreshold})`, text:`🔥 حملة "${c.name}" صرفت ${cToday.spend} ${currency} اليوم بدون ${cToday.resultLabel}` });
+            out.emergencies.push({ key: `${rawAcc.id}:zero_results:${c.id}`, text: `${name}: صرف بدون نتائج (${cToday.spend} ${currency}) لحملة "${c.name}"` });
+          }
           if (adFatigue) alerts.push({ level:'warn', code:'ad_fatigue', title:`😵 إرهاق إعلاني (${fatigueFreq.toFixed(1)}): ${c.name}`, detail:`التكرار وصل ${fatigueFreq.toFixed(2)} — يفضّل تجديد الكرياتيف`, text:`😵 إرهاق إعلاني لحملة "${c.name}" (التكرار ${fatigueFreq.toFixed(1)} — غيّر الكرياتيف)` });
           if (endingSoon) alerts.push({ level:'warn', code:'ending_soon', title:`⏰ تنتهي خلال ${hoursLeft} ساعة: ${c.name}`, detail:`تنتهي يوم ${endDate}`, text:`⏰ حملة "${c.name}" هتنتهي خلال ${hoursLeft} ساعة (${endDate})` });
           if (stCode === 'LEARNING_LIMITED') alerts.push({ level:'warn', code:'learning_limited', title:`📉 تعلم محدود: ${c.name}`, detail:'Learning Limited', text:`📉 حملة "${c.name}" في حالة تعلم محدود` });
@@ -832,6 +835,9 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         } else if (totalDailyBudget > 0 && fundsBalance <= totalDailyBudget * 2) {
           const estDays = Math.round((fundsBalance / totalDailyBudget) * 10) / 10;
           alerts.push({ level:'warn', code:'funds_low', title:'⚠️ رصيد Funds قرب يخلص', detail:`متبقي ${fundsBalance.toLocaleString()} ${currency} (~${estDays} يوم)`, text:`⚠️ رصيد Funds في ميتا قرب يخلص (متبقي ${fundsBalance.toLocaleString()} ${currency})` });
+          if (estDays <= 1) {
+            out.emergencies.push({ key: `${rawAcc.id}:funds_low_1d`, text: `${name}: رصيد Funds يكفي ${estDays} يوم فقط (${fundsBalance.toLocaleString()} ${currency})` });
+          }
         }
       }
 
@@ -1132,7 +1138,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V9.4 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1253,7 +1259,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V9.4 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V11 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
