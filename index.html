@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V11.1.8</title>
+  <title>Social Manager — V11.1.9</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V11.1.8: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V11.1.9: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V11.1.8 Feature #1: 1-Click Meta Deep Links */
+    /* V11.1.9 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V11.1.8: Morning Summary Modal & Notification Settings */
+    /* V11.1.9: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V11.1.8: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V11.1.9: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V11.1.8: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V11.1.9: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V11.1.8: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V11.1.9: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1580,7 +1580,7 @@
       color: var(--text);
     }
     /* ============================================================
-       V11.1.8: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       V11.1.9: Strict RTL Alignment, Table-Like Rows & Zero Duplication
        ============================================================ */
     .apple-popover {
       direction: rtl;
@@ -1694,7 +1694,7 @@
     .review-row .acc-title-wrap { flex: 1; min-width: 0; }
     .review-btn { flex-shrink: 0; }
     /* ============================================================
-       V11.1.8: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
+       V11.1.9: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
        ============================================================ */
     .focus-bar {
       background: rgba(24, 24, 27, 0.88) !important;
@@ -1748,7 +1748,7 @@
     }
     .timer-big-time { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
     /* ============================================================
-       V11.1.8: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
+       V11.1.9: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
        ============================================================ */
     .scan-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -1787,7 +1787,7 @@
       .scan-link-select { max-width: 100%; width: 100%; }
     }
     /* ============================================================
-       V11.1.8: Architecture Switch + High-Visibility Alert Center
+       V11.1.9: Architecture Switch + High-Visibility Alert Center
        ============================================================ */
     .today-switch-bar {
       margin-bottom: 14px;
@@ -1862,7 +1862,7 @@
       font-weight: 700;
     }
     /* ============================================================
-       V11.1.8: Radar Matrix, Command Palette, Leaderboard & Activity Log
+       V11.1.9: Radar Matrix, Command Palette, Leaderboard & Activity Log
        ============================================================ */
     .today-switch-bar .seg-tabs {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1968,7 +1968,7 @@
     .act-log-row:last-child { border-bottom: none; }
     .act-log-time { font-size: 10.5px; color: var(--muted); direction: ltr; white-space: nowrap; flex-shrink: 0; }
     /* ============================================================
-       V11.1.8: macOS-Style Sleek Dark Scrollbar (Global + Modals)
+       V11.1.9: macOS-Style Sleek Dark Scrollbar (Global + Modals)
        ============================================================ */
     * {
       scrollbar-width: thin;
@@ -2047,7 +2047,7 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V11.1.8</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V11.1.9</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
@@ -2063,7 +2063,7 @@
       </div>
     </div>
 
-    <!-- V11.1.8: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V11.1.9: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -2093,7 +2093,7 @@
       </button>
     </div>
 
-    <!-- V11.1.8: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V11.1.9: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -2111,10 +2111,10 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V11.1.8: High-Visibility Critical Alerts Center -->
+        <!-- V11.1.9: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
 
-        <!-- V11.1.8: Clean Segmented Switch for Today Workspace -->
+        <!-- V11.1.9: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar">
           <div class="seg-tabs" id="todaySubTabs">
             <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
@@ -2476,7 +2476,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.1.8</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.1.9</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -2503,7 +2503,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.1.8</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.1.9</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -2967,7 +2967,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.1.8) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.1.9) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2984,7 +2984,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V11.1.8) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V11.1.9) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -3018,7 +3018,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.1.8) ================= -->
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.1.9) ================= -->
   <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeCommandPalette()">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
@@ -3109,8 +3109,24 @@
     function expectedEndDate(todayStr, daysLeft) { if (!todayStr || daysLeft === null || daysLeft === undefined) return '—'; return daysLeft <= 0 ? 'نفد الرصيد' : addDaysClient(todayStr, Math.floor(daysLeft)); }
     function isStoryUrgent(a) { return a.storyAutoStatus === 'فاضي - جدول فوراً' || a.storyAutoStatus === 'غير مجدول'; }
     function isStorySoon(a) { return a.storyAutoStatus === 'آخر يوم النهاردة' || a.storyAutoStatus === 'فاضل يوم واحد'; }
-    function getAlerts(a) { return (a && a.fbAdsReport && Array.isArray(a.fbAdsReport.alerts)) ? a.fbAdsReport.alerts : []; }
-    function alertCount(a) { const als = getAlerts(a); return als.length > 0 ? als.length : (a.fbAdIssuesCount || 0); }
+    function isAccountBlockedFromDelivery(rep) {
+      if (!rep || typeof rep !== 'object') return false;
+      const st = Number(rep.accountStatusCode || 1);
+      const capEmpty = rep.spendCapLeft !== null && rep.spendCapLeft !== undefined && Number(rep.spendCapLeft) <= 0;
+      const fundsEmpty = hasFundsBalance(rep) && Number(rep.fundsBalance) <= 0;
+      return Boolean(st !== 1 || capEmpty || fundsEmpty);
+    }
+    function getAlerts(a) {
+      const rep = a && a.fbAdsReport;
+      const raw = (rep && Array.isArray(rep.alerts)) ? rep.alerts : [];
+      if (!raw.length) return [];
+      return isAccountBlockedFromDelivery(rep) ? raw.filter(al => al && al.code !== 'silent_stop') : raw;
+    }
+    function alertCount(a) {
+      const rep = a && a.fbAdsReport;
+      if (rep && Array.isArray(rep.alerts)) return getAlerts(a).length;
+      return a.fbAdIssuesCount || 0;
+    }
 
     function storyBadgeHTML(a) {
       const st = a.storyAutoStatus || 'غير مجدول';
@@ -3153,7 +3169,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V11.1.8: Apple Frosted Popover Menus Engine ======
+    // ====== V11.1.9: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3511,7 +3527,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V11.1.8: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V11.1.9: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3846,7 +3862,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V11.1.8: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V11.1.9: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'compact';
 
@@ -4148,7 +4164,7 @@
       } catch (e) {}
     }
 
-    // ====== V11.1.8: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
+    // ====== V11.1.9: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
     let RADAR_FILTER = 'all';
     let ADS_LB_VISIBLE = true;
 
@@ -4489,7 +4505,7 @@
 
       ctx.fillStyle = '#636366';
       ctx.font = '600 20px Cairo, sans-serif';
-      ctx.fillText('Generated by Social Manager V11.1.8', 1010, 1038);
+      ctx.fillText('Generated by Social Manager V11.1.9', 1010, 1038);
 
       const link = document.createElement('a');
       link.download = `report-${String(a.name || 'client').replace(/[^a-zA-Z0-9؀-ۿ]+/g, '-')}-${APP_DATA.today}.png`;
@@ -5974,7 +5990,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V11.1.8: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V11.1.9: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -6155,7 +6171,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.1.8', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.1.9', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -6624,7 +6640,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V11.1.8: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V11.1.9: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -6666,7 +6682,7 @@
           }
 
           if (latestPub) {
-            // V11.1.8: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V11.1.9: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -6905,7 +6921,12 @@
 
               const startMs = c.start_time ? Date.parse(c.start_time) : 0;
               const alreadyStarted = !startMs || isNaN(startMs) || startMs <= nowMs - 3600000;
-              const silentStop = Boolean(eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
+              const accountBlockedFromDelivery = Boolean(
+                statusCode !== 1 ||
+                (spendCapLeft !== null && spendCapLeft <= 0) ||
+                (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= 0)
+              );
+              const silentStop = Boolean(!accountBlockedFromDelivery && eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
               const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
               const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
               const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
@@ -7009,7 +7030,7 @@
       return out;
     }
 
-    // ====== V11.1.8: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
+    // ====== V11.1.9: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
     let SCAN_TAB = 'pages';
     let SCAN_PAGES = [];
     let SCAN_ADS = [];
@@ -7556,7 +7577,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.1.8</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.1.9</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -7768,7 +7789,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V11.1.8',
+          appVersion: 'V11.1.9',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
