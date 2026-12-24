@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>مدير حسابات السوشيال ميديا V9.4</title>
+  <title>Social Manager — V10</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V9.4: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V10: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V9.4 Feature #1: 1-Click Meta Deep Links */
+    /* V10 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V9.4: Morning Summary Modal & Notification Settings */
+    /* V10: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V9.4: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V10: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V9.4: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V10: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1165,6 +1165,420 @@
       .daily-val { font-size: 8.5px; }
       .daily-date { font-size: 8.5px; }
     }
+    /* ============================================================
+       V10: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
+       ============================================================ */
+    :root {
+      --bg: #000000;
+      --surface: #141416;
+      --surface-2: #1C1C1E;
+      --surface-3: #262629;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #F5F5F7;
+      --muted: #8E8E93;
+      --accent: #0A84FF;
+      --accent-dark: #0066CC;
+      --blue: #0A84FF;
+      --blue-bg: rgba(10, 132, 255, 0.14);
+      --purple: #BF5AF2;
+      --purple-bg: rgba(191, 90, 242, 0.14);
+      --pink: #FF375F;
+      --pink-bg: rgba(255, 55, 95, 0.14);
+      --danger: #FF453A;
+      --danger-bg: rgba(255, 69, 58, 0.14);
+      --warn: #FF9F0A;
+      --warn-bg: rgba(255, 159, 10, 0.14);
+      --ok: #30D158;
+      --ok-bg: rgba(48, 209, 88, 0.14);
+      --radius: 18px;
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 28px rgba(0, 0, 0, 0.45);
+      --glass-bg: rgba(28, 28, 30, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 80% 42% at 50% -12%, rgba(10, 132, 255, 0.11), transparent 65%),
+        #000000;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Apple Minimal Header (Topbar) */
+    .topbar {
+      position: sticky; top: 0; z-index: 35;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-direction: row; gap: 12px;
+    }
+    .topbar-brand-wrap { min-width: 0; flex: 1; }
+    .topbar h1 {
+      margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text);
+    }
+    .topbar .sub {
+      font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600;
+    }
+    .v10-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em;
+      background: rgba(10, 132, 255, 0.14); color: #64B5FF;
+      border: 1px solid rgba(10, 132, 255, 0.25);
+    }
+    .topbar-apple-actions {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .apple-icon-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      padding: 0; flex-shrink: 0;
+    }
+    .apple-icon-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .apple-icon-btn:active { transform: scale(0.94); }
+    .apple-icon-btn.is-primary {
+      background: var(--accent); border-color: transparent; color: #fff;
+      box-shadow: 0 4px 16px rgba(10, 132, 255, 0.35);
+    }
+    .apple-icon-btn.is-primary:hover { background: #1E8FFF; }
+    .apple-icon-btn.sm { width: 30px; height: 30px; }
+    .apple-icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Apple Frosted Glass Popover Menu */
+    .apple-popover {
+      position: fixed; z-index: 120;
+      min-width: 224px; max-width: min(290px, calc(100vw - 24px));
+      background: rgba(28, 28, 30, 0.88);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.06) inset;
+      animation: applePopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: top left;
+    }
+    @keyframes applePopIn {
+      from { opacity: 0; transform: scale(0.94) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .apple-pop-section {
+      font-size: 10.5px; font-weight: 700; color: var(--muted);
+      padding: 6px 10px 4px; letter-spacing: 0.02em;
+    }
+    .apple-pop-divider {
+      height: 1px; background: rgba(255, 255, 255, 0.08); margin: 4px 6px;
+    }
+    .apple-pop-item {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 9px 11px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; text-align: right; text-decoration: none; transition: background 0.12s ease;
+    }
+    .apple-pop-item:hover { background: rgba(255, 255, 255, 0.09); }
+    .apple-pop-item:active { background: rgba(255, 255, 255, 0.14); }
+    .apple-pop-item.is-accent { color: #64B5FF; }
+    .apple-pop-item.is-danger { color: #FF6961; }
+    .apple-pop-item-left { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .apple-pop-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; opacity: 0.9; }
+    .apple-pop-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Container & Clean Apple Surfaces */
+    .container { max-width: 1320px; padding: 20px 22px 40px; }
+
+    .kpi-grid { gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .kpi::before { display: none; }
+    .kpi.clickable:hover { transform: translateY(-1px); background: var(--surface-2); border-color: var(--border-strong); }
+    .kpi-label {
+      font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .kpi.danger .kpi-val { color: var(--danger); }
+    .kpi.warn .kpi-val { color: var(--warn); }
+    .kpi.ok .kpi-val { color: var(--ok); }
+    .kpi.accent .kpi-val { color: var(--accent); }
+    .kpi.purple .kpi-val { color: var(--purple); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Cards: Flat, Clean, No Clutter */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-header { margin-bottom: 14px; }
+    .card-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+
+    /* Item Cards — Eliminating "card inside card" */
+    .cards-grid { gap: 14px; }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .item-card:hover { border-color: var(--border-strong); }
+    .item-card.state-danger,
+    .item-card.state-warn,
+    .item-card.state-ok,
+    .item-card.state-muted {
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Status Dot (Replaces thick colored walls) */
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0;
+    }
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(48, 209, 88, 0.5); }
+    .status-dot.warn { background: var(--warn); box-shadow: 0 0 8px rgba(255, 159, 10, 0.5); }
+    .status-dot.danger { background: var(--danger); box-shadow: 0 0 8px rgba(255, 69, 58, 0.55); }
+    .status-dot.muted { background: #636366; }
+
+    /* Flattened Hairline Sections inside Cards */
+    .sub-strip,
+    .sub-strip.sec-posts,
+    .sub-strip.sec-stories,
+    .sub-strip.sec-ads,
+    .sub-strip.sec-fin,
+    .meta-box {
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border);
+      border-radius: 0;
+      padding: 11px 0 0;
+      gap: 8px;
+    }
+    .sub-strip:first-child { border-top: none; padding-top: 0; }
+    .sec-head { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+    /* Clean Metric Tiles (Soft translucent fill, no hard boxes) */
+    .stat-box-3 > div,
+    .stat-box-4 > div {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 13px;
+      padding: 10px 8px;
+    }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--text); }
+
+    /* Apple Inset Grouped Rows (Review, Priority, Tasks, Side Tasks) */
+    .review-row,
+    .action-item,
+    .side-row,
+    .mini-camp-row,
+    .notif-subbox {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+    }
+    .action-item.border-danger { border-right: 3px solid var(--danger); }
+    .action-item.border-warn { border-right: 3px solid var(--warn); }
+
+    /* Buttons — Apple Tactile Pill/Rounded Style */
+    .btn {
+      border-radius: 12px; font-weight: 700; padding: 8px 14px; font-size: 13px;
+      transition: background 0.14s ease, transform 0.12s ease, opacity 0.14s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent); color: #FFFFFF; box-shadow: none;
+    }
+    .btn-primary:hover:not(:disabled) { background: #1E8FFF; }
+    .btn-blue {
+      background: rgba(10, 132, 255, 0.16); color: #64B5FF;
+      border: 1px solid rgba(10, 132, 255, 0.28); box-shadow: none;
+    }
+    .btn-blue:hover:not(:disabled) { background: rgba(10, 132, 255, 0.24); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn-ok { background: var(--ok-bg); color: #5CE07B; border: 1px solid rgba(48, 209, 88, 0.24); }
+    .btn-warn { background: var(--warn-bg); color: #FFB84D; border: 1px solid rgba(255, 159, 10, 0.25); }
+    .btn-danger { background: var(--danger-bg); color: #FF6961; border: 1px solid rgba(255, 69, 58, 0.25); }
+    .btn-purple { background: var(--purple-bg); color: #D48BFF; border: 1px solid rgba(191, 90, 242, 0.25); }
+
+    /* Badges — Soft Translucent Apple Pills */
+    .badge {
+      padding: 3px 9px; font-size: 11px; font-weight: 700; border: none; border-radius: 999px;
+    }
+    .badge-ok { background: var(--ok-bg); color: #5CE07B; }
+    .badge-warn { background: var(--warn-bg); color: #FFB84D; }
+    .badge-danger { background: var(--danger-bg); color: #FF6961; }
+    .badge-blue { background: var(--blue-bg); color: #64B5FF; }
+    .badge-purple { background: var(--purple-bg); color: #D48BFF; }
+    .badge-pink { background: var(--pink-bg); color: #FF6B8A; }
+    .badge-muted { background: rgba(255, 255, 255, 0.07); color: #AEAEB2; }
+
+    .review-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      color: #AEAEB2; padding: 4px 11px; font-size: 11.5px; border-radius: 999px;
+    }
+    .review-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); border-color: var(--border-strong); }
+    .review-btn.done { background: var(--ok-bg); color: #5CE07B; border-color: rgba(48, 209, 88, 0.28); }
+
+    /* iOS Segmented Controls & Filter Pills */
+    .seg-tabs {
+      background: rgba(255, 255, 255, 0.06); border: none; border-radius: 12px; padding: 3px; gap: 2px;
+    }
+    .seg-btn {
+      border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .seg-btn.active,
+    .seg-btn.active-blue {
+      background: #2C2C2E; color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.055); border: 1px solid transparent;
+      color: #AEAEB2; border-radius: 999px; padding: 6px 13px; font-size: 12px;
+    }
+    .chip:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+    .chip.active { background: var(--text); color: #000000; border-color: transparent; font-weight: 800; }
+
+    /* Inputs — Clean Apple Fill */
+    input, select, textarea {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
+    }
+
+    /* Funds Strip & Alert Pills — Soft Apple Banners */
+    .funds-strip {
+      background: rgba(48, 209, 88, 0.09); border: 1px solid rgba(48, 209, 88, 0.22);
+      border-radius: 13px; color: #D1FAE5;
+    }
+    .funds-val { color: #5CE07B; }
+    .alert-pill {
+      background: rgba(255, 69, 58, 0.12); border: 1px solid rgba(255, 69, 58, 0.25);
+      color: #FF8A80; border-radius: 12px;
+    }
+    .warn-pill {
+      background: rgba(255, 159, 10, 0.12); border: 1px solid rgba(255, 159, 10, 0.25);
+      color: #FFB84D; border-radius: 12px;
+    }
+
+    /* Modals — Apple Frosted Sheet */
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .modal {
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+      animation: appleSheetIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes appleSheetIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .camp-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
+    }
+    .trend-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
+    }
+    .daily-chart { background: rgba(0, 0, 0, 0.35); border-color: var(--border); }
+    .daily-bar { background: linear-gradient(180deg, #5AC8FA, #0A84FF); }
+    .daily-col.is-today .daily-bar { background: linear-gradient(180deg, #5CE07B, #30D158); }
+    .daily-col.is-today .daily-date { color: #5CE07B; }
+
+    /* Navigation: Frosted Glass Tab Bar (Mobile) + macOS Sidebar (Desktop) */
+    .nav-btn svg {
+      width: 21px; height: 21px; stroke: currentColor; fill: none;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+    .nav-btn.active { color: var(--accent); background: transparent; }
+    @media (max-width: 979px) {
+      .nav-bar {
+        background: rgba(18, 18, 20, 0.82);
+        backdrop-filter: blur(26px) saturate(190%);
+        -webkit-backdrop-filter: blur(26px) saturate(190%);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 7px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      .nav-btn { color: #8E8E93; font-size: 10.5px; gap: 3px; }
+      .nav-btn.active { color: var(--accent); background: transparent; }
+    }
+    @media (min-width: 980px) {
+      .nav-bar, .nav-bar.cols-4 {
+        background: rgba(16, 16, 18, 0.96);
+        border-left: 1px solid var(--border);
+        width: 244px; padding: 20px 12px;
+      }
+      .topbar, .container { margin-right: 244px; }
+      .nav-btn {
+        color: #AEAEB2; font-size: 13.5px; padding: 10px 12px; border-radius: 12px;
+      }
+      .nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+      .nav-btn.active {
+        background: rgba(10, 132, 255, 0.15); color: #64B5FF;
+        border-color: rgba(10, 132, 255, 0.22);
+      }
+    }
+
+    @media (max-width: 767px) {
+      .topbar {
+        position: sticky; top: 0;
+        flex-direction: row; align-items: center;
+        padding: 11px 14px;
+      }
+      .topbar h1 { font-size: 18px; }
+      .container { padding: 12px 12px 24px; }
+      .card { padding: 14px; border-radius: 18px; }
+      .item-card { padding: 14px; border-radius: 18px; }
+      .modal::before {
+        content: ''; display: block; width: 38px; height: 4px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22); margin: -4px auto 12px;
+      }
+    }
+
+    /* Toast — Floating Apple Dynamic Pill */
+    .toast {
+      background: rgba(34, 34, 38, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 10px 18px;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -1219,20 +1633,55 @@
   <!-- SCREEN 2: التطبيق الرئيسي -->
   <div id="appShell" class="hidden">
     <div class="topbar">
-      <div>
-        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V9.4</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">⚠️ توكن ميتا منتهي</span></h1>
-        <div class="sub" id="todayLabel">جاري التحميل...</div>
+      <div class="topbar-brand-wrap">
+        <h1>Social Manager <span class="v10-pill">V10</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
-      <div class="topbar-actions">
-        <button id="btnInstallTop" class="btn btn-ok btn-sm hidden" onclick="triggerInstall()">📲 تثبيت</button>
-        <button class="btn btn-warn btn-sm" onclick="openMorningSummaryModal()">☀️ ملخص الصبح</button>
-        <button class="btn btn-ok btn-sm" onclick="openWaBuilderModal()">💬 إنشاء تقرير واتساب</button>
-        <button class="btn btn-purple btn-sm edit-only" onclick="openWheelModal()">🎡 العجلة</button>
-        <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">🔄 مزامنة ميتا</button>
-        <button class="btn btn-primary btn-sm edit-only" onclick="openAccountModal('', 'edit')">+ أكونت</button>
-        <button class="btn btn-secondary btn-sm" onclick="loadAllData()">🔄</button>
+      <div class="topbar-apple-actions">
+        <button type="button" class="apple-icon-btn" onclick="openMorningSummaryModal()" title="Daily Brief — التقرير اليومي" aria-label="Daily Brief">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="apple-icon-btn is-primary edit-only" onclick="openAccountModal('', 'edit')" title="إضافة حساب جديد" aria-label="إضافة حساب">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" id="topbarMenuBtn" class="apple-icon-btn" onclick="toggleTopbarMenu(event)" title="القائمة السريعة" aria-label="المزيد">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+        </button>
       </div>
     </div>
+
+    <!-- V10: Apple Frosted Glass Quick Menu Popover -->
+    <div id="topbarPopover" class="apple-popover hidden">
+      <div class="apple-pop-section">أدوات سريعة</div>
+      <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg><span>Daily Brief</span></span>
+        <span class="apple-pop-sub">التقرير اليومي</span>
+      </button>
+      <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openWaBuilderModal();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>WhatsApp Report</span></span>
+        <span class="apple-pop-sub">نسخ تقرير</span>
+      </button>
+      <button type="button" class="apple-pop-item edit-only" onclick="closeAllPopovers(); openWheelModal();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 3.8"/></svg><span>Smart Picker</span></span>
+        <span class="apple-pop-sub">اختيار عشوائي</span>
+      </button>
+      <div class="apple-pop-divider"></div>
+      <button type="button" class="apple-pop-item is-accent edit-only" onclick="closeAllPopovers(); syncFB();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>Meta Sync</span></span>
+        <span class="apple-pop-sub">تحديث شامل</span>
+      </button>
+      <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); loadAllData();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>تحديث العرض</span></span>
+        <span class="apple-pop-sub">Reload</span>
+      </button>
+      <button type="button" id="btnInstallTop" class="apple-pop-item is-accent hidden" onclick="closeAllPopovers(); triggerInstall();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>تثبيت التطبيق</span></span>
+        <span class="apple-pop-sub">PWA</span>
+      </button>
+    </div>
+
+    <!-- V10: Dynamic Per-Account Frosted Action Popover -->
+    <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
       <div id="appErrorBox" class="fatal-error-box hidden">
@@ -1255,15 +1704,15 @@
         <div class="card" id="dailyReviewCard">
           <div class="card-header" style="margin-bottom:8px;">
             <div>
-              <h2 class="card-title">📋 المراجعة اليومية للأكونتات <span class="badge badge-ok" id="reviewCountBadge">0 / 0</span></h2>
-              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">اضغط «مراجعة» بعد فحص كل أكونت — بتتصفر تلقائياً كل يوم جديد.</div>
+              <h2 class="card-title">Daily Check — الفحص اليومي <span class="badge badge-ok" id="reviewCountBadge">0 / 0</span></h2>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">سجّل الفحص اليومي لكل حساب — يتجدد تلقائياً مع بداية كل يوم.</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <div class="seg-tabs">
-                <button class="seg-btn active" id="revFilterPending" onclick="setReviewFilter('pending')">لسه متراجعش</button>
+                <button class="seg-btn active" id="revFilterPending" onclick="setReviewFilter('pending')">Pending</button>
                 <button class="seg-btn" id="revFilterAll" onclick="setReviewFilter('all')">الكل</button>
               </div>
-              <button class="btn btn-purple btn-xs edit-only" onclick="openWheelModal()">🎡 اختارلي</button>
+              <button class="btn btn-purple btn-xs edit-only" onclick="openWheelModal()">Smart Picker</button>
             </div>
           </div>
           <div class="progress-track"><div class="progress-fill" id="reviewProgressBar" style="width:0%; background:var(--accent);"></div></div>
@@ -1273,7 +1722,7 @@
         <!-- أولويات اليوم -->
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🔥 تبدأ بإيه دلوقتي؟ (الأولويات الفعلية بس)</h2>
+            <h2 class="card-title">الأولويات (Priority)</h2>
             <span class="badge badge-muted" id="priorityCount">0</span>
           </div>
           <div id="priorityList"></div>
@@ -1285,13 +1734,13 @@
       <div class="card edit-only" id="homeSideTasksCard">
         <div class="card-header" style="margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <h2 class="card-title">📝 المهام الجانبية</h2>
+            <h2 class="card-title">المهام الجانبية (Quick Tasks)</h2>
             <span class="badge badge-warn" id="homeSideStarBadge">★ 0 / 3</span>
           </div>
           <button type="button" class="btn btn-secondary btn-xs" onclick="openSideTasksTab()">عرض الكل (<span id="homeSideOpenCount">0</span>)</button>
         </div>
         <form class="side-add-bar" onsubmit="submitSideTask(event, 'home')">
-          <input type="text" id="sideInputHome" placeholder="اكتب أي حاجة وراك بره الأكونتات واضغط Enter..." />
+          <input type="text" id="sideInputHome" placeholder="أضف مهمة سريعة واضغط Enter..." />
           <button type="button" class="icon-btn" id="sideStarHomeBtn" title="تمييز ضمن أهم 3 للنهاردة" onclick="toggleSideAddStar('home')">☆</button>
           <button type="submit" class="btn btn-primary btn-sm">+ إضافة</button>
         </form>
@@ -1301,7 +1750,7 @@
       <!-- أحدث المهام المفتوحة -->
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📌 المهام المفتوحة الآن</h2>
+            <h2 class="card-title">المهام المفتوحة (Open Tasks)</h2>
             <button class="btn btn-primary btn-sm edit-only" onclick="openAddTaskTab()">+ نشاط جديد</button>
           </div>
           <div id="homeOpenTasks"></div>
@@ -1314,8 +1763,8 @@
       <section id="tab-content" class="hidden">
         <div class="card" style="padding:13px;">
           <div class="card-header" style="margin-bottom:10px;">
-            <h2 class="card-title">📱 متابعة النشر والاستوريهات (FB + IG)</h2>
-            <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">🔄 فحص اللايف</button>
+            <h2 class="card-title">Content & Stories</h2>
+            <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">Meta Sync</button>
           </div>
           <div class="form-grid" style="margin-bottom:10px;">
             <input type="text" id="contentSearch" placeholder="🔍 ابحث باسم الأكونت..." oninput="renderContentHub()" />
@@ -1326,10 +1775,10 @@
           </div>
           <div class="chips" id="contentFilterChips">
             <button class="chip active" onclick="setContentFilter('all', this)">الكل</button>
-            <button class="chip" onclick="setContentFilter('unreviewed', this)">⏳ لم يُراجع اليوم</button>
+            <button class="chip" onclick="setContentFilter('unreviewed', this)">Pending Check</button>
             <button class="chip" onclick="setContentFilter('overdue', this)">🔴 متأخر / اليوم</button>
-            <button class="chip" onclick="setContentFilter('no-live', this)">🔴 مفيش ستوري لايف</button>
-            <button class="chip" onclick="setContentFilter('story-urgent', this)">⚠️ ستوري غير مجدول</button>
+            <button class="chip" onclick="setContentFilter('no-live', this)">No Live Story</button>
+            <button class="chip" onclick="setContentFilter('story-urgent', this)">Unscheduled Stories</button>
             <button class="chip" onclick="setContentFilter('scheduled', this)">📅 بوستات مجدولة</button>
             <button class="chip" onclick="setContentFilter('ok', this)">🟢 تمام</button>
           </div>
@@ -1341,14 +1790,14 @@
       <section id="tab-ads" class="hidden">
         <div class="card" style="padding:13px;">
           <div class="card-header" style="margin-bottom:10px;">
-            <h2 class="card-title">💳 داشبورد الإعلانات الممولة</h2>
+            <h2 class="card-title">Ads & Campaigns</h2>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <div class="seg-tabs" id="adsPeriodTabs">
                 <button class="seg-btn active-blue" data-period="today" onclick="setAdsPeriod('today', this)">النهاردة</button>
                 <button class="seg-btn" data-period="last7d" onclick="setAdsPeriod('last7d', this)">آخر 7 أيام</button>
                 <button class="seg-btn" data-period="thisMonth" onclick="setAdsPeriod('thisMonth', this)">الشهر الحالي</button>
               </div>
-              <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">🔄 سحب ميتا</button>
+              <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">Meta Sync</button>
             </div>
           </div>
           <div class="form-grid" style="margin-bottom:10px;">
@@ -1356,9 +1805,9 @@
           </div>
           <div class="chips" id="adsFilterChips">
             <button class="chip active" onclick="setAdsFilter('active', this)">كل النشط</button>
-            <button class="chip" onclick="setAdsFilter('issues', this)">🚨 تنبيهات ومشاكل</button>
-            <button class="chip" onclick="setAdsFilter('low-bal', this)">💳 يحتاج شحن</button>
-            <button class="chip" onclick="setAdsFilter('unreviewed', this)">⏳ لم يُراجع اليوم</button>
+            <button class="chip" onclick="setAdsFilter('issues', this)">Alerts & Issues</button>
+            <button class="chip" onclick="setAdsFilter('low-bal', this)">Low Balance</button>
+            <button class="chip" onclick="setAdsFilter('unreviewed', this)">Pending Check</button>
             <button class="chip" onclick="setAdsFilter('none', this)">بدون صرف</button>
           </div>
         </div>
@@ -1388,7 +1837,7 @@
           </div>
             <div class="chips" id="accFilterChips">
               <button class="chip active" onclick="setAccFilter('all', this)">الكل</button>
-              <button class="chip" onclick="setAccFilter('unreviewed', this)">⏳ لم يُراجع اليوم</button>
+              <button class="chip" onclick="setAccFilter('unreviewed', this)">Pending Check</button>
               <button class="chip" onclick="setAccFilter('reviewed', this)">✅ تمت مراجعته</button>
               <button class="chip" onclick="setAccFilter('ad-issues', this)">🚨 تنبيهات إعلانات</button>
               <button class="chip" onclick="setAccFilter('overdue', this)">🔴 متأخر نشر</button>
@@ -1413,7 +1862,7 @@
         <div id="sub-acc-side-tasks" class="card hidden edit-only">
         <div class="card-header" style="margin-bottom:10px;">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <h2 class="card-title">📝 المهام الجانبية (بره الأكونتات)</h2>
+            <h2 class="card-title">المهام الجانبية (Quick Tasks) (بره الأكونتات)</h2>
             <span class="badge badge-warn" id="fullSideStarBadge">★ 0 / 3</span>
           </div>
           <button type="button" id="btnClearDoneSide" class="btn btn-danger btn-xs hidden" onclick="clearDoneSideTasks()">🧹 حذف المكتمل</button>
@@ -1526,15 +1975,15 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button type="button" id="btnToggleDevicePush" class="btn btn-ok btn-sm" onclick="toggleDevicePush()">🔔 تفعيل الإشعارات على هذا الجهاز</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="sendLocalTestNotification()">🧪 إشعار تجريبي الآن</button>
-              <button type="button" class="btn btn-warn btn-sm" onclick="openMorningSummaryModal()">☀️ معاينة ملخص الصبح</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="sendLocalTestNotification()">إرسال إشعار تجريبي</button>
+              <button type="button" class="btn btn-warn btn-sm" onclick="openMorningSummaryModal()">معاينة Daily Brief</button>
             </div>
             <div id="pushDeviceStatusHint" style="font-size:11.5px; color:var(--muted); margin-top:8px;">حالة هذا الجهاز: جاري الفحص...</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V9.4)</h2></div>
+          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V10)</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -1556,7 +2005,7 @@
           <div style="margin-top:10px; font-size:12px; color:var(--muted);">آخر مزامنة: <strong id="lastSyncLabel" style="color:var(--text);">—</strong></div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
             <div class="field" style="flex:1; min-width:210px;">
-              <label>🔥 حد تنبيه «صرف بدون نتائج» (بالعملة — الافتراضي 50)</label>
+              <label>حد تنبيه Zero Results (بالعملة — الافتراضي 50)</label>
               <input type="number" min="1" step="1" id="sBurnThreshold" placeholder="50" />
             </div>
             <button class="btn btn-secondary btn-sm" onclick="saveBurnThresholdUI()">💾 حفظ الحد</button>
@@ -1586,7 +2035,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V9.4</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V10</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -1613,14 +2062,33 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">⚡ مدير السوشيال <span class="badge badge-blue">V9.4</span></div>
-      <div class="nav-sidebar-sub">لوحة المتابعة اليومية الشاملة</div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V10</span></div>
+      <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
-    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')"><span class="nav-icon">🏠</span><span class="nav-label">اليوم</span><span class="nav-count is-accent hidden" id="navBadgeToday">0</span></button>
-    <button class="nav-btn" data-tab="content" onclick="switchTab('content')"><span class="nav-icon">📱</span><span class="nav-label">النشر والاستوري</span><span class="nav-count is-warn hidden" id="navBadgeContent">0</span></button>
-    <button class="nav-btn" data-tab="ads" onclick="switchTab('ads')"><span class="nav-icon">💳</span><span class="nav-label">الإعلانات</span><span class="nav-count hidden" id="navBadgeAds">0</span></button>
-    <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')"><span class="nav-icon">📁</span><span class="nav-label">الأكونتات</span><span class="nav-count is-accent hidden" id="navBadgeAccounts">0</span></button>
-    <button class="nav-btn edit-only" data-tab="settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span><span class="nav-label">الإعدادات</span></button>
+    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="nav-label">اليوم</span>
+      <span class="nav-count is-accent hidden" id="navBadgeToday">0</span>
+    </button>
+    <button class="nav-btn" data-tab="content" onclick="switchTab('content')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      <span class="nav-label">المحتوى</span>
+      <span class="nav-count is-warn hidden" id="navBadgeContent">0</span>
+    </button>
+    <button class="nav-btn" data-tab="ads" onclick="switchTab('ads')">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+      <span class="nav-label">الإعلانات</span>
+      <span class="nav-count hidden" id="navBadgeAds">0</span>
+    </button>
+    <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="nav-label">الحسابات</span>
+      <span class="nav-count is-accent hidden" id="navBadgeAccounts">0</span>
+    </button>
+    <button class="nav-btn edit-only" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="nav-label">الإعدادات</span>
+    </button>
   </nav>
   </div>
 
@@ -1648,7 +2116,7 @@
           <button class="seg-btn" data-period="thisMonth" onclick="setCampModalPeriod('thisMonth')">الشهر الحالي</button>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-ok btn-xs" onclick="copyWhatsAppReport()">📋 نسخ للواتساب</button>
+          <button class="btn btn-ok btn-xs" onclick="copyWhatsAppReport()">نسخ للواتساب</button>
           <button class="btn btn-secondary btn-xs edit-only" onclick="syncSingleAccount(ACTIVE_CAMP_ID, 'camps')">🔄 تحديث الأكونت</button>
         </div>
       </div>
@@ -1780,8 +2248,8 @@
           <div class="field grp-posts"><label>الماتريال المتبقية</label><input type="number" min="0" id="aMaterial" value="0" /></div>
           <div class="field grp-ads"><label>رصيد الإعلانات المتبقي</label><input type="number" min="0" id="aAdBal" value="0" /></div>
           <div class="field grp-ads"><label>الصرف اليومي التقديري</label><input type="number" min="0" id="aDailySpend" value="0" /></div>
-          <div class="field"><label>فلوس ليا</label><input type="number" id="aForMe" value="0" /></div>
-          <div class="field"><label>فلوس عليا</label><input type="number" id="aOnMe" value="0" /></div>
+          <div class="field"><label>المستحقات (Receivables)</label><input type="number" id="aForMe" value="0" /></div>
+          <div class="field"><label>الالتزامات (Payables)</label><input type="number" id="aOnMe" value="0" /></div>
           <div class="field full"><label>ملاحظات</label><textarea id="aNotes" rows="2"></textarea></div>
         </div>
         <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
@@ -1795,7 +2263,7 @@
   <!-- ================= MODAL 3: عجلة الاختيار ================= -->
   <div id="wheelModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeWheelModal()">
     <div class="modal" style="max-width:500px; text-align:center;">
-      <div class="card-header"><h2 class="card-title">🎡 عجلة الاختيار العشوائي</h2><button class="btn btn-secondary btn-sm" onclick="closeWheelModal()">✕</button></div>
+      <div class="card-header"><h2 class="card-title">Smart Picker</h2><button class="btn btn-secondary btn-sm" onclick="closeWheelModal()">✕</button></div>
       <div class="chips" style="justify-content:center; margin-bottom:8px;" id="wheelScopeChips">
         <button class="chip" data-scope="today" onclick="setWheelScope('today', this)">🔥 شغل النهاردة</button>
         <button class="chip" data-scope="unreviewed" onclick="setWheelScope('unreviewed', this)">📋 لم يُراجع اليوم</button>
@@ -1813,7 +2281,7 @@
       </div>
       <div id="wheelStageWrap">
         <div class="wheel-stage"><div class="wheel-pointer"></div><canvas id="wheelCanvas" width="580" height="580"></canvas><button id="wheelSpinCenterBtn" class="wheel-center-btn" onclick="spinWheel()">لف!</button></div>
-        <button id="wheelSpinMainBtn" class="btn btn-purple" style="width:100%;" onclick="spinWheel()">🎡 لف العجلة واختارلي أكونت</button>
+        <button id="wheelSpinMainBtn" class="btn btn-purple" style="width:100%;" onclick="spinWheel()">تشغيل الاختيار العشوائي</button>
       </div>
       <div id="wheelResultBox" class="wheel-result hidden">
         <div id="wheelWinnerAvatar"></div>
@@ -1975,7 +2443,7 @@
     <div class="modal" style="max-width:560px;">
       <div class="card-header" style="margin-bottom:8px;">
         <div>
-          <h2 class="card-title">💬 إنشاء تقرير واتساب <span class="badge badge-ok" id="waSelectedBadge">0 محدد</span></h2>
+          <h2 class="card-title">WhatsApp Report <span class="badge badge-ok" id="waSelectedBadge">0 محدد</span></h2>
           <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">علّم على الأكونتات اللي عايز كل تفاصيلها في الرسالة واضغط نسخ.</div>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeWaBuilderModal()">✕</button>
@@ -2055,16 +2523,16 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V9.4) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V10) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
         <div>
-          <h2 class="card-title">☀️ ملخص صباحك اليوم</h2>
+          <h2 class="card-title">Daily Brief — التقرير اليومي</h2>
           <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="morningModalSub">—</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-ok btn-xs" onclick="copyMorningDigestText()">📋 نسخ للواتساب</button>
+          <button type="button" class="btn btn-ok btn-xs" onclick="copyMorningDigestText()">نسخ للواتساب</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="closeMorningSummaryModal()">✕</button>
         </div>
       </div>
@@ -2147,8 +2615,8 @@
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function fmtNum(n) { const v = Number(n) || 0; if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'; return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : v.toLocaleString(); }
     function safeDays(v) { return (v !== null && v !== undefined) ? v : 9999; }
-    function formatDaysAr(d) { if (d === null || d === undefined) return '—'; if (d <= 0) return 'فصل شحن'; if (d === 1) return 'يوم واحد'; if (d === 2) return 'يومين'; return d + ' يوم'; }
-    function expectedEndDate(todayStr, daysLeft) { if (!todayStr || daysLeft === null || daysLeft === undefined) return '—'; return daysLeft <= 0 ? 'فصل بالفعل' : addDaysClient(todayStr, Math.floor(daysLeft)); }
+    function formatDaysAr(d) { if (d === null || d === undefined) return '—'; if (d <= 0) return 'نفد الرصيد'; if (d === 1) return 'يوم واحد'; if (d === 2) return 'يومين'; return d + ' يوم'; }
+    function expectedEndDate(todayStr, daysLeft) { if (!todayStr || daysLeft === null || daysLeft === undefined) return '—'; return daysLeft <= 0 ? 'نفد الرصيد' : addDaysClient(todayStr, Math.floor(daysLeft)); }
     function isStoryUrgent(a) { return a.storyAutoStatus === 'فاضي - جدول فوراً' || a.storyAutoStatus === 'غير مجدول'; }
     function isStorySoon(a) { return a.storyAutoStatus === 'آخر يوم النهاردة' || a.storyAutoStatus === 'فاضل يوم واحد'; }
     function getAlerts(a) { return (a && a.fbAdsReport && Array.isArray(a.fbAdsReport.alerts)) ? a.fbAdsReport.alerts : []; }
@@ -2156,18 +2624,18 @@
 
     function storyBadgeHTML(a) {
       const st = a.storyAutoStatus || 'غير مجدول';
-      if (st === 'متوقف') return '<span class="badge badge-muted">⏸️ متوقف</span>';
-      if (isStoryUrgent(a)) return `<span class="badge badge-danger">🔴 ${esc(st)}</span>`;
-      if (isStorySoon(a)) return `<span class="badge badge-warn">🟡 ${esc(st)}</span>`;
-      return `<span class="badge badge-ok">🟢 ${esc(st)}</span>`;
+      if (st === 'متوقف') return '<span class="badge badge-muted">Paused</span>';
+      if (isStoryUrgent(a)) return `<span class="badge badge-danger">${esc(st)}</span>`;
+      if (isStorySoon(a)) return `<span class="badge badge-warn">${esc(st)}</span>`;
+      return `<span class="badge badge-ok">${esc(st)}</span>`;
     }
     function liveStoriesBadgesHTML(a) {
       let html = '';
       if (a.fbLiveStoriesCount !== null && a.fbLiveStoriesCount !== undefined) {
-        html += a.fbLiveStoriesCount > 0 ? `<span class="badge badge-ok">🟢 FB لايف (${a.fbLiveStoriesCount})</span>` : `<span class="badge badge-danger">🔴 FB مفيش ستوري</span>`;
+        html += a.fbLiveStoriesCount > 0 ? `<span class="badge badge-ok">FB Live (${a.fbLiveStoriesCount})</span>` : `<span class="badge badge-danger">FB Empty</span>`;
       }
       if (a.igLiveStoriesCount !== null && a.igLiveStoriesCount !== undefined) {
-        html += a.igLiveStoriesCount > 0 ? ` <span class="badge badge-pink">📸 IG لايف (${a.igLiveStoriesCount})</span>` : ` <span class="badge badge-muted">📸 IG فاضي</span>`;
+        html += a.igLiveStoriesCount > 0 ? ` <span class="badge badge-pink">IG Live (${a.igLiveStoriesCount})</span>` : ` <span class="badge badge-muted">IG Empty</span>`;
       }
       return html;
     }
@@ -2177,14 +2645,117 @@
       if (acc && acc.profilePic) return `<img class="avatar ${cls}" src="${esc(acc.profilePic)}" onerror="this.outerHTML='<span class=\\'avatar-fallback ${cls}\\'>${ch}</span>'" />`;
       return `<span class="avatar-fallback ${cls}">${ch}</span>`;
     }
+    function pubStatusDisplay(st) {
+      if (st === 'متأخر - انشر فوراً') return 'Overdue';
+      if (st === 'مطلوب النهاردة') return 'Due Today';
+      if (st === 'تمام') return 'Active';
+      return st || '—';
+    }
+    function accMenuBtnHTML(accId) {
+      return `<button type="button" class="apple-icon-btn sm" onclick="openAccActionMenu(event, '${accId}')" title="خيارات الحساب" aria-label="خيارات"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>`;
+    }
     function reviewBtnHTML(acc, stopProp) {
       if (IS_READONLY) {
-        return acc.reviewedToday ? `<span class="badge badge-ok">✅ روجع ${esc(acc.reviewedTime)}</span>` : `<span class="badge badge-muted">⏳ لم يُراجع</span>`;
+        return acc.reviewedToday ? `<span class="badge badge-ok">Checked ${esc(acc.reviewedTime)}</span>` : `<span class="badge badge-muted">Pending</span>`;
       }
       const sp = stopProp ? 'event.stopPropagation();' : '';
-      const label = acc.reviewedToday ? (`✅ تمت` + (acc.reviewedTime ? ` (${acc.reviewedTime})` : '')) : '☑️ مراجعة';
+      const label = acc.reviewedToday ? (`✓ Checked` + (acc.reviewedTime ? ` ${acc.reviewedTime}` : '')) : 'Check';
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
+
+    // ====== V10: Apple Frosted Popover Menus Engine ======
+    function closeAllPopovers() {
+      const p1 = document.getElementById('topbarPopover');
+      const p2 = document.getElementById('accActionPopover');
+      if (p1) p1.classList.add('hidden');
+      if (p2) p2.classList.add('hidden');
+    }
+
+    function positionPopoverNear(popEl, anchorEl) {
+      if (!popEl || !anchorEl) return;
+      popEl.classList.remove('hidden');
+      const rect = anchorEl.getBoundingClientRect();
+      const pw = popEl.offsetWidth || 236;
+      const ph = popEl.offsetHeight || 220;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left = rect.left;
+      if (left + pw > vw - 12) left = vw - pw - 12;
+      if (left < 12) left = 12;
+      let top = rect.bottom + 8;
+      if (top + ph > vh - 16) top = Math.max(12, rect.top - ph - 8);
+      popEl.style.left = left + 'px';
+      popEl.style.top = top + 'px';
+    }
+
+    function toggleTopbarMenu(ev) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById('topbarPopover');
+      const accPop = document.getElementById('accActionPopover');
+      if (accPop) accPop.classList.add('hidden');
+      if (!pop) return;
+      if (!pop.classList.contains('hidden')) { pop.classList.add('hidden'); return; }
+      positionPopoverNear(pop, ev ? ev.currentTarget : document.getElementById('topbarMenuBtn'));
+    }
+
+    function openAccActionMenu(ev, accId) {
+      if (ev) ev.stopPropagation();
+      const acc = APP_DATA.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      const topPop = document.getElementById('topbarPopover');
+      if (topPop) topPop.classList.add('hidden');
+      const pop = document.getElementById('accActionPopover');
+      if (!pop) return;
+
+      const tp = isTrackPosts(acc), ts = isTrackStories(acc), td = isTrackAds(acc);
+      const rep = acc.fbAdsReport || {};
+      const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+      const numAct = getMetaNumericActId(acc.adAccountId);
+      const pid = String(acc.pageId || '').trim();
+      const igUser = String(acc.igUsername || '').trim().replace(/^@+/, '');
+
+      const items = [
+        `<div class="apple-pop-section">${esc(acc.name)}</div>`,
+        `<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openAccountModal('${acc.id}','summary');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span>ملف الحساب</span></span><span class="apple-pop-sub">Profile</span></button>`
+      ];
+
+      if (td && (acc.adAccountId || camps.length > 0)) {
+        items.push(`<button type="button" class="apple-pop-item is-accent" onclick="closeAllPopovers(); openCampaignsModal('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><span>تقرير الحملات (${camps.length})</span></span><span class="apple-pop-sub">Ads</span></button>`);
+      }
+
+      if (!IS_READONLY) {
+        items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openTimerForAccount('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>Focus Timer</span></span><span class="apple-pop-sub">مؤقت</span></button>`);
+        if (ts) items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openStoryModal('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>تحديث Stories</span></span><span class="apple-pop-sub">جدولة</span></button>`);
+        if (td) {
+          items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); promptRecharge('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>شحن رصيد الإعلانات</span></span><span class="apple-pop-sub">Top-up</span></button>`);
+          items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); promptEditDailySpend('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>تعديل الصرف اليومي</span></span><span class="apple-pop-sub">Budget</span></button>`);
+        }
+        items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openAccountModal('${acc.id}','edit');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>تعديل بيانات الحساب</span></span><span class="apple-pop-sub">Edit</span></button>`);
+      }
+
+      const extLinks = [];
+      if (numAct) extLinks.push(`<a class="apple-pop-item" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${encodeURIComponent(numAct)}" target="_blank" rel="noopener noreferrer" onclick="closeAllPopovers()"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Ads Manager</span></span><span class="apple-pop-sub">Meta</span></a>`);
+      if (pid) extLinks.push(`<a class="apple-pop-item" href="https://business.facebook.com/latest/home?asset_id=${encodeURIComponent(pid)}" target="_blank" rel="noopener noreferrer" onclick="closeAllPopovers()"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Business Suite</span></span><span class="apple-pop-sub">Meta</span></a>`);
+      if (pid) extLinks.push(`<a class="apple-pop-item" href="https://www.facebook.com/${encodeURIComponent(pid)}" target="_blank" rel="noopener noreferrer" onclick="closeAllPopovers()"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Facebook Page</span></span><span class="apple-pop-sub">FB</span></a>`);
+      if (igUser) extLinks.push(`<a class="apple-pop-item" href="https://www.instagram.com/${encodeURIComponent(igUser)}/" target="_blank" rel="noopener noreferrer" onclick="closeAllPopovers()"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Instagram</span></span><span class="apple-pop-sub">@${esc(igUser)}</span></a>`);
+
+      if (extLinks.length) {
+        items.push(`<div class="apple-pop-divider"></div><div class="apple-pop-section">روابط ميتا</div>`);
+        items.push(...extLinks);
+      }
+
+      pop.innerHTML = items.join('');
+      positionPopoverNear(pop, ev ? ev.currentTarget : document.body);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.apple-popover') && !e.target.closest('.apple-icon-btn')) {
+        closeAllPopovers();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllPopovers();
+    });
 
     function normalizeFundsDigits(s) {
       const map = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٬':',','٫':'.' };
@@ -2449,7 +3020,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V9.4: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V10: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -2757,7 +3328,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V9.4: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V10: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'detailed';
 
@@ -2860,24 +3431,24 @@
 
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi clickable ${reviewed === total && total > 0 ? 'ok' : 'accent'}" onclick="document.getElementById('dailyReviewCard').scrollIntoView({behavior:'smooth'})">
-          <div class="kpi-label">📋 مراجعة اليوم</div>
+          <div class="kpi-label"><span class="status-dot ${reviewed === total && total > 0 ? 'ok' : 'muted'}"></span> Daily Check</div>
           <div class="kpi-val">${reviewed} / ${total}</div>
-          <div class="kpi-sub">${unreviewed > 0 ? 'متبقي ' + unreviewed + ' حساب' : (total > 0 ? 'خلصت مراجعة اليوم 🎉' : 'لا توجد حسابات')}</div>
+          <div class="kpi-sub">${unreviewed > 0 ? 'متبقي ' + unreviewed + ' حساب' : (total > 0 ? 'مكتمل اليوم' : 'لا توجد حسابات')}</div>
         </div>
         <div class="kpi clickable ${adAlerts > 0 ? 'danger' : 'ok'}" onclick="switchTab('ads')">
-          <div class="kpi-label">💳 تنبيهات الإعلانات</div>
+          <div class="kpi-label"><span class="status-dot ${adAlerts > 0 ? 'danger' : 'ok'}"></span> Ads Alerts</div>
           <div class="kpi-val">${adAlerts}</div>
-          <div class="kpi-sub">${adAlerts > 0 ? 'تحتاج متابعة أو شحن' : 'كل الإعلانات مستقرة'}</div>
+          <div class="kpi-sub">${adAlerts > 0 ? 'تحتاج متابعة أو شحن' : 'جميع الحملات مستقرة'}</div>
         </div>
         <div class="kpi clickable ${storiesNeed > 0 ? 'purple' : 'ok'}" onclick="switchTab('content')">
-          <div class="kpi-label">📱 تحتاج ستوري</div>
+          <div class="kpi-label"><span class="status-dot ${storiesNeed > 0 ? 'warn' : 'ok'}"></span> Stories</div>
           <div class="kpi-val">${storiesNeed}</div>
-          <div class="kpi-sub">${storiesNeed > 0 ? 'فاضي أو قرب ينتهي' : 'الاستوريهات متأمنة'}</div>
+          <div class="kpi-sub">${storiesNeed > 0 ? 'تحتاج تحديث أو جدولة' : 'القصص مؤمّنة'}</div>
         </div>
         <div class="kpi clickable ${pubDue > 0 ? 'warn' : 'ok'}" onclick="switchTab('content')">
-          <div class="kpi-label">📝 نشر متأخر / اليوم</div>
+          <div class="kpi-label"><span class="status-dot ${pubDue > 0 ? 'warn' : 'ok'}"></span> Publishing</div>
           <div class="kpi-val">${pubDue}</div>
-          <div class="kpi-sub">${pubDue > 0 ? 'اضغط لفتح جدول النشر' : 'جدول النشر تمام'}</div>
+          <div class="kpi-sub">${pubDue > 0 ? 'متأخر أو مستحق اليوم' : 'جدول النشر منتظم'}</div>
         </div>`;
     }
 
@@ -2902,7 +3473,7 @@
       if (!list.length) {
         grid.innerHTML = total === 0
           ? `<div style="grid-column:1/-1; color:var(--muted); font-size:12.5px; text-align:center; padding:8px;">أضف حساباتك للبدء.</div>`
-          : `<div style="grid-column:1/-1; color:#86efac; font-size:13px; font-weight:700; text-align:center; padding:10px;">🎉 عاااش! راجعت كل الأكونتات النهاردة (${total} / ${total}).</div>`;
+          : `<div style="grid-column:1/-1; color:#86efac; font-size:13px; font-weight:700; text-align:center; padding:10px;">اكتمل الفحص اليومي لجميع الحسابات (${total} / ${total}).</div>`;
         return;
       }
       grid.innerHTML = list.map(a => {
@@ -2953,7 +3524,7 @@
       items.sort((a, b) => a.rank - b.rank);
       document.getElementById('priorityCount').textContent = items.length + ' عنصر';
       const el = document.getElementById('priorityList');
-      if (!items.length) { el.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:12px;">🎉 مفيش أي طوارئ النهاردة!</div>`; return; }
+      if (!items.length) { el.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:12px;">لا توجد أولويات عاجلة حالياً — جميع الحسابات مستقرة.</div>`; return; }
 
       el.innerHTML = items.map(it => {
         let btn = '';
@@ -2978,7 +3549,7 @@
       const open = APP_DATA.tasks.filter(t => t.status !== 'تم').slice(0, 8);
       document.getElementById('homeOpenTasks').innerHTML = open.length
         ? open.map(t => taskRowHTML(t)).join('')
-        : `<div style="color:var(--muted); font-size:12.5px; text-align:center; padding:8px;">مفيش مهام مفتوحة دلوقتي.</div>`;
+        : `<div style="color:var(--muted); font-size:12.5px; text-align:center; padding:8px;">لا توجد مهام مفتوحة حالياً.</div>`;
     }
 
     // ====== TAB 2: CONTENT & STORIES HUB ======
@@ -3001,7 +3572,7 @@
       });
 
       const grid = document.getElementById('contentHubGrid');
-      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">مفيش حسابات مطابقة.</div>`; return; }
+      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">لا توجد حسابات مطابقة للبحث أو الفلتر.</div>`; return; }
 
       grid.innerHTML = list.map(a => {
         const tp = isTrackPosts(a), ts = isTrackStories(a);
@@ -3043,22 +3614,24 @@
             </div>
           </div>` : '';
 
-        const quickLinks = metaQuickLinksHTML(a, { ads: false, suite: true, fb: true, ig: true });
+        const dotCls = (pubDanger || storyDanger) ? 'danger' : (warnState ? 'warn' : 'ok');
 
         return `<div class="item-card ${stateCls}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div class="acc-title-wrap" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
+            <div class="acc-title-wrap" style="cursor:pointer; flex:1;" onclick="openAccountModal('${a.id}','summary')">
               ${avatarHTML(a)}
               <div style="min-width:0;">
-                <strong style="font-size:15.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="status-dot ${dotCls}"></span>
+                  <strong style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong>
+                </div>
                 ${(!tp || !ts) ? `<div style="margin-top:3px;">${trackBadgeHTML(a)}</div>` : ''}
               </div>
             </div>
-            ${reviewBtnHTML(a, true)}
+            <div style="display:flex; gap:6px; align-items:center;">${reviewBtnHTML(a, true)} ${accMenuBtnHTML(a.id)}</div>
           </div>
           ${postsHtml}
           ${storiesHtml}
-          ${quickLinks}
         </div>`;
       }).join('');
     }
@@ -3170,7 +3743,7 @@
       list.sort((a, b) => (alertCount(b) - alertCount(a)) || (safeDays(a.adDaysLeft) - safeDays(b.adDaysLeft)));
 
       const grid = document.getElementById('adsDashboardGrid');
-      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">مفيش حسابات في القسم ده.</div>`; return; }
+      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">لا توجد حسابات في هذا القسم.</div>`; return; }
 
       const pNames = { today: 'النهاردة', last7d: 'آخر 7 أيام', thisMonth: 'الشهر الحالي' };
       const pName = pNames[ADS_PERIOD] || 'النهاردة';
@@ -3213,43 +3786,47 @@
           ${camps.length > 2 ? `<div style="font-size:11px; color:#93c5fd; cursor:pointer; font-weight:700;" onclick="openCampaignsModal('${a.id}')">+ ${camps.length - 2} حملات أخرى — افتح التقرير الكامل ⬅</div>` : ''}
         </div>` : '';
 
-        const quickLinks = metaQuickLinksHTML(a, { ads: true, suite: true, fb: false, ig: false });
+        const dotCls = stateCls === 'state-danger' ? 'danger' : (stateCls === 'state-warn' ? 'warn' : 'ok');
 
         return `<div class="item-card ${stateCls}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div class="acc-title-wrap" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">${avatarHTML(a)}<strong style="font-size:15.5px;">${esc(a.name)}</strong></div>
-            <div style="display:flex; gap:6px; align-items:center;">${balBadge} ${reviewBtnHTML(a, true)}</div>
+            <div class="acc-title-wrap" style="cursor:pointer; flex:1;" onclick="openAccountModal('${a.id}','summary')">
+              ${avatarHTML(a)}
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="status-dot ${dotCls}"></span>
+                  <strong style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong>
+                </div>
+                <div style="margin-top:3px; display:flex; gap:5px; flex-wrap:wrap;">${balBadge} ${allCamps.some(c => c.adFatigue) ? '<span class="badge badge-warn">Ad Fatigue</span>' : ''}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">${reviewBtnHTML(a, true)} ${accMenuBtnHTML(a.id)}</div>
           </div>
 
-          ${ac > 0 ? `<div class="alert-pill" onclick="openCampaignsModal('${a.id}')"><span>🚨 ${ac} تنبيه إعلاني — ${esc((als[0] && als[0].title) || a.fbAdIssuesText)}</span><span>التفاصيل ⬅</span></div>` : ''}
+          ${ac > 0 ? `<div class="alert-pill" onclick="openCampaignsModal('${a.id}')"><span>${ac} تنبيه — ${esc((als[0] && als[0].title) || a.fbAdIssuesText)}</span><span>التفاصيل</span></div>` : ''}
 
           <div class="stat-box-3">
             <div><div class="stat-lbl">الصرف اليومي</div><div class="stat-val">${a.dailyAdSpend.toLocaleString()}</div></div>
-            <div><div class="stat-lbl">المتبقي للعميل</div><div class="stat-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()}</div></div>
-            <div><div class="stat-lbl">تاريخ الفصل</div><div class="stat-val" style="font-size:12.5px;">${a.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, a.adDaysLeft) : '—'}</div></div>
+            <div><div class="stat-lbl">رصيد العميل</div><div class="stat-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()}</div></div>
+            <div><div class="stat-lbl">تاريخ النفاد</div><div class="stat-val" style="font-size:12px;">${a.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, a.adDaysLeft) : '—'}</div></div>
           </div>
 
           ${hasMeta ? `<div class="meta-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; flex-wrap:wrap; gap:6px;">
-              <strong style="color:#93c5fd;">📡 ميتا (${pName}) ${rep.accountStatusAr ? '• ' + esc(rep.accountStatusAr) : ''} ${allCamps.some(c => c.adFatigue) ? '<span class="badge badge-warn" style="margin-right:4px;">😵 إرهاق</span>' : ''}</strong>
-              ${metaBalTxt ? `<span style="color:var(--muted); font-size:11.5px;">${esc(metaBalTxt)}</span>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; flex-wrap:wrap; gap:6px;">
+              <strong style="color:var(--muted);">Meta Ads • ${pName}${rep.accountStatusAr ? ' • ' + esc(rep.accountStatusAr) : ''}</strong>
+              ${metaBalTxt ? `<span style="color:var(--muted); font-size:11px;">${esc(metaBalTxt)}</span>` : ''}
             </div>
             ${fundsStripHTML(a, rep, cur)}
             <div class="stat-box-4">
-              <div><div class="stat-lbl">إجمالي الصرف</div><div class="stat-val" style="color:#fff;">${Number(pData ? pData.spend : a.fbAdSpendToday).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
+              <div><div class="stat-lbl">الإنفاق</div><div class="stat-val">${Number(pData ? pData.spend : a.fbAdSpendToday).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
               <div><div class="stat-lbl">الوصول</div><div class="stat-val">${fmtNum(pData ? pData.reach : 0)}</div></div>
-              <div><div class="stat-lbl">حملات نشطة</div><div class="stat-val" style="color:#93c5fd;">${a.fbActiveCampaigns}</div></div>
+              <div><div class="stat-lbl">حملات نشطة</div><div class="stat-val" style="color:var(--accent);">${a.fbActiveCampaigns}</div></div>
               <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
             </div>
             ${topCampsHtml}
           </div>` : ''}
 
-          ${quickLinks}
-
-          <div style="display:flex; gap:7px; flex-wrap:wrap;">
-            ${hasMeta ? `<button class="btn btn-blue btn-sm" style="flex:1.4;" onclick="openCampaignsModal('${a.id}')">📊 تقرير الحملات (${camps.length})</button>` : ''}
-            ${IS_READONLY ? '' : `<button class="btn btn-warn btn-sm" style="flex:1;" onclick="promptRecharge('${a.id}')">💳 شحن</button><button class="btn btn-secondary btn-sm" style="flex:0.85;" onclick="promptEditDailySpend('${a.id}')">✏️ الصرف</button>`}
-          </div>
+          ${hasMeta ? `<button class="btn btn-blue btn-sm" style="width:100%;" onclick="openCampaignsModal('${a.id}')">تحليل الحملات والإعلانات (${camps.length})</button>` : ''}
         </div>`;
       }).join('');
     }
@@ -3705,7 +4282,7 @@
     function buildWaAccountSection(a, period, opts) {
       const lines = [];
       const tp = isTrackPosts(a), ts = isTrackStories(a), td = isTrackAds(a);
-      const revTxt = a.reviewedToday ? `✅ تمت المراجعة اليوم${a.reviewedTime ? ' (' + a.reviewedTime + ')' : ''}` : '⏳ لم يُراجع اليوم';
+      const revTxt = a.reviewedToday ? `✅ تمت المراجعة اليوم${a.reviewedTime ? ' (' + a.reviewedTime + ')' : ''}` : 'Pending Check';
       lines.push(`🏢 *${a.name}*`);
       lines.push(`• المراجعة اليومية: ${revTxt}`);
       const scopeParts = [];
@@ -3945,7 +4522,7 @@
 
       const grid = document.getElementById('sub-acc-list');
       syncAccViewButtons();
-      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">مفيش حسابات مطابقة.</div>`; return; }
+      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">لا توجد حسابات مطابقة للبحث أو الفلتر.</div>`; return; }
 
       grid.innerHTML = list.map(a => {
         const tp = isTrackPosts(a), ts = isTrackStories(a), td = isTrackAds(a);
@@ -3982,16 +4559,16 @@
           if (ts) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">الاستوري</span><span class="acc-kv-val">${storyBadgeHTML(a)}</span></div>`);
           if (td) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">المتبقي للعميل</span><span class="acc-kv-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()} ج.م</span></div>`);
           if (td && hasFundsBalance(rep)) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">رصيد Funds</span><span class="acc-kv-val" style="color:#5eead4;">${Number(rep.fundsBalance).toLocaleString()} ${esc(cur)}</span></div>`);
-          if (!IS_READONLY) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">ليا / عليا</span><span class="acc-kv-val">${a.moneyForMe.toLocaleString()} / ${a.moneyOnMe.toLocaleString()}</span></div>`);
+          if (!IS_READONLY) metaCells.push(`<div class="acc-kv"><span class="acc-kv-lbl">مستحقات / التزامات</span><span class="acc-kv-val">${a.moneyForMe.toLocaleString()} / ${a.moneyOnMe.toLocaleString()}</span></div>`);
 
+          const dotCls = isDanger ? 'danger' : (isWarn ? 'warn' : 'ok');
           return `<div class="item-card ${stateCls}" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="acc-title-wrap">${avatarHTML(a)}<strong style="font-size:15.5px;">${esc(a.name)}</strong></div>
-              ${reviewBtnHTML(a, true)}
+              <div class="acc-title-wrap" style="flex:1;">${avatarHTML(a)}<span class="status-dot ${dotCls}"></span><strong style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong></div>
+              <div style="display:flex; gap:6px; align-items:center;">${reviewBtnHTML(a, true)} ${accMenuBtnHTML(a.id)}</div>
             </div>
             ${pills.length ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">${pills.join('')}</div>` : ''}
             <div class="acc-kv-grid">${metaCells.join('')}</div>
-            ${quickLinks}
           </div>`;
         }
 
@@ -4040,28 +4617,23 @@
 
         const finNotesSec = (!IS_READONLY || a.notes) ? `<div class="sub-strip sec-fin">
           ${!IS_READONLY ? `<div class="acc-kv-grid">
-            <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس ليا</span><span class="acc-kv-val" style="color:#86efac;">${a.moneyForMe.toLocaleString()} ج.م</span></div>
-            <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس عليا</span><span class="acc-kv-val" style="color:#fca5a5;">${a.moneyOnMe.toLocaleString()} ج.م</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">المستحقات</span><span class="acc-kv-val" style="color:#86efac;">${a.moneyForMe.toLocaleString()} ج.م</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">الالتزامات</span><span class="acc-kv-val" style="color:#fca5a5;">${a.moneyOnMe.toLocaleString()} ج.م</span></div>
           </div>` : ''}
           ${a.notes ? `<div style="font-size:12.5px; color:var(--text); ${!IS_READONLY ? 'border-top:1px solid rgba(148,163,184,0.16); padding-top:6px;' : ''}">🗒️ ${esc(a.notes)}</div>` : ''}
         </div>` : '';
 
+        const dotCls = isDanger ? 'danger' : (isWarn ? 'warn' : 'ok');
         return `<div class="item-card ${stateCls}" style="cursor:pointer;" onclick="openAccountModal('${a.id}','summary')">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div class="acc-title-wrap">${avatarHTML(a)}<strong style="font-size:16px;">${esc(a.name)}</strong></div>
-            ${reviewBtnHTML(a, true)}
+            <div class="acc-title-wrap" style="flex:1;">${avatarHTML(a)}<span class="status-dot ${dotCls}"></span><strong style="font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(a.name)}</strong></div>
+            <div style="display:flex; gap:6px; align-items:center;">${reviewBtnHTML(a, true)} ${accMenuBtnHTML(a.id)}</div>
           </div>
           ${pills.length ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${pills.join('')}</div>` : ''}
           ${postsSec}
           ${storiesSec}
           ${adsSec}
           ${finNotesSec}
-          ${quickLinks}
-          <div style="display:flex; gap:7px; flex-wrap:wrap; padding-top:4px; border-top:1px solid rgba(148,163,184,0.14);">
-            <button type="button" class="btn btn-secondary btn-xs" style="flex:1;" onclick="event.stopPropagation(); openAccountModal('${a.id}','summary');">📂 التفاصيل الكاملة</button>
-            ${(td && (a.adAccountId || camps.length > 0)) ? `<button type="button" class="btn btn-blue btn-xs" style="flex:1;" onclick="event.stopPropagation(); openCampaignsModal('${a.id}');">📊 الحملات (${camps.length})</button>` : ''}
-            ${IS_READONLY ? '' : `<button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); openTimerForAccount('${a.id}');">⏱ مؤقت</button>`}
-          </div>
         </div>`;
       }).join('');
     }
@@ -4197,8 +4769,8 @@
 
           ${(!IS_READONLY || acc.notes) ? `<div class="sub-strip sec-fin" style="margin-bottom:12px;">
             ${!IS_READONLY ? `<div class="acc-kv-grid">
-              <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس ليا</span><span class="acc-kv-val" style="color:#86efac;">${acc.moneyForMe.toLocaleString()} ج.م</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">💼 فلوس عليا</span><span class="acc-kv-val" style="color:#fca5a5;">${acc.moneyOnMe.toLocaleString()} ج.م</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">المستحقات</span><span class="acc-kv-val" style="color:#86efac;">${acc.moneyForMe.toLocaleString()} ج.م</span></div>
+              <div class="acc-kv"><span class="acc-kv-lbl">الالتزامات</span><span class="acc-kv-val" style="color:#fca5a5;">${acc.moneyOnMe.toLocaleString()} ج.م</span></div>
             </div>` : ''}
             ${acc.notes ? `<div style="font-size:13px; color:var(--text); ${!IS_READONLY ? 'border-top:1px solid rgba(148,163,184,0.16); padding-top:6px;' : ''}">🗒️ ${esc(acc.notes)}</div>` : ''}
           </div>` : ''}
@@ -4350,7 +4922,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V9.4: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V10: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -4531,7 +5103,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V9.4', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V10', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -4575,7 +5147,7 @@
 
         if (ts && a.stories !== 'متوقف') {
           const stReasons = [];
-          if (a.fbLiveStoriesCount === 0) stReasons.push('🔴 مفيش ستوري لايف الآن');
+          if (a.fbLiveStoriesCount === 0) stReasons.push('No Live Story الآن');
           if (!a.storyScheduledUntil) stReasons.push('غير مجدول يدوياً');
           else if (a.storyDaysLeft < 0) stReasons.push(`الجدولة انتهت (${a.storyScheduledUntil})`);
           else if (a.storyDaysLeft === 0) stReasons.push('آخر يوم في الجدولة النهاردة');
@@ -5000,7 +5572,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V9.4: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V10: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -5042,7 +5614,7 @@
           }
 
           if (latestPub) {
-            // V9.4: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V10: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -5560,7 +6132,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V9.4</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V10</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -5772,7 +6344,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V9.4',
+          appVersion: 'V10',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
@@ -6465,7 +7037,7 @@
         const homeList = featured.length ? featured : open.slice(0, 4);
         hl.innerHTML = homeList.length
           ? homeList.map(sideTaskRowHTML).join('')
-          : `<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">دماغك رايقة! اكتب أي حاجة تيجي في بالك فوق وفرّغها هنا.</div>`;
+          : `<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">لا توجد مهام جانبية مفتوحة حالياً.</div>`;
       }
 
       const fb = document.getElementById('fullSideStarBadge');
@@ -6791,7 +7363,7 @@
           const ac = alertCount(acc);
           if (trackScopeLabel(acc)) pills.push(trackBadgeHTML(acc));
           if (isTrackAds(acc) && ac > 0) pills.push(`<span class="badge badge-danger">🚨 ${ac} تنبيه إعلاني</span>`);
-          if (isTrackStories(acc) && acc.fbLiveStoriesCount === 0 && acc.stories !== 'متوقف') pills.push(`<span class="badge badge-danger">🔴 مفيش ستوري لايف</span>`);
+          if (isTrackStories(acc) && acc.fbLiveStoriesCount === 0 && acc.stories !== 'متوقف') pills.push(`<span class="badge badge-danger">No Live Story</span>`);
           if (isTrackPosts(acc) && acc.status === 'متأخر - انشر فوراً') pills.push(`<span class="badge badge-danger">📝 نشر متأخر</span>`);
           else if (isTrackPosts(acc) && acc.status === 'مطلوب النهاردة') pills.push(`<span class="badge badge-warn">📝 مطلوب بوست اليوم</span>`);
           if (acc.reviewedToday) pills.push(`<span class="badge badge-ok">✅ تمت المراجعة اليوم</span>`);
