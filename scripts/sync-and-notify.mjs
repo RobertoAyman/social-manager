@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V11 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V11.1.5 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -780,6 +780,9 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
           const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
           const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
+          const cprSpikePct = (eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= 20 && cToday.results >= 1 && c7d.results >= 3 && c7d.cpr > 0)
+            ? Math.round(((cToday.cpr - c7d.cpr) / c7d.cpr) * 100) : 0;
+          const cprSpike = Boolean(cprSpikePct >= 30);
 
           if (silentStop) {
             alerts.push({ level:'danger', code:'silent_stop', title:`🔇 توقف صامت: ${c.name}`, detail:'الحملة نشطة لكن صرفها اليوم = 0', text:`🔇 حملة "${c.name}" نشطة لكن صرفها اليوم 0 (توقف صامت)` });
@@ -792,6 +795,10 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
             out.emergencies.push({ key: `${rawAcc.id}:zero_results:${c.id}`, text: `${name}: صرف بدون نتائج (${cToday.spend} ${currency}) لحملة "${c.name}"` });
           }
           if (adFatigue) alerts.push({ level:'warn', code:'ad_fatigue', title:`😵 إرهاق إعلاني (${fatigueFreq.toFixed(1)}): ${c.name}`, detail:`التكرار وصل ${fatigueFreq.toFixed(2)} — يفضّل تجديد الكرياتيف`, text:`😵 إرهاق إعلاني لحملة "${c.name}" (التكرار ${fatigueFreq.toFixed(1)} — غيّر الكرياتيف)` });
+          if (cprSpike) {
+            alerts.push({ level:'warn', code:'cpr_spike', title:`📈 ارتفاع CPR (+${cprSpikePct}%): ${c.name}`, detail:`سعر النتيجة اليوم ${cToday.cpr} ${currency} مقابل متوسط 7 أيام ${c7d.cpr} ${currency}`, text:`📈 ارتفاع مفاجئ في سعر النتيجة (+${cprSpikePct}%) لحملة "${c.name}"` });
+            out.emergencies.push({ key: `${rawAcc.id}:cpr_spike:${c.id}`, text: `${name}: ارتفاع CPR (+${cprSpikePct}%) لحملة "${c.name}"` });
+          }
           if (endingSoon) alerts.push({ level:'warn', code:'ending_soon', title:`⏰ تنتهي خلال ${hoursLeft} ساعة: ${c.name}`, detail:`تنتهي يوم ${endDate}`, text:`⏰ حملة "${c.name}" هتنتهي خلال ${hoursLeft} ساعة (${endDate})` });
           if (stCode === 'LEARNING_LIMITED') alerts.push({ level:'warn', code:'learning_limited', title:`📉 تعلم محدود: ${c.name}`, detail:'Learning Limited', text:`📉 حملة "${c.name}" في حالة تعلم محدود` });
 
@@ -811,7 +818,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
             .sort((a, b) => (b.thisMonth.spend - a.thisMonth.spend) || (b.today.spend - a.today.spend))
             .slice(0, 15);
 
-          campaigns.push({ id:c.id, name:c.name, isPaused, goalAr:goalSpec.goalAr, statusCode:stCode, statusAr:stAr, dailyBudget:dailyB, lifetimeBudget:lifeB, budgetMode, endDate, hoursLeft, endingSoon, silentStop, zeroResultsBurn, adFatigue, fatigueFreq, today:cToday, last7d:c7d, thisMonth:cMonth, ads:campAds });
+          campaigns.push({ id:c.id, name:c.name, isPaused, goalAr:goalSpec.goalAr, statusCode:stCode, statusAr:stAr, dailyBudget:dailyB, lifetimeBudget:lifeB, budgetMode, endDate, hoursLeft, endingSoon, silentStop, zeroResultsBurn, adFatigue, fatigueFreq, cprSpike, cprSpikePct, today:cToday, last7d:c7d, thisMonth:cMonth, ads:campAds });
         });
       }
 
@@ -822,8 +829,8 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
 
       if (spendCap > 0 && spendCapLeft !== null) {
         if (spendCapLeft <= 0) {
-          alerts.push({ level:'danger', code:'spend_cap', title:'🚨 حد الصرف في ميتا خلص!', detail:`وصل للحد الأقصى (${spendCap} ${currency})`, text:`🚨 حد الصرف في ميتا وصل للحد الأقصى (${spendCap} ${currency})` });
-          out.emergencies.push({ key: `${rawAcc.id}:spend_cap:0`, text: `${name}: حد الصرف في ميتا خلص` });
+          alerts.push({ level:'danger', code:'spend_cap', title:'🚨 الحساب الإعلاني فصل (وصل لحد الصرف)', detail:`الحد الأقصى: ${spendCap.toLocaleString()} ${currency} — ارفع أو صفّر حد الصرف في ميتا`, text:`🚨 الحساب الإعلاني فصل بسبب الوصول لحد الصرف (${spendCap.toLocaleString()} ${currency})` });
+          out.emergencies.push({ key: `${rawAcc.id}:spend_cap:0`, text: `${name}: الحساب الإعلاني فصل (وصل لحد الصرف)` });
         } else if (totalDailyBudget > 0 && spendCapLeft <= totalDailyBudget * 2) {
           alerts.push({ level:'warn', code:'spend_cap', title:'⚠️ حد الصرف في ميتا قرب يخلص', detail:`متبقي ${spendCapLeft} ${currency}`, text:`⚠️ حد الصرف في ميتا قرب يخلص (متبقي ${spendCapLeft} ${currency})` });
         }
@@ -853,7 +860,8 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
         periods: { today: pToday, last7d: p7d, thisMonth: pMonth },
         comparison, dailySeries,
-        campaigns, alerts, syncedAt: `${cairo.date} ${cairo.time}`
+        campaigns, alerts, syncedAt: `${cairo.date} ${cairo.time}`,
+        _meta: (rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object' && rawAcc.fb_ads_report._meta) ? rawAcc.fb_ads_report._meta : {}
       };
       out.adsSynced = 1;
     }
@@ -1138,7 +1146,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11.1.5 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1259,7 +1267,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V11 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V11.1.5 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
