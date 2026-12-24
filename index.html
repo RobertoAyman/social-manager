@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>مدير حسابات السوشيال ميديا V9.3</title>
+  <title>مدير حسابات السوشيال ميديا V9.4</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V9.3: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V9.4: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V9.3 Feature #1: 1-Click Meta Deep Links */
+    /* V9.4 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V9.3: Morning Summary Modal & Notification Settings */
+    /* V9.4: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -945,6 +945,225 @@
       background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
       border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    /* ============================================================
+       V9.4: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       ============================================================ */
+    html, body { overflow-x: hidden; max-width: 100%; }
+    .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
+    .acc-title-wrap, .today-col-main, .today-col-side, .container, .field { min-width: 0; }
+
+    .topbar-actions::-webkit-scrollbar,
+    .chips::-webkit-scrollbar,
+    .seg-tabs::-webkit-scrollbar,
+    .meta-links-row::-webkit-scrollbar { display: none; }
+
+    /* Ads V9.4: Comparison Strip, Daily Chart, Ad Breakdown */
+    .trend-card {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: 13px; padding: 12px; margin-bottom: 12px;
+    }
+    .trend-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
+      font-size: 12.5px; font-weight: 800; color: var(--text);
+    }
+    .delta-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px; margin-bottom: 11px;
+    }
+    @media (max-width: 560px) {
+      .delta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .delta-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 7px; text-align: center;
+    }
+    .delta-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .delta-val { font-size: 14px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .delta-pill {
+      display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .delta-pill.up { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .delta-pill.down { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .delta-pill.flat { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    .daily-chart {
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+      gap: 6px; align-items: end; height: 118px;
+      padding: 18px 4px 4px; background: rgba(11, 17, 32, 0.55);
+      border: 1px solid rgba(37, 54, 84, 0.7); border-radius: 10px;
+    }
+    .daily-col {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-end; height: 100%; min-width: 0; gap: 4px;
+    }
+    .daily-val {
+      font-size: 9.5px; font-weight: 700; color: #cbd5e1;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .daily-bar-wrap {
+      width: 100%; max-width: 30px; flex: 1; display: flex; align-items: flex-end;
+      background: rgba(148, 163, 184, 0.08); border-radius: 6px 6px 3px 3px; overflow: hidden;
+    }
+    .daily-bar {
+      width: 100%; border-radius: 6px 6px 3px 3px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      min-height: 3px; transition: height 0.25s ease;
+    }
+    .daily-col.is-today .daily-bar {
+      background: linear-gradient(180deg, #2dd4bf, #0d9488);
+    }
+    .daily-date {
+      font-size: 9.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .daily-col.is-today .daily-date { color: #5eead4; font-weight: 800; }
+
+    .camp-card.camp-paused { border-right: 4px solid #64748b; opacity: 0.9; }
+    .ad-breakdown-box {
+      margin-top: 4px; border-top: 1px dashed rgba(148, 163, 184, 0.25); padding-top: 8px;
+    }
+    .ad-breakdown-box summary {
+      cursor: pointer; list-style: none; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800;
+      color: #93c5fd; padding: 6px 9px; border-radius: 9px;
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .ad-breakdown-box summary::-webkit-details-marker { display: none; }
+    .ad-breakdown-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .ad-item-row {
+      display: flex; gap: 9px; align-items: flex-start;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px;
+    }
+    .ad-item-row.is-best { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.07); }
+    .ad-item-row.is-worst { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.06); }
+    .ad-thumb {
+      width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
+      flex-shrink: 0; border: 1px solid var(--border-strong); background: var(--surface-3);
+    }
+    .ad-thumb-fallback {
+      width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface-3); border: 1px solid var(--border); font-size: 18px;
+    }
+    .ad-item-body { flex: 1; min-width: 0; }
+    .ad-item-name {
+      font-size: 12.5px; font-weight: 800; color: var(--text);
+      word-break: break-word; line-height: 1.35;
+    }
+    .ad-item-metrics {
+      display: flex; gap: 7px 11px; flex-wrap: wrap; margin-top: 5px;
+      font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .ad-item-metrics strong { color: var(--text); }
+
+    /* Mobile Responsive Overhaul (<= 767px) */
+    @media (max-width: 767px) {
+      body { font-size: 13.5px; padding-bottom: 84px; }
+      .topbar {
+        position: static;
+        padding: 10px 12px 9px;
+        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .topbar h1 { font-size: 15.5px; gap: 6px; }
+      .topbar .sub {
+        font-size: 11px; margin-top: 2px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .topbar-actions {
+        display: flex; flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        gap: 6px; padding-bottom: 2px; width: 100%;
+      }
+      .topbar-actions .btn {
+        flex-shrink: 0; white-space: nowrap;
+        padding: 6px 10px; font-size: 11.5px; border-radius: 9px;
+      }
+
+      .container { padding: 10px 10px 18px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+      .kpi { padding: 11px 11px; border-radius: 12px; }
+      .kpi-label { font-size: 11.5px; margin-bottom: 4px; }
+      .kpi-val { font-size: 21px; }
+      .kpi-sub { font-size: 10.5px; }
+
+      .card { padding: 12px; margin-bottom: 11px; border-radius: 13px; }
+      .card-header { margin-bottom: 9px; gap: 7px; }
+      .card-title { font-size: 14.5px; line-height: 1.35; }
+
+      .chips {
+        flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        gap: 6px; padding-bottom: 3px;
+      }
+      .chip { flex-shrink: 0; white-space: nowrap; padding: 5px 11px; font-size: 11.5px; }
+      .modal .chips { flex-wrap: wrap; overflow-x: visible; }
+
+      .seg-tabs {
+        max-width: 100%; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; flex-wrap: nowrap; scrollbar-width: none;
+      }
+      .seg-btn { flex-shrink: 0; white-space: nowrap; padding: 6px 10px; font-size: 11.5px; }
+
+      .cards-grid, .cards-grid.is-compact { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      .item-card { padding: 13px 12px; gap: 10px; border-radius: 13px; }
+      .review-grid { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+      .review-row { padding: 9px 10px; }
+      .action-item { padding: 10px 11px; gap: 8px; }
+
+      .stat-box-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .stat-box-3 > div, .stat-box-4 > div { padding: 8px 5px; border-radius: 9px; }
+      .stat-lbl { font-size: 10.5px; }
+      .stat-val { font-size: 13.5px; }
+
+      .sub-strip { padding: 10px; font-size: 12.5px; }
+      .acc-kv-grid { gap: 6px 10px; }
+      .acc-kv-val { font-size: 12.5px; }
+
+      .meta-links-row {
+        flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+      }
+      .meta-link-pill { flex-shrink: 0; font-size: 11px; padding: 5px 9px; }
+
+      .form-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+      .acc-toolbar-row { gap: 8px; }
+      .acc-toolbar-row input { min-width: 0; width: 100%; }
+
+      .nav-bar { padding: 6px 4px calc(7px + env(safe-area-inset-bottom, 0px)); }
+      .nav-btn { font-size: 10px; padding: 5px 2px; gap: 2px; min-width: 0; }
+      .nav-btn .nav-icon { font-size: 17px; }
+      .nav-btn .nav-label {
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+      }
+      .nav-btn .nav-count {
+        top: 0px; left: auto; right: calc(50% - 22px); transform: none;
+        min-width: 16px; height: 16px; font-size: 9.5px; padding: 0 4px;
+      }
+
+      .focus-bar {
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        left: 8px; right: 8px; padding: 7px 9px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal {
+        width: 100%; max-width: 100% !important; max-height: 92dvh;
+        border-radius: 20px 20px 0 0;
+        padding: 14px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+        border-left: none; border-right: none; border-bottom: none;
+      }
+      .daily-chart { height: 108px; gap: 4px; }
+      .daily-val { font-size: 8.5px; }
+      .daily-date { font-size: 8.5px; }
     }
   </style>
 </head>
@@ -1001,7 +1220,7 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div>
-        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V9.3</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">⚠️ توكن ميتا منتهي</span></h1>
+        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V9.4</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">⚠️ توكن ميتا منتهي</span></h1>
         <div class="sub" id="todayLabel">جاري التحميل...</div>
       </div>
       <div class="topbar-actions">
@@ -1283,27 +1502,12 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🔔 التنبيهات وتقرير الساعة 9 صباحاً (إيميل + إشعارات)</h2>
+            <h2 class="card-title">🔔 الإشعارات والتنبيهات التلقائية (الساعة 9 صباحاً + طوارئ)</h2>
             <span class="badge badge-ok" id="pushDevicesBadge">0 جهاز مفعّل</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 11px;">
-            المزامنة التلقائية شغالة في الخلفية كل ساعة، والتقرير الصباحي بيوصلك <strong>الساعة 9:00 صباحاً بتوقيت القاهرة</strong> على الإيميل وإشعارات الجهاز (كل مستخدم بيتحكم في تنبيهاته لوحده).
+            المزامنة التلقائية شغالة في الخلفية كل ساعة، وبيوصلك إشعار بملخص حساباتك <strong>الساعة 9:00 صباحاً بتوقيت القاهرة</strong> مع تنبيهات الطوارئ الفورية على أجهزتك المفعّلة.
           </p>
-
-          <!-- Brevo Morning Email -->
-          <div class="notif-subbox">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <label class="checkbox-row" style="margin:0;">
-                <input type="checkbox" id="chkMorningEmail" />
-                <span><strong>📧 تفعيل إيميل التقرير الصباحي (الساعة 9 صباحاً)</strong></span>
-              </label>
-              <span class="badge badge-muted" id="morningEmailStatusBadge">متوقف</span>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <input type="email" id="sMorningEmailTo" dir="ltr" placeholder="إيميل الاستلام (سيبه فاضي لاستخدام إيميل دخولك)" style="flex:1; min-width:210px;" />
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveNotificationPrefs()">💾 حفظ الإعدادات</button>
-            </div>
-          </div>
 
           <!-- Web Push Notifications -->
           <div class="notif-subbox">
@@ -1330,7 +1534,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V9.3)</h2></div>
+          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V9.4)</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -1382,7 +1586,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V9.3</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V9.4</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -1409,7 +1613,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">⚡ مدير السوشيال <span class="badge badge-blue">V9.3</span></div>
+      <div class="nav-sidebar-brand">⚡ مدير السوشيال <span class="badge badge-blue">V9.4</span></div>
       <div class="nav-sidebar-sub">لوحة المتابعة اليومية الشاملة</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')"><span class="nav-icon">🏠</span><span class="nav-label">اليوم</span><span class="nav-count is-accent hidden" id="navBadgeToday">0</span></button>
@@ -1451,7 +1655,15 @@
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;"><div style="font-size:12px; color:var(--muted);" id="campModalSyncedAt"></div><div id="campModalQuickLinks"></div></div>
 
       <div id="campModalSummary" class="stat-box-4" style="margin-bottom:12px;"></div>
+      <div id="campModalTrendBox"></div>
       <div id="campModalAlerts" style="margin-bottom:12px;"></div>
+      <div id="campPausedToggleWrap" class="hidden" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn active" id="btnCampFilterActive" onclick="setCampShowPaused(false)">🟢 النشطة فقط</button>
+          <button type="button" class="seg-btn" id="btnCampFilterAll" onclick="setCampShowPaused(true)">📊 شامل المتوقفة اللي صرفت</button>
+        </div>
+        <span style="font-size:11px; color:var(--muted);" id="campFilterHint"></span>
+      </div>
       <div id="campModalList"></div>
     </div>
   </div>
@@ -1843,7 +2055,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V9.3) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V9.4) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2067,6 +2279,9 @@
         totalDailyBudget: Number(obj.totalDailyBudget) || 0,
         totalLifetimeBudget: Number(obj.totalLifetimeBudget) || 0,
         periods: obj.periods || { today: null, last7d: null, thisMonth: null },
+        comparison: (obj.comparison && typeof obj.comparison === 'object') ? obj.comparison : null,
+        dailySeries: Array.isArray(obj.dailySeries) ? obj.dailySeries : [],
+        pausedSpentCount: Number(obj.pausedSpentCount) || 0,
         campaigns: Array.isArray(obj.campaigns) ? obj.campaigns : [],
         alerts: Array.isArray(obj.alerts) ? obj.alerts : [],
         syncedAt: obj.syncedAt || ''
@@ -2234,7 +2449,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V9.3: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V9.4: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -2542,7 +2757,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V9.3: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V9.4: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'detailed';
 
@@ -2965,7 +3180,8 @@
         const cur = rep.currency || 'EGP';
         const als = getAlerts(a);
         const ac = alertCount(a);
-        const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+        const allCamps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+        const camps = ADS_PERIOD === 'today' ? allCamps.filter(c => !c.isPaused || Number((c.today || {}).spend || 0) > 0) : allCamps;
         const pData = (rep.periods && rep.periods[ADS_PERIOD]) ? rep.periods[ADS_PERIOD] : null;
         const hasMeta = Boolean(a.adAccountId || rep.currency || camps.length > 0 || a.fbAdSpendToday > 0 || hasFundsBalance(rep) || rep.isPrepayAccount === true);
 
@@ -3015,7 +3231,7 @@
 
           ${hasMeta ? `<div class="meta-box">
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; flex-wrap:wrap; gap:6px;">
-              <strong style="color:#93c5fd;">📡 ميتا (${pName}) ${rep.accountStatusAr ? '• ' + esc(rep.accountStatusAr) : ''}</strong>
+              <strong style="color:#93c5fd;">📡 ميتا (${pName}) ${rep.accountStatusAr ? '• ' + esc(rep.accountStatusAr) : ''} ${allCamps.some(c => c.adFatigue) ? '<span class="badge badge-warn" style="margin-right:4px;">😵 إرهاق</span>' : ''}</strong>
               ${metaBalTxt ? `<span style="color:var(--muted); font-size:11.5px;">${esc(metaBalTxt)}</span>` : ''}
             </div>
             ${fundsStripHTML(a, rep, cur)}
@@ -3038,23 +3254,173 @@
       }).join('');
     }
 
-    function openCampaignsModal(accId) { ACTIVE_CAMP_ID = accId; CAMP_MODAL_PERIOD = ADS_PERIOD; renderCampaignsModal(); document.getElementById('campaignsModal').classList.remove('hidden'); }
+    let CAMP_SHOW_PAUSED = false;
+
+    function openCampaignsModal(accId) {
+      ACTIVE_CAMP_ID = accId;
+      CAMP_MODAL_PERIOD = ADS_PERIOD;
+      CAMP_SHOW_PAUSED = (CAMP_MODAL_PERIOD === 'thisMonth' || CAMP_MODAL_PERIOD === 'last7d');
+      renderCampaignsModal();
+      document.getElementById('campaignsModal').classList.remove('hidden');
+    }
     function closeCampaignsModal() { document.getElementById('campaignsModal').classList.add('hidden'); }
-    function setCampModalPeriod(p) { CAMP_MODAL_PERIOD = p; renderCampaignsModal(); }
+    function setCampModalPeriod(p) {
+      CAMP_MODAL_PERIOD = p;
+      CAMP_SHOW_PAUSED = (p === 'thisMonth' || p === 'last7d');
+      renderCampaignsModal();
+    }
+    function setCampShowPaused(show) {
+      CAMP_SHOW_PAUSED = Boolean(show);
+      renderCampaignsModal();
+    }
     function campStatusBadgeHTML(c) {
+      if (c.isPaused || c.statusCode === 'PAUSED') return `<span class="badge badge-muted">⏸️ متوقفة</span>`;
       if (c.statusCode === 'WITH_ISSUES' || c.statusCode === 'DISAPPROVED') return `<span class="badge badge-danger">🚨 ${esc(c.statusAr)}</span>`;
       if (c.statusCode === 'LEARNING_LIMITED') return `<span class="badge badge-warn">📉 ${esc(c.statusAr)}</span>`;
       if (c.statusCode === 'LEARNING') return `<span class="badge badge-blue">🧠 ${esc(c.statusAr)}</span>`;
       if (c.statusCode === 'IN_PROCESS' || c.statusCode === 'PENDING_REVIEW') return `<span class="badge badge-warn">⏳ ${esc(c.statusAr)}</span>`;
       return `<span class="badge badge-ok">🟢 ${esc(c.statusAr || 'شغالة')}</span>`;
     }
+    function calcDeltaBadgeHTML(curVal, prevVal, invertGood) {
+      const c = Number(curVal) || 0, p = Number(prevVal) || 0;
+      if (p <= 0 && c <= 0) return '<span class="delta-pill flat">—</span>';
+      if (p <= 0 && c > 0) return '<span class="delta-pill up">جديد</span>';
+      const pct = Math.round(((c - p) / p) * 100);
+      if (pct === 0) return '<span class="delta-pill flat">0%</span>';
+      const isUp = pct > 0;
+      const cls = invertGood ? (isUp ? 'down' : 'up') : (isUp ? 'up' : 'down');
+      return `<span class="delta-pill ${cls}">${isUp ? '▲ +' : '▼ '}${pct}%</span>`;
+    }
+    function freqColor(freq) {
+      const f = Number(freq) || 0;
+      if (f >= 3.5) return '#f87171';
+      if (f >= 2.5) return '#fbbf24';
+      return '#86efac';
+    }
+    function renderTrendAndChartHTML(rep, cur, period, pData) {
+      const comp = rep.comparison || null;
+      const series = Array.isArray(rep.dailySeries) ? rep.dailySeries : [];
+      if (!comp && !series.length) return '';
+
+      let deltaHtml = '';
+      if (comp && period === 'today' && comp.yesterday) {
+        const y = comp.yesterday;
+        deltaHtml = `<div class="trend-head"><span>📈 مقارنة اليوم بامبارح (${esc(y.date || 'أمس')})</span><span style="font-size:11px; color:var(--muted);">صرف امبارح: ${Number(y.spend || 0).toLocaleString()} ${esc(cur)}</span></div>
+        <div class="delta-grid">
+          <div class="delta-box"><div class="delta-lbl">الصرف</div><div class="delta-val">${Number(pData.spend || 0).toLocaleString()}</div>${calcDeltaBadgeHTML(pData.spend, y.spend, false)}</div>
+          <div class="delta-box"><div class="delta-lbl">الوصول</div><div class="delta-val">${fmtNum(pData.reach || 0)}</div>${calcDeltaBadgeHTML(pData.reach, y.reach, false)}</div>
+          <div class="delta-box"><div class="delta-lbl">CTR</div><div class="delta-val">${Number(pData.ctr || 0).toFixed(2)}%</div>${calcDeltaBadgeHTML(pData.ctr, y.ctr, false)}</div>
+          <div class="delta-box"><div class="delta-lbl">التكرار (Freq)</div><div class="delta-val" style="color:${freqColor(pData.frequency)};">${Number(pData.frequency || 0).toFixed(2)}</div><span class="delta-pill flat">امبارح: ${Number(y.frequency || 0).toFixed(2)}</span></div>
+        </div>`;
+      } else if (comp && period === 'last7d' && comp.prev7d) {
+        const pr = comp.prev7d;
+        deltaHtml = `<div class="trend-head"><span>📈 مقارنة آخر 7 أيام بالـ 7 أيام اللي قبلهم</span><span style="font-size:11px; color:var(--muted);">السابق: ${Number(pr.spend || 0).toLocaleString()} ${esc(cur)}</span></div>
+        <div class="delta-grid">
+          <div class="delta-box"><div class="delta-lbl">الصرف (7 أيام)</div><div class="delta-val">${Number(pData.spend || 0).toLocaleString()}</div>${calcDeltaBadgeHTML(pData.spend, pr.spend, false)}</div>
+          <div class="delta-box"><div class="delta-lbl">الوصول</div><div class="delta-val">${fmtNum(pData.reach || 0)}</div>${calcDeltaBadgeHTML(pData.reach, pr.reach, false)}</div>
+          <div class="delta-box"><div class="delta-lbl">CTR</div><div class="delta-val">${Number(pData.ctr || 0).toFixed(2)}%</div>${calcDeltaBadgeHTML(pData.ctr, pr.ctr, false)}</div>
+          <div class="delta-box"><div class="delta-lbl">التكرار (Freq)</div><div class="delta-val" style="color:${freqColor(pData.frequency)};">${Number(pData.frequency || 0).toFixed(2)}</div><span class="delta-pill flat">${Number(pData.frequency || 0) >= 3.5 ? '⚠️ مرتفع' : 'طبيعي'}</span></div>
+        </div>`;
+      }
+
+      let chartHtml = '';
+      if (series.length) {
+        const maxSpend = Math.max(1, ...series.map(d => Number(d.spend) || 0));
+        const cols = series.map(d => {
+          const sp = Number(d.spend) || 0;
+          const pct = Math.max(4, Math.round((sp / maxSpend) * 100));
+          const dtLbl = d.date ? d.date.slice(5).split('-').reverse().join('/') : '';
+          const isToday = d.date === APP_DATA.today;
+          return `<div class="daily-col ${isToday ? 'is-today' : ''}" title="${esc(d.date)}: صرف ${sp.toLocaleString()} ${esc(cur)} | وصول ${fmtNum(d.reach || 0)} | CTR ${Number(d.ctr || 0).toFixed(2)}%">
+            <div class="daily-val">${sp > 0 ? fmtNum(sp) : '0'}</div>
+            <div class="daily-bar-wrap"><div class="daily-bar" style="height:${sp > 0 ? pct : 3}%;"></div></div>
+            <div class="daily-date">${isToday ? 'اليوم' : esc(dtLbl)}</div>
+          </div>`;
+        }).join('');
+        chartHtml = `<div style="font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:6px;">📊 الصرف اليومي (آخر ${series.length} أيام — ${esc(cur)})</div>
+        <div class="daily-chart">${cols}</div>`;
+      }
+
+      if (!deltaHtml && !chartHtml) return '';
+      return `<div class="trend-card">${deltaHtml}${chartHtml}</div>`;
+    }
+
+    function renderCampaignAdsBreakdownHTML(c, cur, period) {
+      const ads = Array.isArray(c.ads) ? c.ads : [];
+      if (!ads.length) return '';
+
+      const items = ads.map(ad => {
+        const m = ad[period] || ad.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, reach: 0, ctr: 0, frequency: 0, perThousand: false };
+        return { ad, m };
+      }).filter(x => x.ad.status === 'ACTIVE' || Number(x.m.spend || 0) > 0);
+
+      if (!items.length) return '';
+      items.sort((a, b) => (Number(b.m.spend || 0) - Number(a.m.spend || 0)));
+
+      let bestId = '', worstId = '';
+      const withSpend = items.filter(x => Number(x.m.spend || 0) > 0);
+      if (withSpend.length >= 2) {
+        const withRes = withSpend.filter(x => Number(x.m.results || 0) > 0 && Number(x.m.cpr || 0) > 0);
+        if (withRes.length) {
+          withRes.sort((a, b) => Number(a.m.cpr) - Number(b.m.cpr));
+          bestId = withRes[0].ad.id;
+        }
+        const zeroResBurn = withSpend.filter(x => Number(x.m.results || 0) === 0).sort((a, b) => Number(b.m.spend) - Number(a.m.spend));
+        if (zeroResBurn.length) {
+          worstId = zeroResBurn[0].ad.id;
+        } else if (withRes.length >= 2) {
+          worstId = withRes[withRes.length - 1].ad.id;
+        }
+        if (worstId === bestId) worstId = '';
+      }
+
+      const rowsHtml = items.map(({ ad, m }) => {
+        const isBest = Boolean(bestId && ad.id === bestId);
+        const isWorst = Boolean(worstId && ad.id === worstId);
+        const cls = isBest ? 'is-best' : (isWorst ? 'is-worst' : '');
+        const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${esc(cur)}${m.perThousand ? '/ألف' : ''}` : '—';
+        const thumbHtml = ad.thumbnail
+          ? `<img class="ad-thumb" src="${esc(ad.thumbnail)}" loading="lazy" onerror="this.outerHTML='<span class=\'ad-thumb-fallback\'>🎨</span>'" />`
+          : `<span class="ad-thumb-fallback">🎨</span>`;
+        const stBadge = ad.status === 'ACTIVE'
+          ? '<span class="badge badge-ok" style="font-size:10px; padding:1px 6px;">نشط</span>'
+          : (ad.status === 'PAUSED' ? '<span class="badge badge-muted" style="font-size:10px; padding:1px 6px;">متوقف</span>' : `<span class="badge badge-danger" style="font-size:10px; padding:1px 6px;">${esc(ad.status)}</span>`);
+        const rankBadge = isBest
+          ? '<span class="badge badge-ok" style="font-size:10px; padding:1px 6px;">🏆 الأفضل</span>'
+          : (isWorst ? '<span class="badge badge-danger" style="font-size:10px; padding:1px 6px;">⚠️ الأضعف</span>' : '');
+        const freqVal = Number(m.frequency || 0);
+        return `<div class="ad-item-row ${cls}">
+          ${thumbHtml}
+          <div class="ad-item-body">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <span class="ad-item-name">${esc(ad.name)}</span>
+              ${rankBadge} ${stBadge}
+            </div>
+            <div class="ad-item-metrics">
+              <span>الصرف: <strong>${Number(m.spend || 0).toLocaleString()} ${esc(cur)}</strong></span>
+              <span>النتائج: <strong style="color:var(--accent);">${Number(m.results || 0).toLocaleString()} ${esc(m.resultLabel || 'نتيجة')}</strong></span>
+              <span>السعر: <strong style="color:#fcd34d;">${cprTxt}</strong></span>
+              <span>CTR: <strong>${Number(m.ctr || 0).toFixed(1)}%</strong></span>
+              ${freqVal > 0 ? `<span>التكرار: <strong style="color:${freqColor(freqVal)};">${freqVal.toFixed(2)}</strong></span>` : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      return `<details class="ad-breakdown-box">
+        <summary><span>🎨 الإعلانات داخل الحملة (${items.length}) — اضغط لمقارنة الكرياتيف</span><span>▼</span></summary>
+        <div class="ad-breakdown-list">${rowsHtml}</div>
+      </details>`;
+    }
 
     function renderCampaignsModal() {
       const a = APP_DATA.accounts.find(x => x.id === ACTIVE_CAMP_ID); if (!a) return;
       const rep = a.fbAdsReport || {};
       const cur = rep.currency || 'EGP';
-      const pData = (rep.periods && rep.periods[CAMP_MODAL_PERIOD]) ? rep.periods[CAMP_MODAL_PERIOD] : { spend: a.fbAdSpendToday, reach: 0 };
-      const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+      const pData = (rep.periods && rep.periods[CAMP_MODAL_PERIOD]) ? rep.periods[CAMP_MODAL_PERIOD] : { spend: a.fbAdSpendToday, reach: 0, ctr: 0, frequency: 0 };
+      const allCamps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+      const activeCamps = allCamps.filter(c => !c.isPaused);
+      const pausedCamps = allCamps.filter(c => c.isPaused);
       const als = getAlerts(a);
 
       document.getElementById('campModalAvatar').innerHTML = avatarHTML(a);
@@ -3089,20 +3455,38 @@
         <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val" style="color:var(--accent);">${Number(rep.totalDailyBudget || 0).toLocaleString()} ${cur}</div></div>
         <div><div class="stat-lbl">${balLbl}</div><div class="stat-val" style="color:${balColor};">${Number(balVal).toLocaleString()} ${cur}</div></div>`;
 
+      const trendEl = document.getElementById('campModalTrendBox');
+      if (trendEl) trendEl.innerHTML = renderTrendAndChartHTML(rep, cur, CAMP_MODAL_PERIOD, pData);
+
       document.getElementById('campModalAlerts').innerHTML = als.length
         ? `<div style="display:flex; flex-direction:column; gap:6px;">` + als.map(al => `<div class="${al.level === 'danger' ? 'alert-pill' : 'warn-pill'}" style="cursor:default;">${esc(al.text)}</div>`).join('') + `</div>`
         : '';
 
+      const toggleWrap = document.getElementById('campPausedToggleWrap');
+      if (toggleWrap) {
+        toggleWrap.classList.toggle('hidden', pausedCamps.length === 0);
+        const bAct = document.getElementById('btnCampFilterActive');
+        const bAll = document.getElementById('btnCampFilterAll');
+        const hint = document.getElementById('campFilterHint');
+        if (bAct) { bAct.classList.toggle('active', !CAMP_SHOW_PAUSED); bAct.textContent = `🟢 النشطة فقط (${activeCamps.length})`; }
+        if (bAll) { bAll.classList.toggle('active', CAMP_SHOW_PAUSED); bAll.textContent = `📊 شامل المتوقفة (${allCamps.length})`; }
+        if (hint) hint.textContent = `${pausedCamps.length} حملة متوقفة صرفت هذا الشهر`;
+      }
+
+      const camps = CAMP_SHOW_PAUSED
+        ? allCamps.filter(c => !c.isPaused || Number(((c[CAMP_MODAL_PERIOD] || {}).spend) || 0) > 0)
+        : activeCamps;
+
       if (!camps.length) {
-        document.getElementById('campModalList').innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:13px;">لا توجد حملات نشطة أو قيد المراجعة حالياً.</div>`;
+        document.getElementById('campModalList').innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:13px;">لا توجد حملات في هذه الفترة حالياً.</div>`;
         return;
       }
 
       document.getElementById('campModalList').innerHTML = camps.map(c => {
-        const m = c[CAMP_MODAL_PERIOD] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, reach: 0, ctr: 0, perThousand: false };
-        const hasDanger = c.silentStop || c.statusCode === 'WITH_ISSUES' || c.statusCode === 'DISAPPROVED';
-        const hasWarn = c.zeroResultsBurn || c.endingSoon || c.statusCode === 'LEARNING_LIMITED';
-        const cls = hasDanger ? 'camp-danger' : (hasWarn ? 'camp-warn' : 'camp-ok');
+        const m = c[CAMP_MODAL_PERIOD] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, reach: 0, ctr: 0, frequency: 0, perThousand: false };
+        const hasDanger = !c.isPaused && (c.silentStop || c.statusCode === 'WITH_ISSUES' || c.statusCode === 'DISAPPROVED');
+        const hasWarn = !c.isPaused && (c.zeroResultsBurn || c.endingSoon || c.adFatigue || c.statusCode === 'LEARNING_LIMITED');
+        const cls = c.isPaused ? 'camp-paused' : (hasDanger ? 'camp-danger' : (hasWarn ? 'camp-warn' : 'camp-ok'));
         let budgetTxt = '—';
         if (c.dailyBudget > 0) budgetTxt = `${c.dailyBudget.toLocaleString()} ${cur}/يوم (${c.budgetMode || 'يومي'})`;
         else if (c.lifetimeBudget > 0) budgetTxt = `${c.lifetimeBudget.toLocaleString()} ${cur} (${c.budgetMode || 'إجمالي'})`;
@@ -3111,11 +3495,13 @@
         const flags = [];
         if (c.silentStop) flags.push(`<span class="badge badge-danger">🔇 توقف صامت</span>`);
         if (c.zeroResultsBurn) flags.push(`<span class="badge badge-warn">🔥 صرف بدون نتائج</span>`);
+        if (c.adFatigue) flags.push(`<span class="badge badge-warn">😵 إرهاق إعلاني (تكرار ${Number(c.fatigueFreq || m.frequency || 0).toFixed(1)})</span>`);
+        const freqVal = Number(m.frequency || 0);
 
         return `<div class="camp-card ${cls}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
-            <div>
-              <div style="font-weight:800; font-size:14px;">${esc(c.name)}</div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:800; font-size:14px; word-break:break-word;">${esc(c.name)}</div>
               <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🎯 ${esc(c.goalAr || 'عام')} • 💰 ${esc(budgetTxt)}</div>
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">${campStatusBadgeHTML(c)} ${endBadge}</div>
@@ -3125,8 +3511,9 @@
             <div><div class="stat-lbl">الصرف</div><div class="stat-val">${Number(m.spend || 0).toLocaleString()} ${cur}</div></div>
             <div><div class="stat-lbl">النتائج (${esc(m.resultLabel || 'نتيجة')})</div><div class="stat-val" style="color:var(--accent);">${Number(m.results || 0).toLocaleString()}</div></div>
             <div><div class="stat-lbl">سعر النتيجة</div><div class="stat-val" style="color:#fcd34d;">${cprText}</div></div>
-            <div><div class="stat-lbl">الوصول / CTR</div><div class="stat-val">${fmtNum(m.reach || 0)} • ${Number(m.ctr || 0).toFixed(1)}%</div></div>
+            <div><div class="stat-lbl">الوصول / CTR / تكرار</div><div class="stat-val" style="font-size:12.5px;">${fmtNum(m.reach || 0)} • ${Number(m.ctr || 0).toFixed(1)}%${freqVal > 0 ? ` • <span style="color:${freqColor(freqVal)};">${freqVal.toFixed(1)}</span>` : ''}</div></div>
           </div>
+          ${renderCampaignAdsBreakdownHTML(c, cur, CAMP_MODAL_PERIOD)}
         </div>`;
       }).join('');
     }
@@ -3963,7 +4350,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V9.3: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V9.4: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -3990,26 +4377,8 @@
     async function renderNotificationSettings() {
       if (IS_READONLY || !CURRENT_USER) return;
       const s = APP_DATA.settings || {};
-      const chkEmail = document.getElementById('chkMorningEmail');
-      const inpEmail = document.getElementById('sMorningEmailTo');
-      const badgeEmail = document.getElementById('morningEmailStatusBadge');
       const chkPush = document.getElementById('chkMorningPush');
       const chkEm = document.getElementById('chkEmergencyPush');
-
-      if (chkEmail) chkEmail.checked = Boolean(s.morning_email_enabled);
-      if (inpEmail) {
-        inpEmail.value = s.morning_email_to || '';
-        if (CURRENT_USER.email) inpEmail.placeholder = `افتراضي: ${CURRENT_USER.email}`;
-      }
-      if (badgeEmail) {
-        if (s.morning_email_enabled) {
-          badgeEmail.className = 'badge badge-ok';
-          badgeEmail.textContent = s.last_morning_sent_date ? `مفعّل (آخر إرسال: ${s.last_morning_sent_date})` : 'مفعّل — 9:00 صباحاً';
-        } else {
-          badgeEmail.className = 'badge badge-muted';
-          badgeEmail.textContent = 'متوقف';
-        }
-      }
       if (chkPush) chkPush.checked = s.morning_push_enabled !== false;
       if (chkEm) chkEm.checked = s.emergency_push_enabled !== false;
 
@@ -4065,35 +4434,23 @@
 
     async function saveNotificationPrefs(silentToast) {
       if (IS_READONLY || !CURRENT_USER) return;
-      const emailEnabled = Boolean(document.getElementById('chkMorningEmail') && document.getElementById('chkMorningEmail').checked);
-      const emailTo = String((document.getElementById('sMorningEmailTo') && document.getElementById('sMorningEmailTo').value) || '').trim();
       const pushEnabled = Boolean(document.getElementById('chkMorningPush') && document.getElementById('chkMorningPush').checked);
       const emEnabled = Boolean(document.getElementById('chkEmergencyPush') && document.getElementById('chkEmergencyPush').checked);
-
-      if (emailTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTo)) {
-        showToast('⚠️ صيغة الإيميل غير صحيحة');
-        return;
-      }
       if (!silentToast) setLoading(true);
       try {
         await upsertSettings({
-          morning_email_enabled: emailEnabled,
-          morning_email_to: emailTo,
           morning_push_enabled: pushEnabled,
           emergency_push_enabled: emEnabled
         });
         APP_DATA.settings = Object.assign({}, APP_DATA.settings, {
-          morning_email_enabled: emailEnabled,
-          morning_email_to: emailTo,
           morning_push_enabled: pushEnabled,
           emergency_push_enabled: emEnabled
         });
         renderNotificationSettings();
-        showToast('✅ تم حفظ إعدادات التنبيهات والتقرير الصباحي');
+        showToast('✅ تم حفظ إعدادات الإشعارات');
       } catch (err) {
         const msg = (err && err.message) ? err.message : String(err);
-        const hint = msg.includes('morning_email_enabled') ? ' — شغّل ملف supabase_update_v9.3.sql في Supabase الأول!' : '';
-        showToast('خطأ في الحفظ: ' + msg + hint);
+        showToast('خطأ في الحفظ: ' + msg);
       } finally {
         if (!silentToast) setLoading(false);
       }
@@ -4174,7 +4531,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V9.3', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V9.4', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -4524,17 +4881,17 @@
       return { key:'POST_ENGAGEMENT', goalAr:'تفاعل / رسائل', resultLabel:'تفاعل', actionKeys:['post_engagement','onsite_conversion.messaging_conversation_started_7d','page_engagement','link_click'], perThousand:false, isAwareness:false };
     }
     function parseAccountSummaryInsight(row) {
-      if (!row) return { spend:0, reach:0, impressions:0, ctr:0, cpm:0 };
-      return { spend:Math.round((Number(row.spend)||0)*100)/100, reach:Number(row.reach)||0, impressions:Number(row.impressions)||0, ctr:Math.round((Number(row.ctr)||0)*100)/100, cpm:Math.round((Number(row.cpm)||0)*100)/100 };
+      if (!row) return { spend:0, reach:0, impressions:0, frequency:0, ctr:0, cpm:0 };
+      return { spend:Math.round((Number(row.spend)||0)*100)/100, reach:Number(row.reach)||0, impressions:Number(row.impressions)||0, frequency:Math.round((Number(row.frequency)||0)*100)/100, ctr:Math.round((Number(row.ctr)||0)*100)/100, cpm:Math.round((Number(row.cpm)||0)*100)/100 };
     }
     function parseCampaignInsight(row, goalSpec) {
-      const empty = { spend:0, reach:0, impressions:0, ctr:0, results:0, resultLabel:goalSpec.resultLabel, cpr:0, perThousand:Boolean(goalSpec.perThousand), isAwareness:Boolean(goalSpec.isAwareness) };
+      const empty = { spend:0, reach:0, impressions:0, frequency:0, ctr:0, results:0, resultLabel:goalSpec.resultLabel, cpr:0, perThousand:Boolean(goalSpec.perThousand), isAwareness:Boolean(goalSpec.isAwareness) };
       if (!row) return empty;
-      const spend = Math.round((Number(row.spend)||0)*100)/100, reach = Number(row.reach)||0, impressions = Number(row.impressions)||0, ctr = Math.round((Number(row.ctr)||0)*100)/100, cpm = Math.round((Number(row.cpm)||0)*100)/100;
+      const spend = Math.round((Number(row.spend)||0)*100)/100, reach = Number(row.reach)||0, impressions = Number(row.impressions)||0, frequency = Math.round((Number(row.frequency)||0)*100)/100, ctr = Math.round((Number(row.ctr)||0)*100)/100, cpm = Math.round((Number(row.cpm)||0)*100)/100;
       if (goalSpec.perThousand) {
         const resCount = goalSpec.useImpressions ? impressions : reach;
         const cpr = resCount > 0 ? (goalSpec.useImpressions && cpm > 0 ? cpm : Math.round(((spend / resCount) * 1000) * 100) / 100) : 0;
-        return { spend, reach, impressions, ctr, results:resCount, resultLabel:goalSpec.resultLabel, cpr, perThousand:true, isAwareness:true };
+        return { spend, reach, impressions, frequency, ctr, results:resCount, resultLabel:goalSpec.resultLabel, cpr, perThousand:true, isAwareness:true };
       }
       const actMap = {}, cpaMap = {};
       if (Array.isArray(row.actions)) row.actions.forEach(a => { actMap[a.action_type] = Number(a.value) || 0; });
@@ -4558,7 +4915,7 @@
       let cpr = 0;
       if (matchedKey && cpaMap[matchedKey] > 0) cpr = Math.round(cpaMap[matchedKey] * 100) / 100;
       else if (results > 0) cpr = Math.round((spend / results) * 100) / 100;
-      return { spend, reach, impressions, ctr, results, resultLabel:label, cpr, perThousand:false, isAwareness:false };
+      return { spend, reach, impressions, frequency, ctr, results, resultLabel:label, cpr, perThousand:false, isAwareness:false };
     }
     function extractAdIssueReason(ad) {
       if (Array.isArray(ad.issues_info) && ad.issues_info.length > 0) return ad.issues_info[0].error_summary || ad.issues_info[0].error_message || '';
@@ -4643,7 +5000,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V9.3: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V9.4: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -4685,7 +5042,7 @@
           }
 
           if (latestPub) {
-            // V9.3: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V9.4: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -4745,7 +5102,7 @@
       if (acc.adAccountId && td) {
         const actId = acc.adAccountId.startsWith('act_') ? acc.adAccountId : ('act_' + acc.adAccountId);
         const encAct = encodeURIComponent(actId), encMaster = encodeURIComponent(masterToken);
-        const insFields = 'spend,reach,impressions,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions';
+        const insFields = 'spend,reach,impressions,frequency,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions';
         const campFields = encodeURIComponent(
           'id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time,' +
           'adsets.limit(25){id,name,effective_status,optimization_goal,destination_type,daily_budget,lifetime_budget,start_time,end_time,learning_stage_info},' +
@@ -4753,20 +5110,29 @@
           `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
           `insights.date_preset(this_month).as(insights_month){${insFields}}`
         );
-        const campStatuses = encodeURIComponent('["ACTIVE","IN_PROCESS","WITH_ISSUES","PENDING_REVIEW"]');
+        const adLevelFields = encodeURIComponent(
+          'id,name,campaign_id,effective_status,creative{thumbnail_url},' +
+          `insights.date_preset(today).as(insights_today){${insFields}},` +
+          `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
+          `insights.date_preset(this_month).as(insights_month){${insFields}}`
+        );
+        const campStatuses = encodeURIComponent('["ACTIVE","PAUSED","IN_PROCESS","WITH_ISSUES","PENDING_REVIEW"]');
+        const adStatuses = encodeURIComponent('["ACTIVE","PAUSED","DISAPPROVED","WITH_ISSUES"]');
         const badAdStatuses = encodeURIComponent('["DISAPPROVED","WITH_ISSUES"]');
 
         const adResps = await Promise.all([
           safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}?fields=account_status,disable_reason,currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=today&fields=spend,reach,impressions,ctr,cpm&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_7d&fields=spend,reach,impressions,ctr,cpm&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=this_month&fields=spend,reach,impressions,ctr,cpm&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=25&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=20&access_token=${encMaster}`)
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=today&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_7d&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=this_month&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=50&access_token=${encMaster}`),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=20&access_token=${encMaster}`),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_14d&time_increment=1&fields=date_start,spend,reach,impressions,frequency,ctr,cpm&limit=16&access_token=${encMaster}`),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=60&access_token=${encMaster}`)
         ]);
         if (adResps.some(isTokenExpiredError)) { out.tokenExpired = true; return out; }
 
-        let [adAccJ, insTodayJ, ins7dJ, insMonthJ, campJ, badAdsJ] = adResps;
+        let [adAccJ, insTodayJ, ins7dJ, insMonthJ, campJ, badAdsJ, ins14dDailyJ, allAdsJ] = adResps;
         if (adAccJ && adAccJ.error && !isTokenExpiredError(adAccJ)) {
           const em = String((adAccJ.error && adAccJ.error.message) || '').toLowerCase();
           if (em.includes('funding_source_details') || em.includes('is_prepay_account') || Number(adAccJ.error.code) === 100) {
@@ -4775,6 +5141,18 @@
             if (fallbackAcc && !fallbackAcc.error) adAccJ = fallbackAcc;
           }
         }
+        if (allAdsJ && allAdsJ.error && Number(allAdsJ.error.code) === 100) {
+          const adFieldsNoThumb = encodeURIComponent(
+            'id,name,campaign_id,effective_status,' +
+            `insights.date_preset(today).as(insights_today){${insFields}},` +
+            `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
+            `insights.date_preset(this_month).as(insights_month){${insFields}}`
+          );
+          const fbAds = await safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adFieldsNoThumb}&limit=60&access_token=${encMaster}`);
+          if (isTokenExpiredError(fbAds)) { out.tokenExpired = true; return out; }
+          if (fbAds && !fbAds.error) allAdsJ = fbAds;
+        }
+
         if (!adAccJ.error || !insTodayJ.error || !campJ.error || !badAdsJ.error) {
           const currency = (!adAccJ.error && adAccJ.currency) ? String(adAccJ.currency) : 'EGP';
           const div = ZERO_DEC_CURRENCIES[currency] ? 1 : 100;
@@ -4795,6 +5173,40 @@
           const p7d = parseAccountSummaryInsight((!ins7dJ.error && ins7dJ.data && ins7dJ.data[0]) ? ins7dJ.data[0] : null);
           const pMonth = parseAccountSummaryInsight((!insMonthJ.error && insMonthJ.data && insMonthJ.data[0]) ? insMonthJ.data[0] : null);
 
+          const rawDaily = (!ins14dDailyJ.error && Array.isArray(ins14dDailyJ.data)) ? ins14dDailyJ.data.map(r => ({
+            date: String(r.date_start || '').slice(0, 10),
+            spend: Math.round((Number(r.spend) || 0) * 100) / 100,
+            reach: Number(r.reach) || 0,
+            impressions: Number(r.impressions) || 0,
+            ctr: Math.round((Number(r.ctr) || 0) * 100) / 100,
+            frequency: Math.round((Number(r.frequency) || 0) * 100) / 100
+          })).filter(r => Boolean(r.date)).sort((a, b) => a.date.localeCompare(b.date)) : [];
+
+          const yestDate = addDaysClient(APP_DATA.today, -1);
+          const pastRows = rawDaily.filter(r => r.date < APP_DATA.today);
+          const yestRow = pastRows.find(r => r.date === yestDate) || (pastRows.length ? pastRows[pastRows.length - 1] : null);
+          const prev7Rows = pastRows.length > 7 ? pastRows.slice(0, pastRows.length - 7) : [];
+          let prev7d = null;
+          if (prev7Rows.length) {
+            const pSp = Math.round(prev7Rows.reduce((s, x) => s + x.spend, 0) * 100) / 100;
+            const pRe = prev7Rows.reduce((s, x) => s + x.reach, 0);
+            const pCtr = Math.round((prev7Rows.reduce((s, x) => s + x.ctr, 0) / prev7Rows.length) * 100) / 100;
+            prev7d = { spend: pSp, reach: pRe, ctr: pCtr };
+          }
+          const comparison = (yestRow || prev7d) ? { yesterday: yestRow, prev7d } : null;
+          const dailySeries = pastRows.slice(-6).map(r => ({ date: r.date, spend: r.spend, reach: r.reach, ctr: r.ctr }));
+          dailySeries.push({ date: APP_DATA.today, spend: pToday.spend, reach: pToday.reach, ctr: pToday.ctr });
+
+          const adsByCampaign = {};
+          if (!allAdsJ.error && Array.isArray(allAdsJ.data)) {
+            allAdsJ.data.forEach(ad => {
+              if (!ad || !ad.campaign_id) return;
+              const cid = String(ad.campaign_id);
+              if (!adsByCampaign[cid]) adsByCampaign[cid] = [];
+              adsByCampaign[cid].push(ad);
+            });
+          }
+
           const nowMs = Date.now(), alerts = [];
           if (statusCode !== 1) {
             const msg = `🚨 الحساب الإعلاني: ${accountStatusAr}${disableReasonAr ? ' — ' + disableReasonAr : ''}`;
@@ -4810,13 +5222,22 @@
           }
 
           const campaigns = [];
-          let totalDailyBudget = 0, totalLifetimeBudget = 0, activeCount = 0;
+          let totalDailyBudget = 0, totalLifetimeBudget = 0, activeCount = 0, pausedSpentCount = 0;
 
           if (!campJ.error && Array.isArray(campJ.data)) {
             campJ.data.forEach(c => {
               const eff = String(c.effective_status || 'ACTIVE');
-              if (eff === 'ACTIVE') activeCount++;
+              const isPaused = eff === 'PAUSED';
               const adsets = (c.adsets && Array.isArray(c.adsets.data)) ? c.adsets.data : [];
+              const goalSpec = detectCampaignGoal(c.objective, adsets);
+
+              const cToday = parseCampaignInsight((c.insights_today && c.insights_today.data && c.insights_today.data[0]) ? c.insights_today.data[0] : null, goalSpec);
+              const c7d = parseCampaignInsight((c.insights_7d && c.insights_7d.data && c.insights_7d.data[0]) ? c.insights_7d.data[0] : null, goalSpec);
+              const cMonth = parseCampaignInsight((c.insights_month && c.insights_month.data && c.insights_month.data[0]) ? c.insights_month.data[0] : null, goalSpec);
+
+              if (isPaused && cMonth.spend <= 0 && c7d.spend <= 0 && cToday.spend <= 0) return;
+              if (isPaused) pausedSpentCount++;
+              if (eff === 'ACTIVE') activeCount++;
 
               let dailyB = 0, lifeB = 0, budgetMode = '';
               if (Number(c.daily_budget) > 0) { dailyB = Number(c.daily_budget) / div; budgetMode = 'يومي CBO'; }
@@ -4824,7 +5245,7 @@
               else {
                 adsets.forEach(as => {
                   const ae = String(as.effective_status || '');
-                  if (ae === 'PAUSED' || ae === 'ARCHIVED' || ae === 'DELETED') return;
+                  if (!isPaused && (ae === 'PAUSED' || ae === 'ARCHIVED' || ae === 'DELETED')) return;
                   if (Number(as.daily_budget) > 0) dailyB += Number(as.daily_budget) / div;
                   if (Number(as.lifetime_budget) > 0) lifeB += Number(as.lifetime_budget) / div;
                 });
@@ -4835,9 +5256,7 @@
               dailyB = Math.round(dailyB * 100) / 100; lifeB = Math.round(lifeB * 100) / 100;
               if (eff === 'ACTIVE') { totalDailyBudget += dailyB; totalLifetimeBudget += lifeB; }
 
-              const goalSpec = detectCampaignGoal(c.objective, adsets);
-
-              let stCode = eff, stAr = eff === 'ACTIVE' ? 'شغالة' : (eff === 'WITH_ISSUES' ? 'فيها مشكلة' : (eff === 'IN_PROCESS' || eff === 'PENDING_REVIEW' ? 'قيد المراجعة' : eff));
+              let stCode = eff, stAr = isPaused ? 'متوقفة' : (eff === 'ACTIVE' ? 'شغالة' : (eff === 'WITH_ISSUES' ? 'فيها مشكلة' : (eff === 'IN_PROCESS' || eff === 'PENDING_REVIEW' ? 'قيد المراجعة' : eff)));
               if (eff === 'ACTIVE') {
                 const hasFail = adsets.some(as => as.effective_status === 'ACTIVE' && as.learning_stage_info && as.learning_stage_info.status === 'FAIL');
                 const hasLearn = adsets.some(as => as.effective_status === 'ACTIVE' && as.learning_stage_info && as.learning_stage_info.status === 'LEARNING');
@@ -4846,29 +5265,46 @@
               }
 
               let minEndMs = null;
-              if (c.stop_time) { const t = Date.parse(c.stop_time); if (!isNaN(t) && t > nowMs) minEndMs = t; }
-              adsets.forEach(as => { if (as.effective_status === 'ACTIVE' && as.end_time) { const t = Date.parse(as.end_time); if (!isNaN(t) && t > nowMs && (minEndMs === null || t < minEndMs)) minEndMs = t; } });
+              if (!isPaused && c.stop_time) { const t = Date.parse(c.stop_time); if (!isNaN(t) && t > nowMs) minEndMs = t; }
+              if (!isPaused) adsets.forEach(as => { if (as.effective_status === 'ACTIVE' && as.end_time) { const t = Date.parse(as.end_time); if (!isNaN(t) && t > nowMs && (minEndMs === null || t < minEndMs)) minEndMs = t; } });
               const hoursLeft = minEndMs !== null ? Math.max(1, Math.round((minEndMs - nowMs) / 3600000)) : null;
               const endingSoon = Boolean(eff === 'ACTIVE' && hoursLeft !== null && hoursLeft <= 24);
               const endDate = minEndMs !== null ? new Date(minEndMs).toISOString().slice(0, 10) : '';
-
-              const cToday = parseCampaignInsight((c.insights_today && c.insights_today.data && c.insights_today.data[0]) ? c.insights_today.data[0] : null, goalSpec);
-              const c7d = parseCampaignInsight((c.insights_7d && c.insights_7d.data && c.insights_7d.data[0]) ? c.insights_7d.data[0] : null, goalSpec);
-              const cMonth = parseCampaignInsight((c.insights_month && c.insights_month.data && c.insights_month.data[0]) ? c.insights_month.data[0] : null, goalSpec);
 
               const startMs = c.start_time ? Date.parse(c.start_time) : 0;
               const alreadyStarted = !startMs || isNaN(startMs) || startMs <= nowMs - 3600000;
               const silentStop = Boolean(eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
               const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
+              const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
+              const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
 
               if (silentStop) alerts.push({ level:'danger', code:'silent_stop', title:`🔇 توقف صامت: ${c.name}`, detail:'الحملة نشطة لكن صرفها اليوم = 0', text:`🔇 حملة "${c.name}" نشطة لكن صرفها اليوم 0 (توقف صامت)` });
               if (zeroResultsBurn) alerts.push({ level:'warn', code:'zero_results', title:`🔥 صرف بدون نتائج: ${c.name}`, detail:`صرفت ${cToday.spend} ${currency} اليوم بدون أي ${cToday.resultLabel} (الحد: ${burnThreshold})`, text:`🔥 حملة "${c.name}" صرفت ${cToday.spend} ${currency} اليوم بدون ${cToday.resultLabel}` });
+              if (adFatigue) alerts.push({ level:'warn', code:'ad_fatigue', title:`😵 إرهاق إعلاني (${fatigueFreq.toFixed(1)}): ${c.name}`, detail:`التكرار وصل ${fatigueFreq.toFixed(2)} — يفضّل تجديد الكرياتيف`, text:`😵 إرهاق إعلاني لحملة "${c.name}" (التكرار ${fatigueFreq.toFixed(1)} — غيّر الكرياتيف)` });
               if (endingSoon) alerts.push({ level:'warn', code:'ending_soon', title:`⏰ تنتهي خلال ${hoursLeft} ساعة: ${c.name}`, detail:`تنتهي يوم ${endDate}`, text:`⏰ حملة "${c.name}" هتنتهي خلال ${hoursLeft} ساعة (${endDate})` });
               if (stCode === 'LEARNING_LIMITED') alerts.push({ level:'warn', code:'learning_limited', title:`📉 تعلم محدود: ${c.name}`, detail:'Learning Limited', text:`📉 حملة "${c.name}" في حالة تعلم محدود` });
 
-              campaigns.push({ id:c.id, name:c.name, goalAr:goalSpec.goalAr, statusCode:stCode, statusAr:stAr, dailyBudget:dailyB, lifetimeBudget:lifeB, budgetMode, endDate, hoursLeft, endingSoon, silentStop, zeroResultsBurn, today:cToday, last7d:c7d, thisMonth:cMonth });
+              const rawAds = adsByCampaign[String(c.id)] || [];
+              const campAds = rawAds.map(ad => {
+                const aToday = parseCampaignInsight((ad.insights_today && ad.insights_today.data && ad.insights_today.data[0]) ? ad.insights_today.data[0] : null, goalSpec);
+                const a7d = parseCampaignInsight((ad.insights_7d && ad.insights_7d.data && ad.insights_7d.data[0]) ? ad.insights_7d.data[0] : null, goalSpec);
+                const aMonth = parseCampaignInsight((ad.insights_month && ad.insights_month.data && ad.insights_month.data[0]) ? ad.insights_month.data[0] : null, goalSpec);
+                return {
+                  id: ad.id,
+                  name: ad.name || 'إعلان',
+                  status: String(ad.effective_status || 'ACTIVE'),
+                  thumbnail: (ad.creative && ad.creative.thumbnail_url) ? String(ad.creative.thumbnail_url) : '',
+                  today: aToday, last7d: a7d, thisMonth: aMonth
+                };
+              }).filter(x => x.status === 'ACTIVE' || x.thisMonth.spend > 0 || x.last7d.spend > 0 || x.today.spend > 0)
+                .sort((a, b) => (b.thisMonth.spend - a.thisMonth.spend) || (b.today.spend - a.today.spend))
+                .slice(0, 15);
+
+              campaigns.push({ id:c.id, name:c.name, isPaused, goalAr:goalSpec.goalAr, statusCode:stCode, statusAr:stAr, dailyBudget:dailyB, lifetimeBudget:lifeB, budgetMode, endDate, hoursLeft, endingSoon, silentStop, zeroResultsBurn, adFatigue, fatigueFreq, today:cToday, last7d:c7d, thisMonth:cMonth, ads:campAds });
             });
           }
+
+          campaigns.sort((a, b) => (Number(Boolean(a.isPaused)) - Number(Boolean(b.isPaused))) || (Number((b.thisMonth || {}).spend || 0) - Number((a.thisMonth || {}).spend || 0)));
 
           totalDailyBudget = Math.round(totalDailyBudget * 100) / 100;
           totalLifetimeBudget = Math.round(totalLifetimeBudget * 100) / 100;
@@ -4893,8 +5329,9 @@
           patch.fb_ads_report = {
             currency, accountStatusCode:statusCode, accountStatusAr, disableReasonAr,
             metaBalance, amountSpent, spendCap, spendCapLeft, isPrepayAccount, fundsBalance, fundingDisplayString, fundingType,
-            totalDailyBudget, totalLifetimeBudget,
+            totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
             periods: { today:pToday, last7d:p7d, thisMonth:pMonth },
+            comparison, dailySeries,
             campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime
           };
           if (fundsBalance !== null) { out.fundsFound = 1; out.fundsBalance = fundsBalance; out.fundsCurrency = currency; }
@@ -5123,7 +5560,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V9.3</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V9.4</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -5335,7 +5772,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V9.3',
+          appVersion: 'V9.4',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
