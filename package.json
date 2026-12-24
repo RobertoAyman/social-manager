@@ -1,0 +1,14 @@
+{
+  "name": "social-media-manager-automation",
+  "version": "9.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:hourly": "MODE=hourly node scripts/sync-and-notify.mjs",
+    "report:morning": "MODE=morning node scripts/sync-and-notify.mjs",
+    "generate:vapid": "node scripts/generate-vapid.mjs"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

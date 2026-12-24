@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>مدير حسابات السوشيال ميديا V9.2</title>
+  <title>مدير حسابات السوشيال ميديا V9.3</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V9.2: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V9.3: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V9.2 Feature #1: 1-Click Meta Deep Links */
+    /* V9.3 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,6 +918,34 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
+    /* V9.3: Morning Summary Modal & Notification Settings */
+    .morning-sec {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .morning-sec.m-danger { border-right: 4px solid var(--danger); }
+    .morning-sec.m-purple { border-right: 4px solid var(--purple); }
+    .morning-sec.m-warn { border-right: 4px solid var(--warn); }
+    .morning-sec.m-accent { border-right: 4px solid var(--accent); }
+    .morning-sec-title {
+      font-size: 13.5px; font-weight: 800; margin-bottom: 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .morning-row {
+      font-size: 12.5px; color: var(--text); padding: 6px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .morning-row:first-of-type { border-top: none; padding-top: 2px; }
+    .notif-subbox {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 13px; margin-bottom: 10px;
+    }
+    .token-top-warn {
+      background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
   </style>
 </head>
 <body>
@@ -973,11 +1001,12 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div>
-        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V9.2</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span></h1>
+        <h1>⚡ مدير السوشيال <span class="badge badge-blue">V9.3</span> <span id="readOnlyBadge" class="badge badge-purple hidden">👁️ قراءة فقط</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">⚠️ توكن ميتا منتهي</span></h1>
         <div class="sub" id="todayLabel">جاري التحميل...</div>
       </div>
       <div class="topbar-actions">
         <button id="btnInstallTop" class="btn btn-ok btn-sm hidden" onclick="triggerInstall()">📲 تثبيت</button>
+        <button class="btn btn-warn btn-sm" onclick="openMorningSummaryModal()">☀️ ملخص الصبح</button>
         <button class="btn btn-ok btn-sm" onclick="openWaBuilderModal()">💬 إنشاء تقرير واتساب</button>
         <button class="btn btn-purple btn-sm edit-only" onclick="openWheelModal()">🎡 العجلة</button>
         <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">🔄 مزامنة ميتا</button>
@@ -1253,7 +1282,55 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V9.2)</h2></div>
+          <div class="card-header">
+            <h2 class="card-title">🔔 التنبيهات وتقرير الساعة 9 صباحاً (إيميل + إشعارات)</h2>
+            <span class="badge badge-ok" id="pushDevicesBadge">0 جهاز مفعّل</span>
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin:0 0 11px;">
+            المزامنة التلقائية شغالة في الخلفية كل ساعة، والتقرير الصباحي بيوصلك <strong>الساعة 9:00 صباحاً بتوقيت القاهرة</strong> على الإيميل وإشعارات الجهاز (كل مستخدم بيتحكم في تنبيهاته لوحده).
+          </p>
+
+          <!-- Brevo Morning Email -->
+          <div class="notif-subbox">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <label class="checkbox-row" style="margin:0;">
+                <input type="checkbox" id="chkMorningEmail" />
+                <span><strong>📧 تفعيل إيميل التقرير الصباحي (الساعة 9 صباحاً)</strong></span>
+              </label>
+              <span class="badge badge-muted" id="morningEmailStatusBadge">متوقف</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="email" id="sMorningEmailTo" dir="ltr" placeholder="إيميل الاستلام (سيبه فاضي لاستخدام إيميل دخولك)" style="flex:1; min-width:210px;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveNotificationPrefs()">💾 حفظ الإعدادات</button>
+            </div>
+          </div>
+
+          <!-- Web Push Notifications -->
+          <div class="notif-subbox">
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+              <label class="checkbox-row" style="margin:0;">
+                <input type="checkbox" id="chkMorningPush" checked onchange="saveNotificationPrefs(true)" />
+                <span><strong>🔔 إشعار ملخص الصبح الساعة 9 على الجهاز</strong></span>
+              </label>
+              <label class="checkbox-row" style="margin:0;">
+                <input type="checkbox" id="chkEmergencyPush" checked onchange="saveNotificationPrefs(true)" />
+                <span><strong>🚨 تنبيهات طوارئ فورية أثناء اليوم</strong> (حساب متعطّل، إعلان مرفوض، Funds=0، توقف صامت)</span>
+              </label>
+            </div>
+            <div id="vapidMissingWarn" class="warn-pill hidden" style="margin-bottom:9px; cursor:default;">
+              ⚠️ لتفعيل إشعارات الجهاز، أضف <code>VAPID_PUBLIC_KEY</code> داخل ملف <code>config.js</code> على GitHub (موجود جاهز في ملف الإعداد).
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" id="btnToggleDevicePush" class="btn btn-ok btn-sm" onclick="toggleDevicePush()">🔔 تفعيل الإشعارات على هذا الجهاز</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="sendLocalTestNotification()">🧪 إشعار تجريبي الآن</button>
+              <button type="button" class="btn btn-warn btn-sm" onclick="openMorningSummaryModal()">☀️ معاينة ملخص الصبح</button>
+            </div>
+            <div id="pushDeviceStatusHint" style="font-size:11.5px; color:var(--muted); margin-top:8px;">حالة هذا الجهاز: جاري الفحص...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V9.3)</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -1305,7 +1382,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V9.2</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V9.3</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -1332,7 +1409,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">⚡ مدير السوشيال <span class="badge badge-blue">V9.2</span></div>
+      <div class="nav-sidebar-brand">⚡ مدير السوشيال <span class="badge badge-blue">V9.3</span></div>
       <div class="nav-sidebar-sub">لوحة المتابعة اليومية الشاملة</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')"><span class="nav-icon">🏠</span><span class="nav-label">اليوم</span><span class="nav-count is-accent hidden" id="navBadgeToday">0</span></button>
@@ -1766,6 +1843,23 @@
     </div>
   </div>
 
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V9.3) ================= -->
+  <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
+    <div class="modal" style="max-width:680px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title">☀️ ملخص صباحك اليوم</h2>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="morningModalSub">—</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ok btn-xs" onclick="copyMorningDigestText()">📋 نسخ للواتساب</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeMorningSummaryModal()">✕</button>
+        </div>
+      </div>
+      <div id="morningModalBody"></div>
+    </div>
+  </div>
+
   <div id="loader" class="loader-overlay hidden">⏳ جاري التحميل...</div>
   <div id="toast" class="toast hidden"></div>
 
@@ -2081,6 +2175,34 @@
       localStorage.setItem('SMM_SB_URL', url); localStorage.setItem('SMM_SB_KEY', key); location.reload();
     }
 
+    let LAST_DATA_LOADED_AT = 0;
+    let PENDING_OPEN_TARGET = '';
+
+    function handleDeepOpenTarget(target) {
+      if (!target) return;
+      if (target === 'morning') openMorningSummaryModal();
+      else if (target === 'ads') switchTab('ads');
+      else if (target === 'content') switchTab('content');
+      else if (target === 'accounts') switchTab('accounts');
+      else if (target === 'settings' && !IS_READONLY) switchTab('settings');
+    }
+
+    function hasAnyOpenModal() {
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal'];
+      return ids.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev && ev.data && ev.data.type === 'OPEN_NOTIFICATION_TARGET') {
+          handleDeepOpenTarget(ev.data.target);
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       loadAccViewMode();
       const creds = getSupabaseCreds();
@@ -2089,10 +2211,13 @@
 
       const params = new URLSearchParams(window.location.search);
       SHARE_TOKEN_PARAM = params.get('share');
+      PENDING_OPEN_TARGET = String(params.get('open') || '').trim().toLowerCase();
+
       if (SHARE_TOKEN_PARAM) {
         IS_READONLY = true;
         enterReadOnlyUI();
         await loadAllData();
+        if (PENDING_OPEN_TARGET) { handleDeepOpenTarget(PENDING_OPEN_TARGET); PENDING_OPEN_TARGET = ''; }
         return;
       }
 
@@ -2102,18 +2227,30 @@
         showMainApp();
         loadFocusState();
         await loadAllData();
+        if (PENDING_OPEN_TARGET) { handleDeepOpenTarget(PENDING_OPEN_TARGET); PENDING_OPEN_TARGET = ''; }
       } else {
         document.getElementById('authScreen').classList.remove('hidden');
       }
 
-      sb.auth.onAuthStateChange(async (_event, session) => {
+      sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        if (session && session.user) {
+        // V9.3: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+          if (session && session.user) CURRENT_USER = session.user;
+          return;
+        }
+        if (event === 'SIGNED_IN' && session && session.user) {
+          const prevUid = CURRENT_USER ? CURRENT_USER.id : '';
           CURRENT_USER = session.user;
           showMainApp();
-          await loadAllData();
-        } else {
+          loadFocusState();
+          if (prevUid !== session.user.id || !LAST_DATA_LOADED_AT) {
+            await loadAllData();
+            if (PENDING_OPEN_TARGET) { handleDeepOpenTarget(PENDING_OPEN_TARGET); PENDING_OPEN_TARGET = ''; }
+          }
+        } else if (event === 'SIGNED_OUT' || !session) {
           CURRENT_USER = null;
+          LAST_DATA_LOADED_AT = 0;
           document.getElementById('appShell').classList.add('hidden');
           document.getElementById('authScreen').classList.remove('hidden');
         }
@@ -2161,8 +2298,8 @@
     }
 
     // ====== Load Data ======
-    async function loadAllData() {
-      setLoading(true);
+    async function loadAllData(silent) {
+      if (!silent) setLoading(true);
       try {
         APP_DATA.today = getLocalToday();
         if (IS_READONLY) {
@@ -2172,6 +2309,7 @@
           else {
             APP_DATA.accounts = (data.accounts || []).map(a => enrichAccount(a, APP_DATA.today));
             APP_DATA.tasks = (data.tasks || []).map(normalizeTask);
+            APP_DATA.settings = { last_fb_sync: data.last_fb_sync || '' };
           }
         } else {
           const [accRes, taskRes, archRes, setRes, sideRes] = await Promise.all([
@@ -2190,7 +2328,7 @@
           if (sideRes.error) {
             console.warn('side_tasks table missing:', sideRes.error.message);
             APP_DATA.sideTasks = [];
-            showToast('⚠️ لتفعيل المهام الجانبية شغّل ملف supabase_update_v7.sql في Supabase');
+            showToast('⚠️ لتفعيل المهام الجانبية شغّل ملف supabase_update_v9.3.sql في Supabase');
           } else {
             APP_DATA.sideTasks = (sideRes.data || []).map(s => ({
               id: s.id,
@@ -2202,10 +2340,13 @@
             }));
           }
         }
+        LAST_DATA_LOADED_AT = Date.now();
         clearAppError();
         renderAll();
-      } catch (err) { showToast('خطأ في تحميل البيانات: ' + err.message); showAppError('⚠️ فشل تحميل البيانات من Supabase', err); }
-      finally { setLoading(false); }
+      } catch (err) {
+        if (!silent) { showToast('خطأ في تحميل البيانات: ' + err.message); showAppError('⚠️ فشل تحميل البيانات من Supabase', err); }
+      }
+      finally { if (!silent) setLoading(false); }
     }
 
     function showAppError(title, errObj) {
@@ -2319,7 +2460,13 @@
     }
 
     function renderAll() {
-      document.getElementById('todayLabel').textContent = 'تاريخ اليوم: ' + APP_DATA.today;
+      const lastSyncTop = (APP_DATA.settings && APP_DATA.settings.last_fb_sync) ? (' • آخر مزامنة: ' + APP_DATA.settings.last_fb_sync) : '';
+      document.getElementById('todayLabel').textContent = 'تاريخ اليوم: ' + APP_DATA.today + lastSyncTop;
+      const isTokExp = !IS_READONLY && Boolean(APP_DATA.settings && APP_DATA.settings.fb_token_status === 'expired');
+      const topPill = document.getElementById('topTokenExpiredPill');
+      if (topPill) topPill.classList.toggle('hidden', !isTokExp);
+      const expBan = document.getElementById('tokenExpiredBanner');
+      if (expBan && !IS_READONLY) expBan.classList.toggle('hidden', !isTokExp);
       const td = document.getElementById('tDate'); if (td && !td.value) td.value = APP_DATA.today;
       renderKPIs(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
       renderContentHub(); renderAdsDashboard(); renderAccounts(); renderAllTasks();
@@ -2395,7 +2542,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V9.2: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V9.3: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'detailed';
 
@@ -3813,6 +3960,383 @@
       document.getElementById('shareLinkInput').value = s.share_token ? `${baseUrl}?share=${s.share_token}` : '';
       const eligible = APP_DATA.tasks.filter(t => t.status === 'تم' && t.date && diffDays(t.date, APP_DATA.today) >= 30).length;
       document.getElementById('archiveEligibleBadge').textContent = eligible + ' جاهز';
+      renderNotificationSettings();
+    }
+
+    // ====== V9.3: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    function getVapidPublicKey() {
+      const cfg = window.APP_CONFIG || {};
+      return String(cfg.VAPID_PUBLIC_KEY || '').trim();
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    function detectDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      if (/Android/i.test(ua)) return 'موبايل Android';
+      if (/iPhone|iPad|iPod/i.test(ua)) return 'جهاز iOS';
+      if (/Windows/i.test(ua)) return 'كمبيوتر Windows';
+      if (/Mac/i.test(ua)) return 'جهاز Mac';
+      return 'متصفح ويب';
+    }
+
+    async function renderNotificationSettings() {
+      if (IS_READONLY || !CURRENT_USER) return;
+      const s = APP_DATA.settings || {};
+      const chkEmail = document.getElementById('chkMorningEmail');
+      const inpEmail = document.getElementById('sMorningEmailTo');
+      const badgeEmail = document.getElementById('morningEmailStatusBadge');
+      const chkPush = document.getElementById('chkMorningPush');
+      const chkEm = document.getElementById('chkEmergencyPush');
+
+      if (chkEmail) chkEmail.checked = Boolean(s.morning_email_enabled);
+      if (inpEmail) {
+        inpEmail.value = s.morning_email_to || '';
+        if (CURRENT_USER.email) inpEmail.placeholder = `افتراضي: ${CURRENT_USER.email}`;
+      }
+      if (badgeEmail) {
+        if (s.morning_email_enabled) {
+          badgeEmail.className = 'badge badge-ok';
+          badgeEmail.textContent = s.last_morning_sent_date ? `مفعّل (آخر إرسال: ${s.last_morning_sent_date})` : 'مفعّل — 9:00 صباحاً';
+        } else {
+          badgeEmail.className = 'badge badge-muted';
+          badgeEmail.textContent = 'متوقف';
+        }
+      }
+      if (chkPush) chkPush.checked = s.morning_push_enabled !== false;
+      if (chkEm) chkEm.checked = s.emergency_push_enabled !== false;
+
+      const vapidKey = getVapidPublicKey();
+      const vapidWarn = document.getElementById('vapidMissingWarn');
+      if (vapidWarn) vapidWarn.classList.toggle('hidden', Boolean(vapidKey));
+
+      await refreshPushDeviceStatus();
+    }
+
+    async function refreshPushDeviceStatus() {
+      const btn = document.getElementById('btnToggleDevicePush');
+      const hint = document.getElementById('pushDeviceStatusHint');
+      const badge = document.getElementById('pushDevicesBadge');
+      if (!btn || !hint) return;
+
+      let count = 0;
+      try {
+        const { data, error } = await sb.from('push_subscriptions').select('id,endpoint,device_label').eq('user_id', CURRENT_USER.id);
+        if (!error && Array.isArray(data)) count = data.length;
+      } catch (e) {}
+      if (badge) {
+        badge.textContent = count > 0 ? `${count} جهاز مفعّل` : '0 جهاز مفعّل';
+        badge.className = count > 0 ? 'badge badge-ok' : 'badge badge-muted';
+      }
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        btn.disabled = true;
+        btn.textContent = '🚫 غير مدعوم على هذا المتصفح';
+        hint.textContent = 'حالة هذا الجهاز: المتصفح الحالي لا يدعم إشعارات Web Push (على آيفون يجب تثبيت التطبيق على الشاشة الرئيسية أولاً).';
+        return;
+      }
+
+      btn.disabled = false;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && Notification.permission === 'granted') {
+          btn.className = 'btn btn-danger btn-sm';
+          btn.textContent = '🔕 إيقاف الإشعارات على هذا الجهاز';
+          hint.textContent = `حالة هذا الجهاز: ✅ مفعّل (${detectDeviceLabel()}) — سيصلك إشعار الصبح الساعة 9 وطوارئ الإعلانات.`;
+        } else {
+          btn.className = 'btn btn-ok btn-sm';
+          btn.textContent = '🔔 تفعيل الإشعارات على هذا الجهاز';
+          hint.textContent = Notification.permission === 'denied'
+            ? 'حالة هذا الجهاز: 🚫 الإشعارات محظورة من إعدادات المتصفح — اسمح بالإشعارات للموقع ثم اضغط تفعيل.'
+            : 'حالة هذا الجهاز: غير مفعّل بعد — اضغط تفعيل واسمح بالإشعارات.';
+        }
+      } catch (e) {
+        hint.textContent = 'حالة هذا الجهاز: تعذّر فحص حالة الـ Service Worker.';
+      }
+    }
+
+    async function saveNotificationPrefs(silentToast) {
+      if (IS_READONLY || !CURRENT_USER) return;
+      const emailEnabled = Boolean(document.getElementById('chkMorningEmail') && document.getElementById('chkMorningEmail').checked);
+      const emailTo = String((document.getElementById('sMorningEmailTo') && document.getElementById('sMorningEmailTo').value) || '').trim();
+      const pushEnabled = Boolean(document.getElementById('chkMorningPush') && document.getElementById('chkMorningPush').checked);
+      const emEnabled = Boolean(document.getElementById('chkEmergencyPush') && document.getElementById('chkEmergencyPush').checked);
+
+      if (emailTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTo)) {
+        showToast('⚠️ صيغة الإيميل غير صحيحة');
+        return;
+      }
+      if (!silentToast) setLoading(true);
+      try {
+        await upsertSettings({
+          morning_email_enabled: emailEnabled,
+          morning_email_to: emailTo,
+          morning_push_enabled: pushEnabled,
+          emergency_push_enabled: emEnabled
+        });
+        APP_DATA.settings = Object.assign({}, APP_DATA.settings, {
+          morning_email_enabled: emailEnabled,
+          morning_email_to: emailTo,
+          morning_push_enabled: pushEnabled,
+          emergency_push_enabled: emEnabled
+        });
+        renderNotificationSettings();
+        showToast('✅ تم حفظ إعدادات التنبيهات والتقرير الصباحي');
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err);
+        const hint = msg.includes('morning_email_enabled') ? ' — شغّل ملف supabase_update_v9.3.sql في Supabase الأول!' : '';
+        showToast('خطأ في الحفظ: ' + msg + hint);
+      } finally {
+        if (!silentToast) setLoading(false);
+      }
+    }
+
+    async function toggleDevicePush() {
+      if (IS_READONLY || !CURRENT_USER) return;
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        showToast('هذا المتصفح لا يدعم إشعارات Push');
+        return;
+      }
+      setLoading(true, '⏳ جاري تحديث اشتراك إشعارات الجهاز...');
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const existing = await reg.pushManager.getSubscription();
+        if (existing) {
+          const ep = existing.endpoint;
+          try { await existing.unsubscribe(); } catch (e) {}
+          await sb.from('push_subscriptions').delete().eq('user_id', CURRENT_USER.id).eq('endpoint', ep);
+          await refreshPushDeviceStatus();
+          showToast('🔕 تم إيقاف الإشعارات على هذا الجهاز');
+          return;
+        }
+
+        const vapidKey = getVapidPublicKey();
+        if (!vapidKey) {
+          showToast('⚠️ أضف VAPID_PUBLIC_KEY داخل config.js أولاً');
+          return;
+        }
+
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          await refreshPushDeviceStatus();
+          showToast('⚠️ يجب السماح بالإشعارات من المتصفح أولاً');
+          return;
+        }
+
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey)
+        });
+        const subJson = sub.toJSON();
+        const { error } = await sb.from('push_subscriptions').upsert({
+          user_id: CURRENT_USER.id,
+          endpoint: subJson.endpoint,
+          p256dh: (subJson.keys && subJson.keys.p256dh) || '',
+          auth: (subJson.keys && subJson.keys.auth) || '',
+          device_label: detectDeviceLabel(),
+          user_agent: (navigator.userAgent || '').slice(0, 180),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,endpoint' });
+        if (error) throw error;
+
+        await upsertSettings({
+          morning_push_enabled: Boolean(document.getElementById('chkMorningPush') ? document.getElementById('chkMorningPush').checked : true),
+          emergency_push_enabled: Boolean(document.getElementById('chkEmergencyPush') ? document.getElementById('chkEmergencyPush').checked : true)
+        });
+        await refreshPushDeviceStatus();
+        showToast('🔔 تم تفعيل إشعارات هذا الجهاز بنجاح!');
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err);
+        const hint = msg.includes('push_subscriptions') ? ' — شغّل ملف supabase_update_v9.3.sql في Supabase الأول!' : '';
+        showToast('خطأ في تفعيل الإشعارات: ' + msg + hint);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function sendLocalTestNotification() {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('المتصفح لا يدعم الإشعارات');
+        return;
+      }
+      const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (perm !== 'granted') {
+        showToast('⚠️ اسمح بالإشعارات في المتصفح أولاً');
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V9.3', {
+          body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
+          icon: './icon-192.png',
+          badge: './icon-192.png',
+          dir: 'rtl',
+          lang: 'ar',
+          tag: 'smm-test',
+          data: { target: 'morning', url: './?open=morning' }
+        });
+        showToast('✅ تم إرسال الإشعار التجريبي الآن');
+      } catch (err) {
+        showToast('تعذّر إرسال الإشعار التجريبي: ' + err.message);
+      }
+    }
+
+    function computeMorningDigest() {
+      const accs = APP_DATA.accounts || [];
+      const adIssues = [], storiesNeed = [], publishNeed = [], lowMaterial = [];
+
+      accs.forEach(a => {
+        const tp = isTrackPosts(a), ts = isTrackStories(a), td = isTrackAds(a);
+        const rep = a.fbAdsReport || {};
+        const cur = rep.currency || 'EGP';
+        const als = getAlerts(a);
+
+        if (td) {
+          const reasons = [];
+          if (als.length) als.slice(0, 2).forEach(al => reasons.push(al.title || al.text));
+          else if (a.fbAdIssuesText) reasons.push(a.fbAdIssuesText);
+          if (hasFundsBalance(rep)) {
+            const fv = Number(rep.fundsBalance);
+            const dailyRef = Number(rep.totalDailyBudget || 0) > 0 ? Number(rep.totalDailyBudget) : a.dailyAdSpend;
+            if (fv <= 0 || (dailyRef > 0 && fv <= dailyRef * 2)) {
+              if (!reasons.some(r => String(r).includes('Funds'))) reasons.push(`💰 Funds: ${fv.toLocaleString()} ${cur}`);
+            }
+          }
+          if (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2) {
+            reasons.push(a.adDaysLeft <= 0 ? '💳 رصيد العميل خلص (0 ج.م)' : `💳 رصيد العميل يكفي ${formatDaysAr(a.adDaysLeft)} (${a.currentAdBalance.toLocaleString()} ج.م)`);
+          }
+          if (reasons.length) adIssues.push({ acc: a, detail: reasons.join(' • ') });
+        }
+
+        if (ts && a.stories !== 'متوقف') {
+          const stReasons = [];
+          if (a.fbLiveStoriesCount === 0) stReasons.push('🔴 مفيش ستوري لايف الآن');
+          if (!a.storyScheduledUntil) stReasons.push('غير مجدول يدوياً');
+          else if (a.storyDaysLeft < 0) stReasons.push(`الجدولة انتهت (${a.storyScheduledUntil})`);
+          else if (a.storyDaysLeft === 0) stReasons.push('آخر يوم في الجدولة النهاردة');
+          else if (a.storyDaysLeft === 1) stReasons.push('فاضل يوم واحد في الجدولة');
+          if (stReasons.length) storiesNeed.push({ acc: a, detail: stReasons.join(' • ') });
+        }
+
+        if (tp) {
+          if (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة') {
+            publishNeed.push({ acc: a, status: a.status, lastPub: a.lastPublish || '—', material: a.materialLeft });
+          }
+          if (a.materialLeft <= 3 || a.shooting === 'مطلوب تصوير') {
+            lowMaterial.push({ acc: a, material: a.materialLeft, shooting: a.shooting || '—' });
+          }
+        }
+      });
+
+      const openTasks = (APP_DATA.tasks || []).filter(t => t.status !== 'تم');
+      const starredSide = IS_READONLY ? [] : (APP_DATA.sideTasks || []).filter(s => !s.isDone && s.isStarred);
+
+      return {
+        today: APP_DATA.today,
+        lastSync: (APP_DATA.settings && APP_DATA.settings.last_fb_sync) || '',
+        tokenExpired: !IS_READONLY && Boolean(APP_DATA.settings && APP_DATA.settings.fb_token_status === 'expired'),
+        adIssues, storiesNeed, publishNeed, lowMaterial, openTasks, starredSide
+      };
+    }
+
+    function openMorningSummaryModal() {
+      const d = computeMorningDigest();
+      document.getElementById('morningModalSub').textContent = `تاريخ اليوم: ${d.today}${d.lastSync ? ' • آخر مزامنة: ' + d.lastSync : ''}`;
+
+      const parts = [];
+      if (d.tokenExpired) {
+        parts.push(`<div class="alert-pill" style="margin-bottom:10px;" onclick="closeMorningSummaryModal(); switchTab('settings');"><span>⚠️ انتهت صلاحية Meta Access Token — اضغط لتجديده من الإعدادات</span><span>⚙️ تجديد</span></div>`);
+      }
+
+      parts.push(`<div class="stat-box-4" style="margin-bottom:12px;">
+        <div><div class="stat-lbl">🚨 الإعلانات</div><div class="stat-val" style="color:${d.adIssues.length ? '#f87171' : '#4ade80'};">${d.adIssues.length}</div></div>
+        <div><div class="stat-lbl">📱 الستوري</div><div class="stat-val" style="color:${d.storiesNeed.length ? '#38bdf8' : '#4ade80'};">${d.storiesNeed.length}</div></div>
+        <div><div class="stat-lbl">📝 النشر</div><div class="stat-val" style="color:${d.publishNeed.length ? '#fbbf24' : '#4ade80'};">${d.publishNeed.length}</div></div>
+        <div><div class="stat-lbl">📌 مهام مفتوحة</div><div class="stat-val" style="color:var(--accent);">${d.openTasks.length}</div></div>
+      </div>`);
+
+      if (d.adIssues.length) {
+        parts.push(`<div class="morning-sec m-danger">
+          <div class="morning-sec-title"><span>🚨 تنبيهات الإعلانات والأرصدة (${d.adIssues.length})</span><button type="button" class="btn btn-secondary btn-xs" onclick="closeMorningSummaryModal(); switchTab('ads');">فتح الإعلانات</button></div>
+          ${d.adIssues.map(x => `<div class="morning-row"><span><strong>${esc(x.acc.name)}:</strong> ${esc(x.detail)}</span><button type="button" class="btn btn-blue btn-xs" onclick="closeMorningSummaryModal(); openCampaignsModal('${x.acc.id}');">الحملات</button></div>`).join('')}
+        </div>`);
+      }
+
+      if (d.storiesNeed.length) {
+        parts.push(`<div class="morning-sec m-purple">
+          <div class="morning-sec-title"><span>📱 الاستوريهات المطلوبة (${d.storiesNeed.length})</span><button type="button" class="btn btn-secondary btn-xs" onclick="closeMorningSummaryModal(); switchTab('content');">فتح المحتوى</button></div>
+          ${d.storiesNeed.map(x => `<div class="morning-row"><span><strong>${esc(x.acc.name)}:</strong> ${esc(x.detail)}</span>${IS_READONLY ? '' : `<button type="button" class="btn btn-purple btn-xs" onclick="closeMorningSummaryModal(); openStoryModal('${x.acc.id}');">ستوري</button>`}</div>`).join('')}
+        </div>`);
+      }
+
+      if (d.publishNeed.length) {
+        parts.push(`<div class="morning-sec m-warn">
+          <div class="morning-sec-title"><span>📝 النشر المتأخر والمطلوب اليوم (${d.publishNeed.length})</span></div>
+          ${d.publishNeed.map(x => `<div class="morning-row"><span><strong>${esc(x.acc.name)}</strong> — ${esc(x.status)} <span style="color:var(--muted);">(آخر نشر: ${x.lastPub} | ماتريال: ${x.material})</span></span><button type="button" class="btn btn-secondary btn-xs" onclick="closeMorningSummaryModal(); openAccountModal('${x.acc.id}','summary');">فتح</button></div>`).join('')}
+        </div>`);
+      }
+
+      if (d.lowMaterial.length) {
+        parts.push(`<div class="morning-sec m-accent">
+          <div class="morning-sec-title"><span>🎬 تنبيه الماتريال والتصوير (${d.lowMaterial.length})</span></div>
+          ${d.lowMaterial.map(x => `<div class="morning-row"><span><strong>${esc(x.acc.name)}:</strong> ماتريال ${x.material} — التصوير: ${esc(x.shooting)}</span></div>`).join('')}
+        </div>`);
+      }
+
+      if (d.starredSide.length || d.openTasks.length) {
+        const rows = [];
+        d.starredSide.forEach(s => rows.push(`<div class="morning-row"><span>★ <strong>${esc(s.title)}</strong> <span class="badge badge-warn">مهمة جانبية</span></span></div>`));
+        d.openTasks.slice(0, 8).forEach(t => rows.push(`<div class="morning-row"><span>• <span class="badge ${t.priority === 'عاجل' ? 'badge-danger' : 'badge-muted'}">${esc(t.priority)}</span> <strong>${esc(t.accountName)}</strong>: ${esc(t.details)}</span></div>`));
+        parts.push(`<div class="morning-sec m-accent"><div class="morning-sec-title"><span>📌 المهام المطلوبة اليوم</span></div>${rows.join('')}</div>`);
+      }
+
+      if (!d.adIssues.length && !d.storiesNeed.length && !d.publishNeed.length && !d.openTasks.length && !d.starredSide.length) {
+        parts.push(`<div class="morning-sec m-accent" style="text-align:center; color:#86efac; font-weight:700; padding:18px;">🎉 كل حساباتك تمام ومفيش أي تنبيهات النهاردة!</div>`);
+      }
+
+      document.getElementById('morningModalBody').innerHTML = parts.join('');
+      document.getElementById('morningSummaryModal').classList.remove('hidden');
+    }
+
+    function closeMorningSummaryModal() {
+      document.getElementById('morningSummaryModal').classList.add('hidden');
+    }
+
+    function copyMorningDigestText() {
+      const d = computeMorningDigest();
+      const lines = [
+        `☀️ *ملخص الصبح — ${d.today}*`,
+        `🚨 إعلانات: ${d.adIssues.length} | 📱 ستوري: ${d.storiesNeed.length} | 📝 نشر: ${d.publishNeed.length} | 📌 مهام: ${d.openTasks.length}`
+      ];
+      if (d.adIssues.length) {
+        lines.push('', '🚨 *تنبيهات الإعلانات والأرصدة:*');
+        d.adIssues.forEach(x => lines.push(`• *${x.acc.name}:* ${x.detail}`));
+      }
+      if (d.storiesNeed.length) {
+        lines.push('', '📱 *الاستوريهات المطلوبة:*');
+        d.storiesNeed.forEach(x => lines.push(`• *${x.acc.name}:* ${x.detail}`));
+      }
+      if (d.publishNeed.length) {
+        lines.push('', '📝 *النشر المتأخر / اليوم:*');
+        d.publishNeed.forEach(x => lines.push(`• *${x.acc.name}:* ${x.status} (آخر نشر: ${x.lastPub})`));
+      }
+      if (d.starredSide.length) {
+        lines.push('', '★ *أهم المهام الجانبية:*');
+        d.starredSide.forEach(s => lines.push(`• ${s.title}`));
+      }
+      if (d.openTasks.length) {
+        lines.push('', `📌 *المهام المفتوحة (${d.openTasks.length}):*`);
+        d.openTasks.slice(0, 8).forEach(t => lines.push(`• [${t.priority}] *${t.accountName}:* ${t.details}`));
+      }
+      copyTextSafe(lines.join('\n'), '📋 تم نسخ ملخص الصبح للواتساب!');
     }
     async function upsertSettings(patch) {
       const { error } = await sb.from('user_settings').upsert({ user_id: CURRENT_USER.id, ...patch, updated_at: new Date().toISOString() });
@@ -3839,7 +4363,7 @@
       const token = document.getElementById('sToken').value.trim(); if (!token) { showToast('الصق الـ Token أولاً'); return; }
       setLoading(true);
       try {
-        await upsertSettings({ fb_access_token: token });
+        await upsertSettings({ fb_access_token: token, fb_token_status: 'ok', last_sync_error: '' });
         document.getElementById('sToken').value = '';
         document.getElementById('tokenExpiredBanner').classList.add('hidden');
         await loadAllData(); showToast('✅ تم حفظ الـ Token');
@@ -4119,7 +4643,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V9.2: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V9.3: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -4161,7 +4685,7 @@
           }
 
           if (latestPub) {
-            // V9.2: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V9.3: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -4410,7 +4934,7 @@
         const out = await syncOneAccountCore(acc, pageTokens, masterToken, nowTime, burnThreshold);
         if (out.tokenExpired) { setLoading(false); handleExpiredTokenUI(); return; }
 
-        await upsertSettings({ last_fb_sync: APP_DATA.today + ' ' + nowTime });
+        await upsertSettings({ last_fb_sync: APP_DATA.today + ' ' + nowTime, fb_token_status: 'ok', last_sync_error: '' });
         document.getElementById('tokenExpiredBanner').classList.add('hidden');
         await loadAllData();
         if (refreshModal === 'camps' && !document.getElementById('campaignsModal').classList.contains('hidden')) renderCampaignsModal();
@@ -4445,7 +4969,7 @@
           if (out.postError) postErrors.push(out.postError);
         }
 
-        await upsertSettings({ last_fb_sync: APP_DATA.today + ' ' + nowTime });
+        await upsertSettings({ last_fb_sync: APP_DATA.today + ' ' + nowTime, fb_token_status: 'ok', last_sync_error: '' });
         document.getElementById('tokenExpiredBanner').classList.add('hidden');
         await loadAllData();
         const errNote = postErrors.length ? ` | ⚠️ خطأ قراءة بوستات (${postErrors.length}): ${postErrors[0]}` : '';
@@ -4599,7 +5123,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V9.2</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V9.3</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -4811,7 +5335,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V9.2',
+          appVersion: 'V9.3',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
@@ -4912,7 +5436,7 @@
               await insertSbInChunks('side_tasks', sideRows, 100);
               sideAdded = sideRows.length;
             } catch (sErr) {
-              sideWarn = ' | ⚠️ شغّل supabase_update_v8.2.sql لاستيراد المهام الجانبية';
+              sideWarn = ' | ⚠️ شغّل supabase_update_v9.3.sql لاستيراد المهام الجانبية';
             }
           }
         } else {
@@ -5000,7 +5524,7 @@
           if (data.sideTasks.length) {
             const exSideRes = await fetchAllSbRows('side_tasks', { orderCol: 'created_at', asc: true });
             if (exSideRes.error) {
-              sideWarn = ' | ⚠️ شغّل supabase_update_v8.2.sql لاستيراد المهام الجانبية';
+              sideWarn = ' | ⚠️ شغّل supabase_update_v9.3.sql لاستيراد المهام الجانبية';
             } else {
               const seenSide = {};
               (exSideRes.data || []).forEach(es => {
@@ -5049,7 +5573,7 @@
         setLoading(false);
         const rawMsg = (err && err.message) ? err.message : String(err);
         const hint = (rawMsg.includes('track_posts') || rawMsg.includes('track_stories') || rawMsg.includes('track_ads') || rawMsg.includes('PGRST204'))
-          ? ' — شغّل ملف supabase_update_v8.2.sql في Supabase الأول!'
+          ? ' — شغّل ملف supabase_update_v9.3.sql في Supabase الأول!'
           : '';
         showToast('خطأ الاستيراد: ' + rawMsg + hint);
       }
@@ -5598,9 +6122,14 @@
       }
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && FOCUS_STATE && FOCUS_STATE.active) {
-        tickFocusTimer();
-        syncWakeLock();
+      if (document.visibilityState === 'visible') {
+        if (FOCUS_STATE && FOCUS_STATE.active) {
+          tickFocusTimer();
+          syncWakeLock();
+        }
+        if (CURRENT_USER && !IS_READONLY && LAST_DATA_LOADED_AT && (Date.now() - LAST_DATA_LOADED_AT > 15 * 60 * 1000) && !hasAnyOpenModal()) {
+          loadAllData(true);
+        }
       }
     });
     function exitNativeFullscreenIfAny() {
@@ -6073,7 +6602,7 @@
         renderSideTasks();
         showToast('✅ اتضافت المهمة الجانبية');
       } catch (err) {
-        showToast('تأكد من تشغيل supabase_update_v7.sql: ' + err.message);
+        showToast('تأكد من تشغيل supabase_update_v9.3.sql: ' + err.message);
       }
     }
 
