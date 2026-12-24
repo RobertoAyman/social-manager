@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V11.1.8 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V11.1.9 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -784,7 +784,12 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
 
           const startMs = c.start_time ? Date.parse(c.start_time) : 0;
           const alreadyStarted = !startMs || Number.isNaN(startMs) || startMs <= nowMs - 3600000;
-          const silentStop = Boolean(eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
+          const accountBlockedFromDelivery = Boolean(
+            statusCode !== 1 ||
+            (spendCapLeft !== null && spendCapLeft <= 0) ||
+            (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= 0)
+          );
+          const silentStop = Boolean(!accountBlockedFromDelivery && eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
           const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
           const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
           const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
@@ -1180,7 +1185,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11.1.8 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11.1.9 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1301,7 +1306,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V11.1.8 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V11.1.9 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
