@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V10.3</title>
+  <title>Social Manager — V11</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V10.3: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V11: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V10.3 Feature #1: 1-Click Meta Deep Links */
+    /* V11 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V10.3: Morning Summary Modal & Notification Settings */
+    /* V11: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V10.3: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V11: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V10.3: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V11: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V10.3: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V11: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1580,7 +1580,7 @@
       color: var(--text);
     }
     /* ============================================================
-       V10.3: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       V11: Strict RTL Alignment, Table-Like Rows & Zero Duplication
        ============================================================ */
     .apple-popover {
       direction: rtl;
@@ -1694,7 +1694,7 @@
     .review-row .acc-title-wrap { flex: 1; min-width: 0; }
     .review-btn { flex-shrink: 0; }
     /* ============================================================
-       V10.3: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
+       V11: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
        ============================================================ */
     .focus-bar {
       background: rgba(24, 24, 27, 0.88) !important;
@@ -1748,7 +1748,7 @@
     }
     .timer-big-time { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
     /* ============================================================
-       V10.3: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
+       V11: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
        ============================================================ */
     .scan-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -1785,6 +1785,81 @@
     @media (max-width: 640px) {
       .scan-row { flex-wrap: wrap; }
       .scan-link-select { max-width: 100%; width: 100%; }
+    }
+    /* ============================================================
+       V11: Architecture Switch + High-Visibility Alert Center
+       ============================================================ */
+    .today-switch-bar {
+      margin-bottom: 14px;
+    }
+    .today-switch-bar .seg-tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 4px;
+    }
+    .today-switch-bar .seg-btn {
+      text-align: center;
+      padding: 9px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* High-Visibility Critical Alerts Center */
+    .alert-center-card {
+      background: linear-gradient(180deg, rgba(255, 69, 58, 0.14) 0%, rgba(28, 28, 30, 0.96) 100%);
+      border: 1px solid rgba(255, 69, 58, 0.42);
+      border-right: 4px solid var(--danger);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(255, 69, 58, 0.12);
+    }
+    .alert-center-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .alert-center-title {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14.5px; font-weight: 800; color: #FF8A80;
+    }
+    .sev-tag {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .sev-tag.critical { background: var(--danger); color: #fff; }
+    .sev-tag.warning { background: var(--warn); color: #000; }
+    .alert-center-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 11px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 69, 58, 0.22);
+      margin-bottom: 7px;
+    }
+    .alert-center-row:last-child { margin-bottom: 0; }
+    .alert-center-row.is-warn {
+      border-color: rgba(255, 159, 10, 0.28);
+    }
+    .alert-pill {
+      background: rgba(255, 69, 58, 0.16);
+      border: 1px solid rgba(255, 69, 58, 0.42);
+      border-right: 3.5px solid var(--danger);
+      color: #FFD2CE;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .warn-pill {
+      background: rgba(255, 159, 10, 0.15);
+      border: 1px solid rgba(255, 159, 10, 0.38);
+      border-right: 3.5px solid var(--warn);
+      color: #FFE0A6;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -1841,7 +1916,7 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V10.3</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V11</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
@@ -1854,7 +1929,7 @@
       </div>
     </div>
 
-    <!-- V10.3: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V11: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -1884,7 +1959,7 @@
       </button>
     </div>
 
-    <!-- V10.3: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V11: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -1902,63 +1977,138 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <div class="today-grid">
-          <div class="today-col-main">
-        <!-- بطاقة المراجعة اليومية -->
-        <div class="card" id="dailyReviewCard">
-          <div class="card-header" style="margin-bottom:8px;">
-            <div>
-              <h2 class="card-title">Daily Check — الفحص اليومي <span class="badge badge-ok" id="reviewCountBadge">0 / 0</span></h2>
-              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">سجّل الفحص اليومي لكل حساب — يتجدد تلقائياً مع بداية كل يوم.</div>
+        <!-- V11: High-Visibility Critical Alerts Center -->
+        <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
+
+        <!-- V11: Clean Segmented Switch for Today Workspace -->
+        <div class="today-switch-bar">
+          <div class="seg-tabs" id="todaySubTabs">
+            <button type="button" class="seg-btn active" data-tsub="priority" onclick="setTodaySubTab('priority')">الأولويات <span class="badge badge-danger" id="priorityCount">0</span></button>
+            <button type="button" class="seg-btn" data-tsub="check" onclick="setTodaySubTab('check')">Daily Check</button>
+            <button type="button" class="seg-btn" data-tsub="tasks" onclick="setTodaySubTab('tasks')">المهام <span class="badge badge-blue" id="todayTasksBadge">0</span></button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: Priority -->
+        <div id="today-pane-priority">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">الأولويات (Priority)</h2>
+              <button type="button" class="btn btn-purple btn-xs edit-only" onclick="openWheelModal()">Smart Picker</button>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <div class="seg-tabs">
-                <button class="seg-btn active" id="revFilterPending" onclick="setReviewFilter('pending')">Pending</button>
-                <button class="seg-btn" id="revFilterAll" onclick="setReviewFilter('all')">الكل</button>
+            <div id="priorityList"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: Daily Check -->
+        <div id="today-pane-check" class="hidden">
+          <div class="card" id="dailyReviewCard">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div>
+                <h2 class="card-title">Daily Check — الفحص اليومي <span class="badge badge-ok" id="reviewCountBadge">0 / 0</span></h2>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">سجّل الفحص اليومي لكل حساب — يتجدد تلقائياً مع بداية كل يوم.</div>
               </div>
-              <button class="btn btn-purple btn-xs edit-only" onclick="openWheelModal()">Smart Picker</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <div class="seg-tabs">
+                  <button class="seg-btn active" id="revFilterPending" onclick="setReviewFilter('pending')">Pending</button>
+                  <button class="seg-btn" id="revFilterAll" onclick="setReviewFilter('all')">الكل</button>
+                </div>
+                <button class="btn btn-purple btn-xs edit-only" onclick="openWheelModal()">Smart Picker</button>
+              </div>
             </div>
+            <div class="progress-track"><div class="progress-fill" id="reviewProgressBar" style="width:0%; background:var(--accent);"></div></div>
+            <div class="review-grid" id="dailyReviewGrid"></div>
           </div>
-          <div class="progress-track"><div class="progress-fill" id="reviewProgressBar" style="width:0%; background:var(--accent);"></div></div>
-          <div class="review-grid" id="dailyReviewGrid"></div>
         </div>
 
-        <!-- أولويات اليوم -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">الأولويات (Priority)</h2>
-            <span class="badge badge-muted" id="priorityCount">0</span>
+        <!-- VIEW 3: Unified Tasks Hub (Quick Tasks + Account Tasks + Add Task) -->
+        <div id="today-pane-tasks" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <div class="seg-tabs" id="tasksHubSubTabs">
+              <button type="button" class="seg-btn active" data-tk="account" onclick="setTasksHubTab('account')">مهام الحسابات</button>
+              <button type="button" class="seg-btn edit-only" data-tk="side" onclick="setTasksHubTab('side')">المهام الجانبية</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm edit-only" onclick="toggleAddTaskCard()">+ مهمة جديدة</button>
           </div>
-          <div id="priorityList"></div>
-        </div>
 
+          <!-- Inline Add Task Form (toggled on demand) -->
+          <div id="sub-acc-add-task" class="card hidden edit-only">
+            <div class="card-header">
+              <h2 class="card-title">إضافة نشاط / مهمة جديدة</h2>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="toggleAddTaskCard(false)">✕</button>
+            </div>
+            <form id="taskForm" onsubmit="submitTask(event)">
+              <div class="form-grid">
+                <div class="field"><label>الحساب *</label><select id="tAccount" required></select></div>
+                <div class="field"><label>التاريخ</label><input type="date" id="tDate" required /></div>
+                <div class="field">
+                  <label>نوع النشاط *</label>
+                  <select id="tType" onchange="onTaskTypeChange()" required>
+                    <option value="نشر بوست">نشر بوست</option>
+                    <option value="ستوريهات">ستوريهات</option>
+                    <option value="تصوير">تصوير</option>
+                    <option value="مونتاج">مونتاج</option>
+                    <option value="تصميم">تصميم</option>
+                    <option value="إعلانات ممولة">إعلانات ممولة</option>
+                    <option value="مالية/تحصيل">مالية/تحصيل</option>
+                    <option value="نشاط آخر">نشاط آخر</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="otherActivityWrap"><label>اسم النشاط الآخر *</label><input type="text" id="tOtherType" /></div>
+                <div class="field full hidden" id="storyScheduleTaskWrap">
+                  <label>القصص مجدولة حتى تاريخ</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="date" id="tStoryUntil" style="flex:1; min-width:170px;" />
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="fillTaskStoryDays(0)">اليوم</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="fillTaskStoryDays(7)">+7 أيام</button>
+                    <button type="button" class="btn btn-purple btn-sm" onclick="fillTaskStoryDays(10)">+10 أيام</button>
+                  </div>
+                </div>
+                <div class="field"><label>الأولوية</label><select id="tPriority"><option value="عاجل">عاجل</option><option value="متوسط" selected>متوسط</option><option value="عادي">عادي</option></select></div>
+                <div class="field"><label>الحالة</label><select id="tStatus"><option value="جديد">جديد</option><option value="قيد التنفيذ">قيد التنفيذ</option><option value="تم">تم</option></select></div>
+                <div class="field full"><label>تفاصيل المهمة *</label><textarea id="tDetails" rows="3" required></textarea></div>
+                <div class="field full"><label class="checkbox-row"><input type="checkbox" id="tUpdatePublish" /><span>تحديث «آخر تاريخ نشر» للحساب بنفس التاريخ</span></label></div>
+              </div>
+              <div style="margin-top:14px;"><button type="submit" class="btn btn-primary" style="width:100%;">حفظ المهمة</button></div>
+            </form>
           </div>
-          <div class="today-col-side">
-        <!-- V7: قائمة المهام الجانبية (بره الأكونتات) -->
-      <div class="card edit-only" id="homeSideTasksCard">
-        <div class="card-header" style="margin-bottom:8px;">
-          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <h2 class="card-title">المهام الجانبية (Quick Tasks)</h2>
-            <span class="badge badge-warn" id="homeSideStarBadge">★ 0 / 3</span>
-          </div>
-          <button type="button" class="btn btn-secondary btn-xs" onclick="openSideTasksTab()">عرض الكل (<span id="homeSideOpenCount">0</span>)</button>
-        </div>
-        <form class="side-add-bar" onsubmit="submitSideTask(event, 'home')">
-          <input type="text" id="sideInputHome" placeholder="أضف مهمة سريعة واضغط Enter..." />
-          <button type="button" class="icon-btn" id="sideStarHomeBtn" title="تمييز ضمن أهم 3 للنهاردة" onclick="toggleSideAddStar('home')">☆</button>
-          <button type="submit" class="btn btn-primary btn-sm">+ إضافة</button>
-        </form>
-        <div id="homeSideTasksList" class="side-list"></div>
-      </div>
 
-      <!-- أحدث المهام المفتوحة -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">المهام المفتوحة (Open Tasks)</h2>
-            <button class="btn btn-primary btn-sm edit-only" onclick="openAddTaskTab()">+ نشاط جديد</button>
+          <!-- Account Tasks Card -->
+          <div id="sub-acc-tasks" class="card">
+            <div class="card-header">
+              <h2 class="card-title">مهام الحسابات</h2>
+              <div class="seg-tabs" id="taskFilterTabs">
+                <button class="seg-btn active" onclick="setTaskListFilter('open', this)">المفتوحة</button>
+                <button class="seg-btn" onclick="setTaskListFilter('done', this)">المكتملة</button>
+                <button class="seg-btn" onclick="setTaskListFilter('all', this)">الكل</button>
+              </div>
+            </div>
+            <div id="allTasksList"></div>
+            <div id="homeOpenTasks" class="hidden"></div>
           </div>
-          <div id="homeOpenTasks"></div>
-        </div>
+
+          <!-- Quick / Side Tasks Card -->
+          <div id="sub-acc-side-tasks" class="card hidden edit-only">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <h2 class="card-title">المهام الجانبية (Quick Tasks)</h2>
+                <span class="badge badge-warn" id="fullSideStarBadge">★ 0 / 3</span>
+              </div>
+              <button type="button" id="btnClearDoneSide" class="btn btn-danger btn-xs hidden" onclick="clearDoneSideTasks()">حذف المكتمل</button>
+            </div>
+            <form class="side-add-bar" onsubmit="submitSideTask(event, 'full')">
+              <input type="text" id="sideInputFull" placeholder="أضف مهمة جانبية سريعة..." />
+              <button type="button" class="icon-btn" id="sideStarFullBtn" title="تمييز ضمن أهم 3" onclick="toggleSideAddStar('full')">☆</button>
+              <button type="submit" class="btn btn-primary btn-sm">+ إضافة</button>
+            </form>
+            <div class="chips" id="sideFilterChips" style="margin-bottom:10px;">
+              <button type="button" class="chip active" onclick="setSideFilter('open', this)">المفتوحة</button>
+              <button type="button" class="chip" onclick="setSideFilter('starred', this)">★ أهم 3</button>
+              <button type="button" class="chip" onclick="setSideFilter('overdue', this)">مؤجلة</button>
+              <button type="button" class="chip" onclick="setSideFilter('done', this)">المكتملة</button>
+              <button type="button" class="chip" onclick="setSideFilter('all', this)">الكل</button>
+            </div>
+            <div id="fullSideTasksList" class="side-list"></div>
           </div>
         </div>
       </section>
@@ -2020,116 +2170,39 @@
 
       <!-- ================= TAB 4: الأكونتات والمهام ================= -->
       <section id="tab-accounts" class="hidden">
-        <div class="card" style="padding:12px;">
+        <div class="card" style="padding:14px;">
           <div class="card-header" style="margin-bottom:10px;">
-            <div class="seg-tabs" id="accSubTabs">
-              <button class="seg-btn active" data-sub="list" onclick="setAccSubTab('list')">📁 الأكونتات</button>
-              <button class="seg-btn" data-sub="tasks" onclick="setAccSubTab('tasks')">📋 مهام الأكونتات</button>
-            <button class="seg-btn edit-only" data-sub="side-tasks" onclick="setAccSubTab('side-tasks')">📝 مهام جانبية</button>
-              <button class="seg-btn edit-only" data-sub="add-task" onclick="setAccSubTab('add-task')">➕ إضافة نشاط</button>
+            <h2 class="card-title">الحسابات (Accounts)</h2>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <div class="seg-tabs" title="تبديل شكل العرض">
+                <button type="button" class="seg-btn active" id="btnAccViewCompact" onclick="setAccViewMode('compact')">مختصر</button>
+                <button type="button" class="seg-btn" id="btnAccViewDetailed" onclick="setAccViewMode('detailed')">تفصيلي</button>
+              </div>
+              <button class="btn btn-primary btn-sm edit-only" onclick="openAccountModal('', 'edit')">+ حساب</button>
             </div>
-            <button class="btn btn-primary btn-sm edit-only" onclick="openAccountModal('', 'edit')">+ أكونت جديد</button>
           </div>
-
           <div id="sub-acc-controls">
             <div class="acc-toolbar-row">
-            <input type="text" id="accSearch" placeholder="🔍 ابحث باسم الصفحة أو حساب إنستجرام..." oninput="renderAccounts()" />
-            <div class="seg-tabs" title="تبديل شكل عرض الأكونتات">
-              <button type="button" class="seg-btn active" id="btnAccViewDetailed" onclick="setAccViewMode('detailed')">📋 تفصيلي</button>
-              <button type="button" class="seg-btn" id="btnAccViewCompact" onclick="setAccViewMode('compact')">⚡ مختصر</button>
+              <input type="text" id="accSearch" placeholder="بحث باسم الصفحة أو حساب إنستجرام..." oninput="renderAccounts()" />
             </div>
-          </div>
             <div class="chips" id="accFilterChips">
               <button class="chip active" onclick="setAccFilter('all', this)">الكل</button>
               <button class="chip" onclick="setAccFilter('unreviewed', this)">Pending Check</button>
-              <button class="chip" onclick="setAccFilter('reviewed', this)">✅ تمت مراجعته</button>
-              <button class="chip" onclick="setAccFilter('ad-issues', this)">🚨 تنبيهات إعلانات</button>
-              <button class="chip" onclick="setAccFilter('overdue', this)">🔴 متأخر نشر</button>
+              <button class="chip" onclick="setAccFilter('reviewed', this)">Checked</button>
+              <button class="chip" onclick="setAccFilter('ad-issues', this)">Ads Alerts</button>
+              <button class="chip" onclick="setAccFilter('overdue', this)">Overdue</button>
             </div>
           </div>
         </div>
 
         <div id="sub-acc-list" class="cards-grid"></div>
-
-        <div id="sub-acc-tasks" class="card hidden">
-          <div class="card-header">
-            <h2 class="card-title">📋 سجل المهام اليومية</h2>
-            <div class="seg-tabs" id="taskFilterTabs">
-              <button class="seg-btn active" onclick="setTaskListFilter('open', this)">المفتوحة</button>
-              <button class="seg-btn" onclick="setTaskListFilter('done', this)">المكتملة</button>
-              <button class="seg-btn" onclick="setTaskListFilter('all', this)">الكل</button>
-            </div>
-          </div>
-          <div id="allTasksList"></div>
-        </div>
-
-        <div id="sub-acc-side-tasks" class="card hidden edit-only">
-        <div class="card-header" style="margin-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <h2 class="card-title">المهام الجانبية (Quick Tasks) (بره الأكونتات)</h2>
-            <span class="badge badge-warn" id="fullSideStarBadge">★ 0 / 3</span>
-          </div>
-          <button type="button" id="btnClearDoneSide" class="btn btn-danger btn-xs hidden" onclick="clearDoneSideTasks()">🧹 حذف المكتمل</button>
-        </div>
-        <form class="side-add-bar" onsubmit="submitSideTask(event, 'full')">
-          <input type="text" id="sideInputFull" placeholder="أضف مهمة جانبية جديدة (مكالمة، مشوار، ترتيب...)..." />
-          <button type="button" class="icon-btn" id="sideStarFullBtn" title="تمييز ضمن أهم 3 للنهاردة" onclick="toggleSideAddStar('full')">☆</button>
-          <button type="submit" class="btn btn-primary btn-sm">+ إضافة</button>
-        </form>
-        <div class="chips" id="sideFilterChips" style="margin-bottom:10px;">
-          <button type="button" class="chip active" onclick="setSideFilter('open', this)">المفتوحة</button>
-          <button type="button" class="chip" onclick="setSideFilter('starred', this)">★ أهم 3</button>
-          <button type="button" class="chip" onclick="setSideFilter('overdue', this)">مؤجلة</button>
-          <button type="button" class="chip" onclick="setSideFilter('done', this)">المكتملة</button>
-          <button type="button" class="chip" onclick="setSideFilter('all', this)">الكل</button>
-        </div>
-        <div id="fullSideTasksList" class="side-list"></div>
-      </div>
-
-      <div id="sub-acc-add-task" class="card hidden">
-          <div class="card-header"><h2 class="card-title">➕ إضافة نشاط يومي</h2></div>
-          <form id="taskForm" onsubmit="submitTask(event)">
-            <div class="form-grid">
-              <div class="field"><label>الصفحة / الأكونت *</label><select id="tAccount" required></select></div>
-              <div class="field"><label>التاريخ</label><input type="date" id="tDate" required /></div>
-              <div class="field">
-                <label>نوع النشاط *</label>
-                <select id="tType" onchange="onTaskTypeChange()" required>
-                  <option value="نشر بوست">نشر بوست</option>
-                  <option value="ستوريهات">ستوريهات</option>
-                  <option value="تصوير">تصوير</option>
-                  <option value="مونتاج">مونتاج</option>
-                  <option value="تصميم">تصميم</option>
-                  <option value="إعلانات ممولة">إعلانات ممولة</option>
-                  <option value="مالية/تحصيل">مالية/تحصيل</option>
-                  <option value="نشاط آخر">نشاط آخر</option>
-                </select>
-              </div>
-              <div class="field hidden" id="otherActivityWrap"><label>اكتب اسم النشاط الآخر *</label><input type="text" id="tOtherType" /></div>
-              <div class="field full hidden" id="storyScheduleTaskWrap">
-                <label>📱 الاستوري مجدولة حتى تاريخ</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <input type="date" id="tStoryUntil" style="flex:1; min-width:170px;" />
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="fillTaskStoryDays(0)">اليوم</button>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="fillTaskStoryDays(7)">+7 أيام</button>
-                  <button type="button" class="btn btn-purple btn-sm" onclick="fillTaskStoryDays(10)">+10 أيام</button>
-                </div>
-              </div>
-              <div class="field"><label>الأولوية</label><select id="tPriority"><option value="عاجل">عاجل</option><option value="متوسط" selected>متوسط</option><option value="عادي">عادي</option></select></div>
-              <div class="field"><label>الحالة</label><select id="tStatus"><option value="جديد">جديد</option><option value="قيد التنفيذ">قيد التنفيذ</option><option value="تم">تم</option></select></div>
-              <div class="field full"><label>تفاصيل المهمة *</label><textarea id="tDetails" rows="3" required></textarea></div>
-              <div class="field full"><label class="checkbox-row"><input type="checkbox" id="tUpdatePublish" /><span>تحديث «آخر تاريخ نشر» للصفحة بنفس التاريخ</span></label></div>
-            </div>
-            <div style="margin-top:14px;"><button type="submit" class="btn btn-primary" style="width:100%;">💾 حفظ النشاط</button></div>
-          </form>
-        </div>
       </section>
 
       <!-- ================= TAB 5: الإعدادات ================= -->
       <section id="tab-settings" class="hidden">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">👤 حسابك وتثبيت التطبيق</h2>
+            <h2 class="card-title">Account & App</h2>
             <span class="badge badge-ok" id="userEmailBadge">—</span>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2139,9 +2212,9 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">👁️ رابط القراءة فقط (بدون تعديل وبدون ماليات)</h2></div>
+          <div class="card-header"><h2 class="card-title">Read-Only Share Link</h2></div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            شارك هذا الرابط لمتابعة حالة الصفحات والاستوريهات وتقارير الحملات لايف بدون تعديل ومع إخفاء «فلوس ليا / فلوس عليا».
+            شارك هذا الرابط لمتابعة حالة الصفحات والاستوريهات وتقارير الحملات لايف بدون تعديل ومع إخفاء «المستحقات / الالتزامات».
           </p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <input type="text" id="shareLinkInput" dir="ltr" readonly placeholder="اضغط «توليد رابط» لإنشاء رابط قراءة فقط..." style="flex:1; min-width:200px;" />
@@ -2155,7 +2228,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🔔 الإشعارات والتنبيهات التلقائية (الساعة 9 صباحاً + طوارئ)</h2>
+            <h2 class="card-title">Notifications & Alerts</h2>
             <span class="badge badge-ok" id="pushDevicesBadge">0 جهاز مفعّل</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 11px;">
@@ -2167,7 +2240,7 @@
             <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
               <label class="checkbox-row" style="margin:0;">
                 <input type="checkbox" id="chkMorningPush" checked onchange="saveNotificationPrefs(true)" />
-                <span><strong>🔔 إشعار ملخص الصبح الساعة 9 على الجهاز</strong></span>
+                <span><strong>🔔 إشعار Daily Brief الساعة 9 على الجهاز</strong></span>
               </label>
               <label class="checkbox-row" style="margin:0;">
                 <input type="checkbox" id="chkEmergencyPush" checked onchange="saveNotificationPrefs(true)" />
@@ -2224,7 +2297,7 @@
           </div>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkSettingsAutoWheel" checked onchange="setAutoWheelAfterReview(this.checked)" />
-            <span>🎡 فتح العجلة تلقائياً بعد الضغط على «مراجعة اليوم» (على آخر قسم كنت واقف عليه)</span>
+            <span>🎡 فتح Smart Picker تلقائياً بعد الضغط على «مراجعة اليوم» (على آخر قسم كنت واقف عليه)</span>
           </label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-warn btn-sm" onclick="confirmResetReviews()">Reset Daily Check</button>
@@ -2240,7 +2313,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V10.3</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -2267,7 +2340,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V10.3</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -2477,7 +2550,7 @@
       </div>
       <div class="wheel-opts-row">
         <label class="wheel-opt-lbl"><input type="checkbox" id="chkWheelSkipRev" checked onchange="setWheelSkipReviewed(this.checked)" /><span>تخطي اللي اتراجع اليوم</span></label>
-        <label class="wheel-opt-lbl"><input type="checkbox" id="chkWheelAutoOpen" checked onchange="setAutoWheelAfterReview(this.checked)" /><span>فتح العجلة بعد «مراجعة اليوم»</span></label>
+        <label class="wheel-opt-lbl"><input type="checkbox" id="chkWheelAutoOpen" checked onchange="setAutoWheelAfterReview(this.checked)" /><span>فتح Smart Picker بعد «مراجعة اليوم»</span></label>
       </div>
       <div id="wheelCountHint" class="wheel-count-hint"></div>
       <div id="wheelEmptyMsg" class="hidden" style="color:var(--muted); padding:18px 10px;">
@@ -2728,7 +2801,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V10.3) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2745,7 +2818,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V10.3) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V11) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -2902,7 +2975,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V10.3: Apple Frosted Popover Menus Engine ======
+    // ====== V11: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3032,7 +3105,7 @@
       const norm = normalizeFundsDigits(raw);
       const low = norm.toLowerCase();
       const balRe = /(available|balance|prepaid|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق|مدفوع|محفظة|أموال|بقيمة)/i;
-      const cardRe = /(\*(1,)|•(2,)|·(2,)|xxxx|\bvisa\b|\bmaster\s*card\b|\bamex\b|\bdiscover\b|\bpaypal\b|\bending\b|فيزا|ماستر|بطاقة|تنتهي)/i;
+      const cardRe = /(\*{1,}|•{2,}|·{2,}|xxxx|\bvisa\b|\bmaster\s*card\b|\bamex\b|\bdiscover\b|\bpaypal\b|\bending\b|فيزا|ماستر|بطاقة|تنتهي)/i;
       const hasBal = balRe.test(low);
       res.hasBalanceKeyword = hasBal;
       const hasCard = cardRe.test(low);
@@ -3047,7 +3120,7 @@
 
       const cleaned = norm
         .replace(/(?:\*+|•+|·+|xxxx)\s*\d+/gi, ' ')
-        .replace(/\b\d(1, 2)\s*\/\s*\d(2, 4)\b/g, ' ');
+        .replace(/\b\d{1,2}\s*\/\s*\d{2,4}\b/g, ' ');
 
       const parenMatches = cleaned.match(/\(([^)]+)\)/g) || [];
       for (let pi = 0; pi < parenMatches.length; pi++) {
@@ -3213,7 +3286,7 @@
     }
 
     function hasAnyOpenModal() {
-      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal'];
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal'];
       return ids.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -3259,7 +3332,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V10.3: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V11: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3473,15 +3546,42 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function openAddTaskTab() { switchTab('accounts'); setAccSubTab('add-task'); }
+    let TODAY_SUBTAB = 'priority';
+    let TASKS_HUB_TAB = 'account';
+
+    function setTodaySubTab(sub) {
+      TODAY_SUBTAB = sub || 'priority';
+      document.querySelectorAll('#todaySubTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tsub === TODAY_SUBTAB));
+      ['priority', 'check', 'tasks'].forEach(k => {
+        const el = document.getElementById('today-pane-' + k);
+        if (el) el.classList.toggle('hidden', k !== TODAY_SUBTAB);
+      });
+    }
+    function setTasksHubTab(tab) {
+      TASKS_HUB_TAB = (tab === 'side') ? 'side' : 'account';
+      document.querySelectorAll('#tasksHubSubTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tk === TASKS_HUB_TAB));
+      const accPane = document.getElementById('sub-acc-tasks');
+      const sidePane = document.getElementById('sub-acc-side-tasks');
+      if (accPane) accPane.classList.toggle('hidden', TASKS_HUB_TAB !== 'account');
+      if (sidePane) sidePane.classList.toggle('hidden', TASKS_HUB_TAB !== 'side');
+    }
+    function toggleAddTaskCard(forceState) {
+      const box = document.getElementById('sub-acc-add-task');
+      if (!box) return;
+      const show = (typeof forceState === 'boolean') ? forceState : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      if (show) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function openAddTaskTab() {
+      switchTab('today');
+      setTodaySubTab('tasks');
+      toggleAddTaskCard(true);
+    }
     function setAccSubTab(sub) {
-      ACC_SUBTAB = sub;
-      document.querySelectorAll('#accSubTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
-      document.getElementById('sub-acc-controls').classList.toggle('hidden', sub !== 'list');
-      document.getElementById('sub-acc-list').classList.toggle('hidden', sub !== 'list');
-      document.getElementById('sub-acc-tasks').classList.toggle('hidden', sub !== 'tasks');
-      const stPane = document.getElementById('sub-acc-side-tasks'); if (stPane) stPane.classList.toggle('hidden', sub !== 'side-tasks');
-      document.getElementById('sub-acc-add-task').classList.toggle('hidden', sub !== 'add-task');
+      if (sub === 'tasks') { switchTab('today'); setTodaySubTab('tasks'); setTasksHubTab('account'); }
+      else if (sub === 'side-tasks') { switchTab('today'); setTodaySubTab('tasks'); setTasksHubTab('side'); }
+      else if (sub === 'add-task') { openAddTaskTab(); }
+      else { switchTab('accounts'); }
     }
 
     function renderAll() {
@@ -3493,7 +3593,7 @@
       const expBan = document.getElementById('tokenExpiredBanner');
       if (expBan && !IS_READONLY) expBan.classList.toggle('hidden', !isTokExp);
       const td = document.getElementById('tDate'); if (td && !td.value) td.value = APP_DATA.today;
-      renderKPIs(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
+      renderKPIs(); renderCriticalAlertsBanner(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
       renderContentHub(); renderAdsDashboard(); renderAccounts(); renderAllTasks();
       renderSideTasks();
       if (!IS_READONLY) syncWheelPrefCheckboxes();
@@ -3567,9 +3667,9 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V10.3: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V11: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
-    let ACC_VIEW_MODE = 'detailed';
+    let ACC_VIEW_MODE = 'compact';
 
     function loadAccViewMode() {
       try {
@@ -3667,9 +3767,12 @@
       const openTasksCount = (APP_DATA.tasks || []).filter(t => t.status !== 'تم').length;
 
       updateNavBadges(unreviewed, contentNeed, adAlerts, openTasksCount);
+      const tBadge = document.getElementById('todayTasksBadge');
+      const openSideCnt = IS_READONLY ? 0 : (APP_DATA.sideTasks || []).filter(s => !s.isDone).length;
+      if (tBadge) tBadge.textContent = String(openTasksCount + openSideCnt);
 
       document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi clickable ${reviewed === total && total > 0 ? 'ok' : 'accent'}" onclick="document.getElementById('dailyReviewCard').scrollIntoView({behavior:'smooth'})">
+        <div class="kpi clickable ${reviewed === total && total > 0 ? 'ok' : 'accent'}" onclick="setTodaySubTab('check')">
           <div class="kpi-label"><span class="status-dot ${reviewed === total && total > 0 ? 'ok' : 'muted'}"></span> Daily Check</div>
           <div class="kpi-val">${reviewed} / ${total}</div>
           <div class="kpi-sub">${unreviewed > 0 ? 'متبقي ' + unreviewed + ' حساب' : (total > 0 ? 'مكتمل اليوم' : 'لا توجد حسابات')}</div>
@@ -3735,6 +3838,108 @@
       }).join('');
     }
 
+    function collectCriticalAlerts() {
+      const list = [];
+      if (!IS_READONLY && APP_DATA.settings && APP_DATA.settings.fb_token_status === 'expired') {
+        list.push({ level: 'critical', title: 'Meta Access Token منتهي الصلاحية', detail: 'المزامنة التلقائية متوقفة — جدّد التوكن من الإعدادات.', action: "switchTab('settings')", actionLabel: 'تجديد التوكن' });
+      }
+      (APP_DATA.accounts || []).forEach(a => {
+        if (!isTrackAds(a)) return;
+        const als = getAlerts(a);
+        als.forEach(al => {
+          list.push({
+            level: al.level === 'danger' ? 'critical' : 'warning',
+            title: `${a.name} — ${al.title || al.text}`,
+            detail: al.detail || al.text || '',
+            action: `openCampaignsModal('${a.id}')`,
+            actionLabel: 'فتح الحملات'
+          });
+        });
+        if (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 0) {
+          list.push({
+            level: 'critical',
+            title: `${a.name} — رصيد الإعلانات نفد (0 EGP)`,
+            detail: 'الحملات معرّضة للتوقف الفوري — يحتاج شحن.',
+            action: IS_READONLY ? `openAccountModal('${a.id}','summary')` : `promptRecharge('${a.id}')`,
+            actionLabel: IS_READONLY ? 'عرض' : 'Top-up'
+          });
+        }
+      });
+      return list;
+    }
+
+    function renderCriticalAlertsBanner() {
+      const box = document.getElementById('criticalAlertsBanner');
+      if (!box) return;
+      const items = collectCriticalAlerts();
+      if (!items.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const critCount = items.filter(x => x.level === 'critical').length;
+      const topItems = items.slice(0, 4);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="alert-center-head">
+          <div class="alert-center-title">
+            <span class="sev-tag ${critCount > 0 ? 'critical' : 'warning'}">${critCount > 0 ? 'CRITICAL' : 'WARNING'}</span>
+            <span>تحذيرات نشطة (${items.length})</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${!IS_READONLY ? `<button type="button" class="btn btn-danger btn-xs" onclick="notifyCriticalAlertsOnDevice(true)">إرسال كإشعار</button>` : ''}
+            <button type="button" class="btn btn-secondary btn-xs" onclick="switchTab('ads')">كل الإعلانات</button>
+          </div>
+        </div>
+        ${topItems.map(it => `<div class="alert-center-row ${it.level === 'warning' ? 'is-warn' : ''}">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13px; font-weight:800; color:var(--text);">${esc(it.title)}</div>
+            ${it.detail ? `<div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(it.detail)}</div>` : ''}
+          </div>
+          <button type="button" class="btn ${it.level === 'critical' ? 'btn-danger' : 'btn-warn'} btn-xs" onclick="${it.action}">${esc(it.actionLabel)}</button>
+        </div>`).join('')}
+        ${items.length > 4 ? `<div style="font-size:11.5px; color:var(--muted); margin-top:6px; text-align:center;">+ ${items.length - 4} تحذيرات إضافية في تبويب الإعلانات</div>` : ''}`;
+    }
+
+    async function notifyCriticalAlertsOnDevice(manualTrigger) {
+      if (IS_READONLY) return;
+      const s = APP_DATA.settings || {};
+      if (!manualTrigger && s.emergency_push_enabled === false) return;
+      const items = collectCriticalAlerts();
+      const crits = items.filter(x => x.level === 'critical');
+      const pool = crits.length ? crits : items;
+      if (!pool.length) {
+        if (manualTrigger) showToast('لا توجد تحذيرات نشطة حالياً.');
+        return;
+      }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        if (manualTrigger) showToast('المتصفح لا يدعم الإشعارات.');
+        return;
+      }
+      let perm = Notification.permission;
+      if (perm !== 'granted' && manualTrigger) perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        if (manualTrigger) showToast('اسمح بالإشعارات من المتصفح أولاً.');
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const body = pool.length === 1 ? pool[0].title : `${pool[0].title} (+${pool.length - 1} تحذيرات أخرى)`;
+        await reg.showNotification(`تحذيرات عاجلة (${pool.length}) — Social Manager`, {
+          body,
+          icon: './icon-192.png',
+          badge: './icon-192.png',
+          dir: 'rtl',
+          lang: 'ar',
+          tag: 'smm-live-alerts',
+          renotify: true,
+          requireInteraction: true,
+          data: { target: 'ads', url: './?open=ads' }
+        });
+        if (manualTrigger) showToast('تم إرسال التحذيرات كإشعار على جهازك.');
+      } catch (e) {}
+    }
+
     function renderPriorityList() {
       const items = [];
       APP_DATA.accounts.forEach(a => {
@@ -3747,7 +3952,7 @@
           items.push({ rank: a.adDaysLeft <= 0 ? 1.5 : 2.5, level: a.adDaysLeft <= 0 ? 'danger' : 'warn', acc: a, title: `💳 ${esc(a.name)} — ${formatDaysAr(a.adDaysLeft)}`, sub: `المتبقي للعميل: ${a.currentAdBalance.toLocaleString()} ج.م`, accId: a.id, kind: 'recharge' });
         }
         if (isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a))) {
-          const msg = a.fbLiveStoriesCount === 0 ? 'مفيش ستوري لايف على فيسبوك الآن' : a.storyAutoStatus;
+          const msg = a.fbLiveStoriesCount === 0 ? 'لا توجد قصة مباشرة على فيسبوك الآن' : a.storyAutoStatus;
           items.push({ rank: 3, level: 'danger', acc: a, title: `📱 ${esc(a.name)} — ${esc(msg)}`, sub: a.storyScheduledUntil ? `جدولة يدوية حتى: ${a.storyScheduledUntil}` : 'غير مجدول', accId: a.id, kind: 'story' });
         }
         if (isTrackPosts(a) && a.status === 'متأخر - انشر فوراً') {
@@ -4479,7 +4684,7 @@
       if (!wrap) return;
       const list = getWaFilteredAccounts();
       if (!list.length) {
-        wrap.innerHTML = `<div style="color:var(--muted); font-size:12.5px; text-align:center; padding:16px;">${APP_DATA.accounts.length ? 'مفيش أكونت مطابق للبحث.' : 'لا توجد أكونتات مضافة بعد.'}</div>`;
+        wrap.innerHTML = `<div style="color:var(--muted); font-size:12.5px; text-align:center; padding:16px;">${APP_DATA.accounts.length ? 'لا يوجد حساب مطابق للبحث.' : 'لا توجد أكونتات مضافة بعد.'}</div>`;
         updateWaSummaryUI();
         return;
       }
@@ -4882,7 +5087,7 @@
       let list = APP_DATA.tasks;
       if (TASK_FILTER === 'open') list = list.filter(t => t.status !== 'تم');
       else if (TASK_FILTER === 'done') list = list.filter(t => t.status === 'تم');
-      document.getElementById('allTasksList').innerHTML = list.length ? list.slice(0, 60).map(t => taskRowHTML(t)).join('') : `<div style="color:var(--muted); font-size:13px; text-align:center; padding:14px;">مفيش مهام في القسم ده.</div>`;
+      document.getElementById('allTasksList').innerHTML = list.length ? list.slice(0, 60).map(t => taskRowHTML(t)).join('') : `<div style="color:var(--muted); font-size:13px; text-align:center; padding:14px;">لا توجد مهام في هذا القسم.</div>`;
     }
     function taskRowHTML(t) {
       const label = (t.type === 'نشاط آخر' && t.otherType) ? t.otherType : t.type;
@@ -5000,7 +5205,7 @@
           </div>`;
 
         const linked = APP_DATA.tasks.filter(t => t.accountName === acc.name);
-        document.getElementById('accountTasksList').innerHTML = linked.length ? linked.slice(0, 10).map(t => taskRowHTML(t)).join('') : `<div style="font-size:12px; color:var(--muted);">مفيش مهام مسجلة.</div>`;
+        document.getElementById('accountTasksList').innerHTML = linked.length ? linked.slice(0, 10).map(t => taskRowHTML(t)).join('') : `<div style="font-size:12px; color:var(--muted);">لا توجد مهام مسجلة.</div>`;
       }
 
       if (!IS_READONLY) {
@@ -5141,7 +5346,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V10.3: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V11: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -5322,7 +5527,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V10.3', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -5447,7 +5652,7 @@
       }
 
       if (!d.adIssues.length && !d.storiesNeed.length && !d.publishNeed.length && !d.openTasks.length && !d.starredSide.length) {
-        parts.push(`<div class="morning-sec m-accent" style="text-align:center; color:#86efac; font-weight:700; padding:18px;">🎉 كل حساباتك تمام ومفيش أي تنبيهات النهاردة!</div>`);
+        parts.push(`<div class="morning-sec m-accent" style="text-align:center; color:#86efac; font-weight:700; padding:18px;">🎉 كل حساباتك تمام ولا توجد تنبيهات النهاردة!</div>`);
       }
 
       document.getElementById('morningModalBody').innerHTML = parts.join('');
@@ -5461,7 +5666,7 @@
     function copyMorningDigestText() {
       const d = computeMorningDigest();
       const lines = [
-        `☀️ *ملخص الصبح — ${d.today}*`,
+        `☀️ *Daily Brief — ${d.today}*`,
         `🚨 إعلانات: ${d.adIssues.length} | 📱 ستوري: ${d.storiesNeed.length} | 📝 نشر: ${d.publishNeed.length} | 📌 مهام: ${d.openTasks.length}`
       ];
       if (d.adIssues.length) {
@@ -5484,7 +5689,7 @@
         lines.push('', `📌 *المهام المفتوحة (${d.openTasks.length}):*`);
         d.openTasks.slice(0, 8).forEach(t => lines.push(`• [${t.priority}] *${t.accountName}:* ${t.details}`));
       }
-      copyTextSafe(lines.join('\n'), '📋 تم نسخ ملخص الصبح للواتساب!');
+      copyTextSafe(lines.join('\n'), '📋 تم نسخ Daily Brief للواتساب!');
     }
     async function upsertSettings(patch) {
       const { error } = await sb.from('user_settings').upsert({ user_id: CURRENT_USER.id, ...patch, updated_at: new Date().toISOString() });
@@ -5791,7 +5996,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V10.3: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V11: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -5833,7 +6038,7 @@
           }
 
           if (latestPub) {
-            // V10.3: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V11: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -6138,7 +6343,7 @@
       return out;
     }
 
-    // ====== V10.3: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
+    // ====== V11: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
     let SCAN_TAB = 'pages';
     let SCAN_PAGES = [];
     let SCAN_ADS = [];
@@ -6453,6 +6658,10 @@
 
         closeMetaScannerModal();
         await loadAllData();
+        SCAN_SEL_PAGES = new Set();
+        SCAN_SEL_ADS = new Set();
+        SCAN_PAGES.forEach(pg => { SCAN_PAGE_LINKS[pg.id] = findMatchingAccountId(pg.id, '', pg.name); });
+        SCAN_ADS.forEach(act => { SCAN_AD_LINKS[act.id] = findMatchingAccountId('', act.numId, act.name); });
         showToast(`Done: ${created} added, ${updated} linked.`);
       } catch (err) {
         setLoading(false);
@@ -6523,6 +6732,7 @@
         document.getElementById('tokenExpiredBanner').classList.add('hidden');
         await loadAllData();
         const errNote = postErrors.length ? ` | ⚠️ خطأ قراءة بوستات (${postErrors.length}): ${postErrors[0]}` : '';
+        if (totalAlerts > 0) notifyCriticalAlertsOnDevice(false);
         showToast(`Meta Sync complete: ${syncedPages} صفحة | 🟢 ${liveStoriesFound} ستوري لايف | 📸 ${igSynced} إنستجرام | 💳 ${adsSynced} إعلانات${totalFundsFound > 0 ? ' | 💰 رصيد Funds: ' + totalFundsFound : ''}${totalMatDeducted > 0 ? ' | 📦 خصم ماتريال: ' + totalMatDeducted : ''}${totalAlerts > 0 ? ' | 🚨 ' + totalAlerts + ' تنبيه' : ''}${errNote}`);
       } catch (err) { setLoading(false); showToast('خطأ في المزامنة: ' + err.message); }
     }
@@ -6639,7 +6849,7 @@
 
     function openJsonImportPreview(parsed) {
       if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.accounts)) {
-        showToast('⚠️ الملف ده مش نسخة احتياطية صالحة (مفيش قائمة accounts)');
+        showToast('⚠️ الملف ده مش نسخة احتياطية صالحة (لا توجد قائمة accounts)');
         return;
       }
       const accs = parsed.accounts.filter(a => a && String(a.name || '').trim());
@@ -6673,7 +6883,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V10.3</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -6885,7 +7095,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V10.3',
+          appVersion: 'V11',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
@@ -7287,11 +7497,11 @@
         const unrevCount = getWheelCandidates('unreviewed', true).length;
         if (emptyTxtEl) {
           if (isAutoAfterReview && WHEEL_SCOPE !== 'all' && totalInScopeAll > 0) {
-            emptyTxtEl.textContent = `🎉 عاااش! راجعت كل حسابات "${scopeLabel}" النهاردة.`;
+            emptyTxtEl.textContent = `🎉 ممتاز! راجعت كل حسابات "${scopeLabel}" النهاردة.`;
           } else if (WHEEL_SCOPE !== 'unreviewed' && getWheelSkipReviewed() && totalInScopeAll > 0) {
             emptyTxtEl.textContent = `🎉 كل حسابات "${scopeLabel}" (${totalInScopeAll}) تمت مراجعتها اليوم!`;
           } else {
-            emptyTxtEl.textContent = `مفيش حسابات في قسم "${scopeLabel}" حالياً.`;
+            emptyTxtEl.textContent = `لا توجد حسابات في قسم "${scopeLabel}" حالياً.`;
           }
         }
         if (emptyActsEl) {
@@ -7337,7 +7547,7 @@
           document.getElementById('wheelWinnerAvatar').innerHTML = avatarHTML(WHEEL_WINNER, 'lg');
           document.getElementById('wheelWinnerName').textContent = '🎉 ' + WHEEL_WINNER.name;
           const meta = [];
-          if (!WHEEL_WINNER.reviewedToday) meta.push('لسه متراجعش اليوم');
+          if (!WHEEL_WINNER.reviewedToday) meta.push('Pending Check اليوم');
           if (isTrackPosts(WHEEL_WINNER) && WHEEL_WINNER.status) meta.push('النشر: ' + WHEEL_WINNER.status);
           if (isTrackAds(WHEEL_WINNER) && alertCount(WHEEL_WINNER) > 0) meta.push('🚨 ' + alertCount(WHEEL_WINNER) + ' تنبيه إعلاني');
           document.getElementById('wheelWinnerMeta').textContent = meta.join(' • ') || 'جاهز تبدأ شغل عليه!';
@@ -7503,8 +7713,9 @@
     let FOCUS_INTERVAL = null;
 
     function openSideTasksTab() {
-      switchTab('accounts');
-      setAccSubTab('side-tasks');
+      switchTab('today');
+      setTodaySubTab('tasks');
+      setTasksHubTab('side');
     }
 
     function toggleSideAddStar(ctx) {
