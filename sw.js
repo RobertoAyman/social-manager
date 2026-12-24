@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smm-pwa-v11-1-7';
+const CACHE_NAME = 'smm-pwa-v11-1-8';
 const ASSETS = [
   './',
   './index.html',
