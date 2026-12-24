@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V11.1.9</title>
+  <title>Social Manager — V11.2</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V11.1.9: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V11.2: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V11.1.9 Feature #1: 1-Click Meta Deep Links */
+    /* V11.2 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V11.1.9: Morning Summary Modal & Notification Settings */
+    /* V11.2: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V11.1.9: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V11.2: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V11.1.9: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V11.2: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V11.1.9: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V11.2: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1580,7 +1580,7 @@
       color: var(--text);
     }
     /* ============================================================
-       V11.1.9: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       V11.2: Strict RTL Alignment, Table-Like Rows & Zero Duplication
        ============================================================ */
     .apple-popover {
       direction: rtl;
@@ -1694,7 +1694,7 @@
     .review-row .acc-title-wrap { flex: 1; min-width: 0; }
     .review-btn { flex-shrink: 0; }
     /* ============================================================
-       V11.1.9: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
+       V11.2: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
        ============================================================ */
     .focus-bar {
       background: rgba(24, 24, 27, 0.88) !important;
@@ -1748,7 +1748,7 @@
     }
     .timer-big-time { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
     /* ============================================================
-       V11.1.9: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
+       V11.2: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
        ============================================================ */
     .scan-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -1787,7 +1787,7 @@
       .scan-link-select { max-width: 100%; width: 100%; }
     }
     /* ============================================================
-       V11.1.9: Architecture Switch + High-Visibility Alert Center
+       V11.2: Architecture Switch + High-Visibility Alert Center
        ============================================================ */
     .today-switch-bar {
       margin-bottom: 14px;
@@ -1862,7 +1862,7 @@
       font-weight: 700;
     }
     /* ============================================================
-       V11.1.9: Radar Matrix, Command Palette, Leaderboard & Activity Log
+       V11.2: Radar Matrix, Command Palette, Leaderboard & Activity Log
        ============================================================ */
     .today-switch-bar .seg-tabs {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1968,7 +1968,7 @@
     .act-log-row:last-child { border-bottom: none; }
     .act-log-time { font-size: 10.5px; color: var(--muted); direction: ltr; white-space: nowrap; flex-shrink: 0; }
     /* ============================================================
-       V11.1.9: macOS-Style Sleek Dark Scrollbar (Global + Modals)
+       V11.2: macOS-Style Sleek Dark Scrollbar (Global + Modals)
        ============================================================ */
     * {
       scrollbar-width: thin;
@@ -1991,6 +1991,78 @@
     }
     *::-webkit-scrollbar-corner {
       background: transparent;
+    }
+    /* ============================================================
+       V11.2: Sleek Dark-Mode Animated Loader (Apple / Hybrid Pro)
+       ============================================================ */
+    .loader-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(5, 6, 10, 0.72) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      padding: 20px;
+    }
+    .loader-overlay.hidden { display: none !important; }
+    .loader-card {
+      position: relative;
+      min-width: min(320px, 88vw);
+      max-width: 400px;
+      padding: 24px 26px 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(28, 28, 32, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(10, 132, 255, 0.12) inset;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      text-align: center;
+    }
+    .loader-orbit {
+      position: relative; width: 56px; height: 56px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .loader-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.08);
+      border-top-color: var(--accent, #0A84FF);
+      border-right-color: rgba(10, 132, 255, 0.45);
+      animation: smmSpin 0.9s cubic-bezier(0.45, 0.1, 0.35, 0.9) infinite;
+    }
+    .loader-ring-inner {
+      position: absolute; inset: 9px; border-radius: 50%;
+      border: 2px solid transparent;
+      border-bottom-color: rgba(100, 181, 255, 0.85);
+      border-left-color: rgba(10, 132, 255, 0.25);
+      animation: smmSpinRev 1.35s linear infinite;
+    }
+    .loader-pulse {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent, #0A84FF);
+      box-shadow: 0 0 16px rgba(10, 132, 255, 0.85);
+      animation: smmPulse 1.5s ease-in-out infinite;
+    }
+    .loader-text {
+      font-size: 13.5px; font-weight: 800; color: var(--text, #F5F5F7);
+      line-height: 1.5; max-width: 100%; word-break: break-word;
+    }
+    .loader-bar {
+      width: 100%; height: 3px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); overflow: hidden;
+    }
+    .loader-bar-fill {
+      display: block; width: 42%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(10, 132, 255, 0.15), var(--accent, #0A84FF), rgba(100, 181, 255, 0.95));
+      animation: smmSweep 1.35s ease-in-out infinite;
+    }
+    @keyframes smmSpin { to { transform: rotate(360deg); } }
+    @keyframes smmSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes smmPulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    @keyframes smmSweep {
+      0% { transform: translateX(140%); }
+      50% { transform: translateX(-20%); }
+      100% { transform: translateX(-140%); }
     }
   </style>
 </head>
@@ -2047,7 +2119,7 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V11.1.9</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V11.2</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
@@ -2063,7 +2135,7 @@
       </div>
     </div>
 
-    <!-- V11.1.9: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V11.2: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -2093,7 +2165,7 @@
       </button>
     </div>
 
-    <!-- V11.1.9: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V11.2: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -2111,10 +2183,10 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V11.1.9: High-Visibility Critical Alerts Center -->
+        <!-- V11.2: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
 
-        <!-- V11.1.9: Clean Segmented Switch for Today Workspace -->
+        <!-- V11.2: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar">
           <div class="seg-tabs" id="todaySubTabs">
             <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
@@ -2476,7 +2548,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.1.9</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.2</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -2503,7 +2575,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.1.9</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.2</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -2967,7 +3039,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.1.9) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.2) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2984,7 +3056,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V11.1.9) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V11.2) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -3018,7 +3090,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.1.9) ================= -->
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.2) ================= -->
   <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeCommandPalette()">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
@@ -3030,7 +3102,17 @@
     </div>
   </div>
 
-  <div id="loader" class="loader-overlay hidden">⏳ جاري التحميل...</div>
+  <div id="loader" class="loader-overlay hidden" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-orbit" aria-hidden="true">
+        <span class="loader-ring"></span>
+        <span class="loader-ring-inner"></span>
+        <span class="loader-pulse"></span>
+      </div>
+      <div id="loaderText" class="loader-text">جاري التحميل...</div>
+      <div class="loader-bar" aria-hidden="true"><span class="loader-bar-fill"></span></div>
+    </div>
+  </div>
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -3092,9 +3174,15 @@
       d.setDate(d.getDate() + Math.round(Number(days) || 0));
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-    function setLoading(show, text) {
+    function setLoading(show, msg) {
       const el = document.getElementById('loader');
-      el.textContent = text || '⏳ جاري التحديث...';
+      if (!el) return;
+      const txtEl = document.getElementById('loaderText');
+      if (msg) {
+        const cleanMsg = String(msg).replace(/^[⏳🔄]+\s*/u, '').trim() || 'جاري التحميل...';
+        if (txtEl) txtEl.textContent = cleanMsg;
+        else el.textContent = cleanMsg;
+      }
       el.classList.toggle('hidden', !show);
     }
     function showToast(msg) {
@@ -3169,7 +3257,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V11.1.9: Apple Frosted Popover Menus Engine ======
+    // ====== V11.2: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3527,7 +3615,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V11.1.9: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V11.2: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3862,7 +3950,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V11.1.9: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V11.2: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'compact';
 
@@ -4164,7 +4252,7 @@
       } catch (e) {}
     }
 
-    // ====== V11.1.9: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
+    // ====== V11.2: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
     let RADAR_FILTER = 'all';
     let ADS_LB_VISIBLE = true;
 
@@ -4505,7 +4593,7 @@
 
       ctx.fillStyle = '#636366';
       ctx.font = '600 20px Cairo, sans-serif';
-      ctx.fillText('Generated by Social Manager V11.1.9', 1010, 1038);
+      ctx.fillText('Generated by Social Manager V11.2', 1010, 1038);
 
       const link = document.createElement('a');
       link.download = `report-${String(a.name || 'client').replace(/[^a-zA-Z0-9؀-ۿ]+/g, '-')}-${APP_DATA.today}.png`;
@@ -5990,7 +6078,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V11.1.9: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V11.2: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -6171,7 +6259,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.1.9', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.2', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -6640,7 +6728,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V11.1.9: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V11.2: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -6682,7 +6770,7 @@
           }
 
           if (latestPub) {
-            // V11.1.9: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V11.2: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -7030,7 +7118,7 @@
       return out;
     }
 
-    // ====== V11.1.9: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
+    // ====== V11.2: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
     let SCAN_TAB = 'pages';
     let SCAN_PAGES = [];
     let SCAN_ADS = [];
@@ -7577,7 +7665,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.1.9</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.2</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -7789,7 +7877,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V11.1.9',
+          appVersion: 'V11.2',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
