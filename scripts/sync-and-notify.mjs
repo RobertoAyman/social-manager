@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V11.1.5 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V11.1.8 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -603,10 +603,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
     const insFields = 'spend,reach,impressions,frequency,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions';
     const campFields = encodeURIComponent(
       'id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time,' +
-      'adsets.limit(25){id,name,effective_status,optimization_goal,destination_type,daily_budget,lifetime_budget,start_time,end_time,learning_stage_info},' +
-      `insights.date_preset(today).as(insights_today){${insFields}},` +
-      `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
-      `insights.date_preset(this_month).as(insights_month){${insFields}}`
+      'adsets.limit(20){id,effective_status,optimization_goal,destination_type,daily_budget,lifetime_budget,start_time,end_time,learning_stage_info}'
     );
     const adLevelFields = encodeURIComponent(
       'id,name,campaign_id,effective_status,creative{thumbnail_url},' +
@@ -614,8 +611,8 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
       `insights.date_preset(this_month).as(insights_month){${insFields}}`
     );
-    const campStatuses = encodeURIComponent('["ACTIVE","PAUSED","IN_PROCESS","WITH_ISSUES","PENDING_REVIEW"]');
-    const adStatuses = encodeURIComponent('["ACTIVE","PAUSED","DISAPPROVED","WITH_ISSUES"]');
+    const campStatuses = encodeURIComponent('["ACTIVE","IN_PROCESS","WITH_ISSUES","PENDING_REVIEW"]');
+    const adStatuses = encodeURIComponent('["ACTIVE","DISAPPROVED","WITH_ISSUES"]');
     const badAdStatuses = encodeURIComponent('["DISAPPROVED","WITH_ISSUES"]');
 
     const adResps = await Promise.all([
@@ -623,14 +620,22 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=today&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_7d&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=this_month&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=50&access_token=${encMaster}`),
+      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=40&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=20&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_14d&time_increment=1&fields=date_start,spend,reach,impressions,frequency,ctr,cpm&limit=16&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=60&access_token=${encMaster}`)
+      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=40&access_token=${encMaster}`),
+      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=today&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`),
+      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=last_7d&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`),
+      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=this_month&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`)
     ]);
     if (adResps.some(isTokenExpiredError)) { out.tokenExpired = true; return out; }
 
-    let [adAccJ, insTodayJ, ins7dJ, insMonthJ, campJ, badAdsJ, ins14dDailyJ, allAdsJ] = adResps;
+    let [adAccJ, insTodayJ, ins7dJ, insMonthJ, campJ, badAdsJ, ins14dDailyJ, allAdsJ, campTodayInsJ, camp7dInsJ, campMonthInsJ] = adResps;
+    if (campJ && campJ.error && !isTokenExpiredError(campJ)) {
+      const fbCamp = await safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time&limit=40&access_token=${encMaster}`);
+      if (isTokenExpiredError(fbCamp)) { out.tokenExpired = true; return out; }
+      if (fbCamp && !fbCamp.error) campJ = fbCamp;
+    }
     if (adAccJ && adAccJ.error && !isTokenExpiredError(adAccJ)) {
       const em = String((adAccJ.error && adAccJ.error.message) || '').toLowerCase();
       if (em.includes('funding_source_details') || em.includes('is_prepay_account') || Number(adAccJ.error.code) === 100) {
@@ -732,9 +737,12 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           const adsets = (c.adsets && Array.isArray(c.adsets.data)) ? c.adsets.data : [];
           const goalSpec = detectCampaignGoal(c.objective, adsets);
 
-          const cToday = parseCampaignInsight((c.insights_today && c.insights_today.data && c.insights_today.data[0]) ? c.insights_today.data[0] : null, goalSpec);
-          const c7d = parseCampaignInsight((c.insights_7d && c.insights_7d.data && c.insights_7d.data[0]) ? c.insights_7d.data[0] : null, goalSpec);
-          const cMonth = parseCampaignInsight((c.insights_month && c.insights_month.data && c.insights_month.data[0]) ? c.insights_month.data[0] : null, goalSpec);
+          const cTodayRow = (campTodayInsJ && !campTodayInsJ.error && Array.isArray(campTodayInsJ.data)) ? campTodayInsJ.data.find((r) => String(r.campaign_id) === String(c.id)) : null;
+          const c7dRow = (camp7dInsJ && !camp7dInsJ.error && Array.isArray(camp7dInsJ.data)) ? camp7dInsJ.data.find((r) => String(r.campaign_id) === String(c.id)) : null;
+          const cMonthRow = (campMonthInsJ && !campMonthInsJ.error && Array.isArray(campMonthInsJ.data)) ? campMonthInsJ.data.find((r) => String(r.campaign_id) === String(c.id)) : null;
+          const cToday = parseCampaignInsight(cTodayRow, goalSpec);
+          const c7d = parseCampaignInsight(c7dRow, goalSpec);
+          const cMonth = parseCampaignInsight(cMonthRow, goalSpec);
 
           if (isPaused && cMonth.spend <= 0 && c7d.spend <= 0 && cToday.spend <= 0) return;
           if (isPaused) pausedSpentCount++;
@@ -822,7 +830,33 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         });
       }
 
-      campaigns.sort((a, b) => (Number(Boolean(a.isPaused)) - Number(Boolean(b.isPaused))) || (Number((b.thisMonth || {}).spend || 0) - Number((a.thisMonth || {}).spend || 0)));
+      const seenCampIds = new Set(campaigns.map((x) => String(x.id)));
+      if (campMonthInsJ && !campMonthInsJ.error && Array.isArray(campMonthInsJ.data)) {
+        campMonthInsJ.data.forEach((row) => {
+          const cid = String(row.campaign_id || '');
+          if (!cid || seenCampIds.has(cid)) return;
+          const sp = Number(row.spend) || 0;
+          if (sp <= 0) return;
+          const goalSpec = detectCampaignGoal(row.objective || '', []);
+          const cTodayRow = (campTodayInsJ && !campTodayInsJ.error && Array.isArray(campTodayInsJ.data)) ? campTodayInsJ.data.find((r) => String(r.campaign_id) === cid) : null;
+          const c7dRow = (camp7dInsJ && !camp7dInsJ.error && Array.isArray(camp7dInsJ.data)) ? camp7dInsJ.data.find((r) => String(r.campaign_id) === cid) : null;
+          const cToday = parseCampaignInsight(cTodayRow, goalSpec);
+          const c7d = parseCampaignInsight(c7dRow, goalSpec);
+          const cMonth = parseCampaignInsight(row, goalSpec);
+          pausedSpentCount++;
+          seenCampIds.add(cid);
+          campaigns.push({
+            id: cid, name: row.campaign_name || ('حملة ' + cid), isPaused: true,
+            goalAr: goalSpec.goalAr, statusCode: 'PAUSED', statusAr: 'متوقفة',
+            dailyBudget: 0, lifetimeBudget: 0, budgetMode: '', endDate: '', hoursLeft: null,
+            endingSoon: false, silentStop: false, zeroResultsBurn: false,
+            adFatigue: false, fatigueFreq: 0, cprSpike: false, cprSpikePct: 0,
+            today: cToday, last7d: c7d, thisMonth: cMonth, ads: []
+          });
+        });
+      }
+
+            campaigns.sort((a, b) => (Number(Boolean(a.isPaused)) - Number(Boolean(b.isPaused))) || (Number((b.thisMonth || {}).spend || 0) - Number((a.thisMonth || {}).spend || 0)));
 
       totalDailyBudget = Math.round(totalDailyBudget * 100) / 100;
       totalLifetimeBudget = Math.round(totalLifetimeBudget * 100) / 100;
@@ -1146,7 +1180,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11.1.5 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11.1.8 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1267,7 +1301,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V11.1.5 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V11.1.8 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
