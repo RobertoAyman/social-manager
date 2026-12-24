@@ -109,7 +109,7 @@ async function sbReq(path, opts = {}) {
   const method = opts.method || 'GET';
   const headers = {
     apikey: SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+    ...(SUPABASE_SERVICE_ROLE_KEY.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }),
     ...(opts.headers || {})
   };
   let body;
