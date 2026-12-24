@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V10</title>
+  <title>Social Manager — V10.1</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V10: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V10.1: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V10 Feature #1: 1-Click Meta Deep Links */
+    /* V10.1 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V10: Morning Summary Modal & Notification Settings */
+    /* V10.1: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V10: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V10.1: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V10: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V10.1: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V10: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V10.1: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1579,6 +1579,120 @@
       padding: 10px 18px;
       color: var(--text);
     }
+    /* ============================================================
+       V10.1: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       ============================================================ */
+    .apple-popover {
+      direction: rtl;
+      text-align: right;
+      min-width: 248px;
+      max-width: min(320px, calc(100vw - 20px));
+      padding: 8px;
+    }
+    .apple-pop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+    .apple-pop-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .apple-pop-item-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apple-pop-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    /* Clean Apple Grouped Table Rows (replaces messy 2-col reversed grids) */
+    .ap-group {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .ap-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      font-size: 13px;
+    }
+    .ap-row:last-child { border-bottom: none; }
+    .ap-row-lbl { color: var(--muted); font-size: 12.5px; font-weight: 600; flex-shrink: 0; }
+    .ap-row-val {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+    .ap-row-val.ar { direction: rtl; text-align: left; }
+
+    /* Compact Segmented Controls inside Modals & Toolbars */
+    .modal .seg-tabs {
+      width: 100%;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .modal .seg-btn {
+      text-align: center;
+      white-space: nowrap;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .topbar .sub {
+      max-width: min(460px, 64vw);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: right;
+    }
+
+    /* Clean Daily Check Rows (Avatar + Name on right, Check button on left) */
+    .review-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .review-row .acc-title-wrap { flex: 1; min-width: 0; }
+    .review-btn { flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -1634,13 +1748,10 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V10</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V10.1</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
-        <button type="button" class="apple-icon-btn" onclick="openMorningSummaryModal()" title="Daily Brief — التقرير اليومي" aria-label="Daily Brief">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        </button>
         <button type="button" class="apple-icon-btn is-primary edit-only" onclick="openAccountModal('', 'edit')" title="إضافة حساب جديد" aria-label="إضافة حساب">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -1650,7 +1761,7 @@
       </div>
     </div>
 
-    <!-- V10: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V10.1: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -1680,7 +1791,7 @@
       </button>
     </div>
 
-    <!-- V10: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V10.1: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -1983,7 +2094,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V10)</h2></div>
+          <div class="card-header"><h2 class="card-title">🔗 ربط فيسبوك وإنستجرام والإعلانات (Meta V10.1)</h2></div>
           <div class="info-banner">
             <strong>الصلاحيات المطلوبة في الـ Access Token:</strong><br/>
             <span class="perm-code">pages_show_list</span>
@@ -2035,7 +2146,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V10</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V10.1</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -2062,7 +2173,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V10</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V10.1</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -2152,8 +2263,8 @@
 
       <div id="modalTabSwitchWrap" style="margin-bottom:12px;">
         <div class="seg-tabs">
-          <button class="seg-btn active" id="mTabSummaryBtn" onclick="setAccountModalTab('summary')">📊 الملخص والإحصائيات</button>
-          <button class="seg-btn edit-only" id="mTabEditBtn" onclick="setAccountModalTab('edit')">✏️ تعديل البيانات</button>
+          <button class="seg-btn active" id="mTabSummaryBtn" onclick="setAccountModalTab('summary')">Overview</button>
+          <button class="seg-btn edit-only" id="mTabEditBtn" onclick="setAccountModalTab('edit')">Edit</button>
         </div>
       </div>
 
@@ -2523,7 +2634,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V10) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V10.1) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -2663,7 +2774,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V10: Apple Frosted Popover Menus Engine ======
+    // ====== V10.1: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3020,7 +3131,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V10: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V10.1: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3328,7 +3439,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V10: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V10.1: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'detailed';
 
@@ -4714,70 +4825,50 @@
         const quickLinks = metaQuickLinksHTML(acc);
 
         document.getElementById('modalSummaryBody').innerHTML = `
-          ${(td && ac > 0) ? `<div class="alert-pill" style="margin-bottom:12px;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');"><span>🚨 يوجد ${ac} تنبيه إعلاني — اضغط لفتح تقرير الحملات</span><span>📊 فتح</span></div>` : ''}
+          ${(td && ac > 0) ? `<div class="alert-pill" style="margin-bottom:12px;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');"><span>${ac} تنبيه إعلاني — فتح تقرير الحملات</span><span>Ads</span></div>` : ''}
 
-          <div class="sub-strip" style="margin-bottom:12px;">
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              ${scopeBadge}
-              ${acc.fbFollowers > 0 ? `<span class="badge badge-blue">👥 FB: ${acc.fbFollowers.toLocaleString()}</span>` : ''}
-              ${acc.igUsername ? `<span class="badge badge-pink">📸 @${esc(acc.igUsername)} (${acc.igFollowers.toLocaleString()})</span>` : ''}
-              ${(tp && (acc.lastPostLikes > 0 || acc.lastPostComments > 0 || acc.lastPostShares > 0)) ? `<span class="badge badge-muted">🔥 تفاعل آخر بوست: 👍 ${acc.lastPostLikes.toLocaleString()} • 💬 ${acc.lastPostComments.toLocaleString()} • 🔁 ${acc.lastPostShares.toLocaleString()}</span>` : ''}
-            </div>
-            ${quickLinks ? `<div style="padding-top:6px; border-top:1px solid rgba(148,163,184,0.16);"><div style="font-size:11px; color:var(--muted); margin-bottom:5px; font-weight:700;">🔗 فتح مباشر على ميتا:</div>${quickLinks}</div>` : ''}
+          <div class="ap-group">
+            <div class="ap-group-head"><span>معلومات الحساب</span>${scopeBadge || '<span class="badge badge-ok">Full Track</span>'}</div>
+            ${acc.fbFollowers > 0 ? `<div class="ap-row"><span class="ap-row-lbl">Facebook Followers</span><span class="ap-row-val">${acc.fbFollowers.toLocaleString()}</span></div>` : ''}
+            ${acc.igUsername ? `<div class="ap-row"><span class="ap-row-lbl">Instagram</span><span class="ap-row-val">@${esc(acc.igUsername)} • ${acc.igFollowers.toLocaleString()}</span></div>` : ''}
+            ${(tp && (acc.lastPostLikes > 0 || acc.lastPostComments > 0 || acc.lastPostShares > 0)) ? `<div class="ap-row"><span class="ap-row-lbl">تفاعل آخر بوست</span><span class="ap-row-val">👍 ${acc.lastPostLikes.toLocaleString()}  💬 ${acc.lastPostComments.toLocaleString()}  🔁 ${acc.lastPostShares.toLocaleString()}</span></div>` : ''}
           </div>
 
-          ${tp ? `<div class="sub-strip sec-posts" style="margin-bottom:12px;">
-            <div class="sec-head">
-              <span>📝 النشر والمحتوى</span>
-              <span class="badge ${acc.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (acc.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok')}">${esc(acc.status || 'غير محدد')}</span>
-            </div>
-            <div class="acc-kv-grid cols-3">
-              <div class="acc-kv"><span class="acc-kv-lbl">آخر نشر</span><span class="acc-kv-val">${acc.lastPublish || '—'}</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">النشر القادم</span><span class="acc-kv-val">${acc.nextPublish || '—'}</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">معدل النشر</span><span class="acc-kv-val">${acc.rateDays > 0 ? 'كل ' + acc.rateDays + ' يوم' : '—'}</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">الماتريال المتبقية</span><span class="acc-kv-val" style="color:${acc.materialLeft <= 3 ? '#f87171' : 'var(--text)'};">${acc.materialLeft}</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">حالة التصوير</span><span class="acc-kv-val">${esc(acc.shooting || '—')}</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">البوستات المجدولة</span><span class="acc-kv-val" style="color:${acc.scheduledPostsCount > 0 ? '#7dd3fc' : 'var(--muted)'};">${acc.scheduledPostsCount > 0 ? acc.scheduledPostsCount + (acc.scheduledUntil ? ' حتى ' + acc.scheduledUntil : '') : '0'}</span></div>
-            </div>
+          ${tp ? `<div class="ap-group">
+            <div class="ap-group-head"><span>Content & Publishing</span><span class="badge ${acc.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (acc.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok')}">${esc(pubStatusDisplay(acc.status))}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">آخر نشر</span><span class="ap-row-val">${acc.lastPublish || '—'}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">النشر القادم</span><span class="ap-row-val">${acc.nextPublish || '—'}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">المعدل</span><span class="ap-row-val ar">${acc.rateDays > 0 ? 'كل ' + acc.rateDays + ' يوم' : '—'}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">الماتريال المتبقية</span><span class="ap-row-val" style="color:${acc.materialLeft <= 3 ? 'var(--danger)' : 'var(--text)'};">${acc.materialLeft}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">حالة التصوير</span><span class="ap-row-val ar">${esc(acc.shooting || '—')}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">البوستات المجدولة</span><span class="ap-row-val">${acc.scheduledPostsCount > 0 ? acc.scheduledPostsCount + (acc.scheduledUntil ? ' (' + acc.scheduledUntil + ')' : '') : '0'}</span></div>
           </div>` : ''}
 
-          ${ts ? `<div class="sub-strip sec-stories" style="margin-bottom:12px;">
-            <div class="sec-head">
-              <span>📱 الاستوريهات</span>
-              ${storyBadgeHTML(acc)}
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              ${liveStoriesBadgesHTML(acc) || `<span style="font-size:12px; color:var(--muted);">لم يُفحص اللايف بعد</span>`}
-              ${acc.fbStoryCheckedAt ? `<span style="font-size:11.5px; color:var(--muted);">• فحص ${esc(acc.fbStoryCheckedAt)}</span>` : ''}
-            </div>
-            <div style="font-size:12.5px; color:var(--muted);">جدولة يدوية حتى: <strong style="color:var(--text);">${acc.storyScheduledUntil || 'غير محدد'}</strong></div>
+          ${ts ? `<div class="ap-group">
+            <div class="ap-group-head"><span>Stories</span>${storyBadgeHTML(acc)}</div>
+            <div class="ap-row"><span class="ap-row-lbl">الحالة المباشرة</span><span class="ap-row-val ar">${liveStoriesBadgesHTML(acc) || 'لم يُفحص بعد'}${acc.fbStoryCheckedAt ? ' • ' + esc(acc.fbStoryCheckedAt) : ''}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">جدولة يدوية حتى</span><span class="ap-row-val">${acc.storyScheduledUntil || 'غير محدد'}</span></div>
           </div>` : ''}
 
-          ${td ? `<div class="sub-strip sec-ads" style="margin-bottom:12px;">
-            <div class="sec-head">
-              <span>💳 الإعلانات الممولة ورصيد ميتا</span>
-              <span class="badge badge-blue">${acc.fbActiveCampaigns} حملة نشطة</span>
-            </div>
-            ${fundsStripHTML(acc, rep, cur)}
-            <div class="stat-box-4">
-              <div><div class="stat-lbl">المتبقي للعميل</div><div class="stat-val" style="color:var(--accent);">${acc.currentAdBalance.toLocaleString()}</div></div>
-              <div><div class="stat-lbl">الصرف/يوم</div><div class="stat-val">${acc.dailyAdSpend.toLocaleString()}</div></div>
-              <div><div class="stat-lbl">تاريخ الفصل</div><div class="stat-val" style="font-size:12.5px;">${acc.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, acc.adDaysLeft) : '—'}</div></div>
-              <div><div class="stat-lbl">صرف اليوم (ميتا)</div><div class="stat-val">${Number(acc.fbAdSpendToday || 0).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${esc(cur)}</span></div></div>
-            </div>
+          ${td ? `<div class="ap-group">
+            <div class="ap-group-head"><span>Ads & Balance</span><span class="badge badge-blue">${acc.fbActiveCampaigns} Active</span></div>
+            ${hasFundsBalance(rep) ? `<div class="ap-row"><span class="ap-row-lbl">Meta Funds</span><span class="ap-row-val" style="color:var(--ok);">${Number(rep.fundsBalance).toLocaleString()} ${esc(cur)}</span></div>` : ''}
+            <div class="ap-row"><span class="ap-row-lbl">رصيد العميل المتبقي</span><span class="ap-row-val" style="color:var(--accent);">${acc.currentAdBalance.toLocaleString()} EGP</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">الصرف اليومي التقديري</span><span class="ap-row-val">${acc.dailyAdSpend.toLocaleString()} EGP</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">تاريخ النفاد المتوقع</span><span class="ap-row-val">${acc.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, acc.adDaysLeft) : '—'}</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">صرف اليوم (Meta)</span><span class="ap-row-val">${Number(acc.fbAdSpendToday || 0).toLocaleString()} ${esc(cur)}</span></div>
           </div>` : ''}
 
-          ${(!IS_READONLY || acc.notes) ? `<div class="sub-strip sec-fin" style="margin-bottom:12px;">
-            ${!IS_READONLY ? `<div class="acc-kv-grid">
-              <div class="acc-kv"><span class="acc-kv-lbl">المستحقات</span><span class="acc-kv-val" style="color:#86efac;">${acc.moneyForMe.toLocaleString()} ج.م</span></div>
-              <div class="acc-kv"><span class="acc-kv-lbl">الالتزامات</span><span class="acc-kv-val" style="color:#fca5a5;">${acc.moneyOnMe.toLocaleString()} ج.م</span></div>
-            </div>` : ''}
-            ${acc.notes ? `<div style="font-size:13px; color:var(--text); ${!IS_READONLY ? 'border-top:1px solid rgba(148,163,184,0.16); padding-top:6px;' : ''}">🗒️ ${esc(acc.notes)}</div>` : ''}
+          ${(!IS_READONLY || acc.notes) ? `<div class="ap-group">
+            <div class="ap-group-head"><span>Finance & Notes</span></div>
+            ${!IS_READONLY ? `<div class="ap-row"><span class="ap-row-lbl">المستحقات</span><span class="ap-row-val" style="color:var(--ok);">${acc.moneyForMe.toLocaleString()} EGP</span></div>
+            <div class="ap-row"><span class="ap-row-lbl">الالتزامات</span><span class="ap-row-val" style="color:var(--danger);">${acc.moneyOnMe.toLocaleString()} EGP</span></div>` : ''}
+            ${acc.notes ? `<div class="ap-row"><span class="ap-row-lbl">ملاحظات</span><span class="ap-row-val ar">${esc(acc.notes)}</span></div>` : ''}
           </div>` : ''}
 
           <div class="profile-action-bar">
-            ${(td && (acc.adAccountId || camps.length > 0)) ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');">📊 تقرير الحملات (${camps.length})</button>` : ''}
-            ${IS_READONLY ? '' : `${canSyncAcc ? `<button class="btn btn-secondary btn-sm" onclick="syncSingleAccount('${acc.id}', 'account')">🔄 مزامنة الأكونت</button>` : ''}<button class="btn btn-primary btn-sm" onclick="openTimerForAccount('${acc.id}')">⏱ بدء العمل</button>${ts ? `<button class="btn btn-purple btn-sm" onclick="openStoryModal('${acc.id}')">📱 ستوري</button>` : ''}${td ? `<button class="btn btn-warn btn-sm" onclick="closeAccountModal(); promptRecharge('${acc.id}');">💳 شحن</button>` : ''}${tp ? `<button class="btn btn-secondary btn-sm" onclick="if(confirm('تسجيل نشر يدوي اليوم وخصم -1 من الماتريال؟')){ closeAccountModal(); markPublished('${acc.id}'); }">📝 نشر يدوي</button>` : ''}`}
+            ${(td && (acc.adAccountId || camps.length > 0)) ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');">تحليل الحملات (${camps.length})</button>` : ''}
+            ${IS_READONLY ? '' : `${canSyncAcc ? `<button class="btn btn-secondary btn-sm" onclick="syncSingleAccount('${acc.id}', 'account')">Meta Sync</button>` : ''}<button class="btn btn-primary btn-sm" onclick="openTimerForAccount('${acc.id}')">Focus Timer</button>${ts ? `<button class="btn btn-purple btn-sm" onclick="openStoryModal('${acc.id}')">Stories</button>` : ''}${td ? `<button class="btn btn-warn btn-sm" onclick="closeAccountModal(); promptRecharge('${acc.id}');">Top-up</button>` : ''}`}
           </div>`;
 
         const linked = APP_DATA.tasks.filter(t => t.accountName === acc.name);
@@ -4922,7 +5013,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V10: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V10.1: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -5103,7 +5194,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V10', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V10.1', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -5572,7 +5663,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V10: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V10.1: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -5614,7 +5705,7 @@
           }
 
           if (latestPub) {
-            // V10: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V10.1: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -6132,7 +6223,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V10</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V10.1</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -6344,7 +6435,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V10',
+          appVersion: 'V10.1',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
