@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V12.0 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V12.0.1 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -10,14 +10,19 @@ const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$
 const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const BREVO_API_KEY = String(process.env.BREVO_API_KEY || '').trim();
 const ENV_GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
-const ENV_GEMINI_MODEL = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+function normalizeGeminiModel(m) {
+  const clean = String(m || '').trim().replace(/^models\//i, '');
+  if (!clean || /^gemini-2\.(0|5)-/i.test(clean)) return DEFAULT_GEMINI_MODEL;
+  return clean;
+}
+const ENV_GEMINI_MODEL = normalizeGeminiModel(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
 
 async function callGeminiBackground(promptText, apiKey, modelName, maxTokens = 420) {
   const key = String(apiKey || ENV_GEMINI_API_KEY || '').trim();
   if (!key) return '';
-  const model = String(modelName || ENV_GEMINI_MODEL || 'gemini-2.5-flash').trim();
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+  const tryCall = async (mdl) => {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -27,12 +32,27 @@ async function callGeminiBackground(promptText, apiKey, modelName, maxTokens = 4
     });
     const data = await res.json();
     if (!res.ok || data.error) {
-      console.warn('⚠️ Background Gemini warning:', data && data.error ? data.error.message : res.status);
-      return '';
+      const msg = data && data.error ? data.error.message : String(res.status);
+      return { ok: false, msg, status: res.status };
     }
-    return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+    const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
       ? data.candidates[0].content.parts.map((p) => p.text || '').join('\n').trim()
       : '';
+    return { ok: true, text };
+  };
+
+  try {
+    const model = normalizeGeminiModel(modelName || ENV_GEMINI_MODEL);
+    const first = await tryCall(model);
+    if (first.ok) return first.text;
+    const sugM = String(first.msg || '').match(/models\/(gemini-[a-z0-9.\-]+)/i);
+    const fbModel = (sugM && sugM[1] && sugM[1] !== model) ? sugM[1] : (model !== DEFAULT_GEMINI_MODEL ? DEFAULT_GEMINI_MODEL : '');
+    if (fbModel) {
+      const retry = await tryCall(fbModel);
+      if (retry.ok) return retry.text;
+    }
+    console.warn('⚠️ Background Gemini warning:', first.msg);
+    return '';
   } catch (err) {
     console.warn('⚠️ Background Gemini network error:', err.message);
     return '';
@@ -1314,7 +1334,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V12.0 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V12.0.1 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1435,7 +1455,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V12.0 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V12.0.1 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
@@ -1510,7 +1530,7 @@ async function main() {
         }
 
         const bgAiKey = ENV_GEMINI_API_KEY || String(alertMeta.gemini_api_key || '').trim();
-        const bgAiModel = String(alertMeta.gemini_model || ENV_GEMINI_MODEL || 'gemini-2.5-flash').trim();
+        const bgAiModel = String(alertMeta.gemini_model || ENV_GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
         const bgAiEnabled = Boolean(bgAiKey && alertMeta.ai_background_enabled !== false);
 
         if (u.emergency_push_enabled !== false && res.emergencies.length) {
@@ -1667,7 +1687,7 @@ async function main() {
         const mAlertStore = (u.last_emergency_alerts && typeof u.last_emergency_alerts === 'object') ? { ...u.last_emergency_alerts } : {};
         const mAlertMeta = (mAlertStore._meta && typeof mAlertStore._meta === 'object') ? { ...mAlertStore._meta } : {};
         const mAiKey = ENV_GEMINI_API_KEY || String(mAlertMeta.gemini_api_key || '').trim();
-        const mAiModel = String(mAlertMeta.gemini_model || ENV_GEMINI_MODEL || 'gemini-2.5-flash').trim();
+        const mAiModel = String(mAlertMeta.gemini_model || ENV_GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
         if (mAiKey && mAlertMeta.ai_background_enabled !== false) {
           const briefTxt = await generateBgExecutiveBrief(digest, mAiKey, mAiModel);
           if (briefTxt) {
