@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V12.0.1 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V12.5 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -859,7 +859,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           const accountBlockedFromDelivery = Boolean(
             statusCode !== 1 ||
             (spendCapLeft !== null && spendCapLeft <= 0) ||
-            (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= 0)
+            (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= 20)
           );
           const silentStop = Boolean(!accountBlockedFromDelivery && eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
           const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
@@ -938,18 +938,19 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       totalDailyBudget = Math.round(totalDailyBudget * 100) / 100;
       totalLifetimeBudget = Math.round(totalLifetimeBudget * 100) / 100;
 
+      const hasRealFunds = Boolean(fundsBalance !== null && (isPrepayAccount === true || fundsInfo.hasBalanceKeyword));
       if (spendCap > 0 && spendCapLeft !== null) {
         if (spendCapLeft <= 0) {
           alerts.push({ level:'danger', code:'spend_cap', title:'🚨 الحساب الإعلاني فصل (وصل لحد الصرف)', detail:`الحد الأقصى: ${spendCap.toLocaleString()} ${currency} — ارفع أو صفّر حد الصرف في ميتا`, text:`🚨 الحساب الإعلاني فصل بسبب الوصول لحد الصرف (${spendCap.toLocaleString()} ${currency})` });
           out.emergencies.push({ key: `${rawAcc.id}:spend_cap:0`, text: `${name}: الحساب الإعلاني فصل (وصل لحد الصرف)` });
-        } else if (totalDailyBudget > 0 && spendCapLeft <= totalDailyBudget * 2) {
+        } else if (!hasRealFunds && totalDailyBudget > 0 && spendCapLeft <= totalDailyBudget * 2) {
           alerts.push({ level:'warn', code:'spend_cap', title:'⚠️ حد الصرف في ميتا قرب يخلص', detail:`متبقي ${spendCapLeft} ${currency}`, text:`⚠️ حد الصرف في ميتا قرب يخلص (متبقي ${spendCapLeft} ${currency})` });
         }
       }
-      if (fundsBalance !== null && (isPrepayAccount === true || fundsInfo.hasBalanceKeyword)) {
-        if (fundsBalance <= 0) {
-          alerts.push({ level:'danger', code:'funds_low', title:'🚨 رصيد Funds خلص!', detail:`0 ${currency}`, text:`🚨 رصيد Funds في ميتا خلص (0 ${currency})` });
-          out.emergencies.push({ key: `${rawAcc.id}:funds_zero`, text: `${name}: رصيد Funds خلص (0 ${currency})` });
+      if (hasRealFunds) {
+        if (fundsBalance <= 20) {
+          alerts.push({ level:'danger', code:'funds_low', title:'🚨 رصيد Funds خلص!', detail:`${Number(fundsBalance).toLocaleString()} ${currency}`, text:`🚨 رصيد Funds في ميتا خلص (${Number(fundsBalance).toLocaleString()} ${currency})` });
+          out.emergencies.push({ key: `${rawAcc.id}:funds_zero`, text: `${name}: رصيد Funds خلص (${Number(fundsBalance).toLocaleString()} ${currency})` });
         } else if (totalDailyBudget > 0 && fundsBalance <= totalDailyBudget * 2) {
           const estDays = Math.round((fundsBalance / totalDailyBudget) * 10) / 10;
           alerts.push({ level:'warn', code:'funds_low', title:'⚠️ رصيد Funds قرب يخلص', detail:`متبقي ${fundsBalance.toLocaleString()} ${currency} (~${estDays} يوم)`, text:`⚠️ رصيد Funds في ميتا قرب يخلص (متبقي ${fundsBalance.toLocaleString()} ${currency})` });
@@ -1334,7 +1335,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V12.0.1 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V12.5 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1455,7 +1456,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V12.0.1 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V12.5 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
@@ -1620,7 +1621,47 @@ async function main() {
           } catch (e) {}
         }
 
-        if (u.morning_push_enabled !== false && cairo.hour === 22 && !sentSet.has('eod_recap')) {
+        // V12.5: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
+        if (bgAiEnabled && cairo.hour === 21 && (!alertMeta.ai_slow_decay || alertMeta.ai_slow_decay.date !== cairo.date)) {
+          try {
+            const accsDecay = await sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,track_ads,fb_ads_report`);
+            const payload = (Array.isArray(accsDecay) ? accsDecay : [])
+              .filter((a) => a.track_ads !== false && a.fb_ads_report && Array.isArray(a.fb_ads_report.dailySeries) && a.fb_ads_report.dailySeries.length >= 4)
+              .map((a) => ({
+                name: a.name,
+                currency: a.fb_ads_report.currency || 'EGP',
+                dailyLast7: a.fb_ads_report.dailySeries.slice(-7),
+                activeCamps: (Array.isArray(a.fb_ads_report.campaigns) ? a.fb_ads_report.campaigns : [])
+                  .filter((c) => !c.isPaused).slice(0, 4)
+                  .map((c) => ({ name: c.name, cprToday: (c.today && c.today.cpr) || 0, cpr7d: (c.last7d && c.last7d.cpr) || 0, freq7d: (c.last7d && c.last7d.frequency) || 0 }))
+              }));
+            if (payload.length) {
+              const decPrompt = `أنت محلل مخاطر إعلانات (Slow-Decay Hunter).
+افحص سلاسل آخر 7 أيام لكل براند (JSON):
+${JSON.stringify(payload)}
+لخّص بالمصري الاحترافي في 3-4 سطور بس: هل فيه أي براند أو حملة فيها تدهور تدريجي بطيء (نزول CTR متتالي أو ارتفاع Frequency/CPR تدريجي) قبل ما تحرق ميزانية؟ ولو مفيش اكتب إن الأداء مستقر.`;
+              const decTxt = await callGeminiBackground(decPrompt, bgAiKey, bgAiModel, 380);
+              if (decTxt) {
+                alertMeta.ai_slow_decay = { date: cairo.date, time: cairo.time, text: decTxt };
+                alertsDirty = true;
+                console.log(`📉 Generated background AI Slow-Decay report for user ${uid}.`);
+                if (u.emergency_push_enabled !== false && !sentSet.has('slow_decay_push')) {
+                  const firstLn = decTxt.split('\n').find((ln) => ln.trim().length > 4) || decTxt;
+                  const pRes = await sendPushToUser(uid, {
+                    title: '📉 صائد التدهور البطيء (AI)',
+                    body: firstLn.slice(0, 140),
+                    tag: `smm-decay-${cairo.date}`,
+                    target: 'decay',
+                    url: './?open=decay'
+                  });
+                  if (pRes.sent > 0) { sentToday.push('slow_decay_push'); sentSet.add('slow_decay_push'); }
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+                if (u.morning_push_enabled !== false && cairo.hour === 22 && !sentSet.has('eod_recap')) {
           try {
             const [accsEod, tasksEod] = await Promise.all([
               sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,last_reviewed_date,fb_ad_spend_today`),
