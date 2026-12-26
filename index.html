@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V11.2</title>
+  <title>Social Manager — V11.3</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -504,7 +504,7 @@
     details.csv-legacy-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     details.csv-legacy-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 700; }
     /* ============================================================
-       V11.2: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
+       V11.3: Full Clarity Dark UI Overhaul + RTL Desktop Sidebar + 1-Click Meta Links
        ============================================================ */
     :root {
       --bg: #070b14;
@@ -780,7 +780,7 @@
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
 
-    /* V11.2 Feature #1: 1-Click Meta Deep Links */
+    /* V11.3 Feature #1: 1-Click Meta Deep Links */
     .meta-links-row {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
@@ -918,7 +918,7 @@
         right: 252px; left: 16px; max-width: 780px; margin: 0 auto; bottom: 18px;
       }
     }
-    /* V11.2: Morning Summary Modal & Notification Settings */
+    /* V11.3: Morning Summary Modal & Notification Settings */
     .morning-sec {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
@@ -947,7 +947,7 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     /* ============================================================
-       V11.2: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
+       V11.3: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
     html, body { overflow-x: hidden; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
@@ -958,7 +958,7 @@
     .seg-tabs::-webkit-scrollbar,
     .meta-links-row::-webkit-scrollbar { display: none; }
 
-    /* Ads V11.2: Comparison Strip, Daily Chart, Ad Breakdown */
+    /* Ads V11.3: Comparison Strip, Daily Chart, Ad Breakdown */
     .trend-card {
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -1166,7 +1166,7 @@
       .daily-date { font-size: 8.5px; }
     }
     /* ============================================================
-       V11.2: APPLE DARK MODE PREMIUM DESIGN SYSTEM
+       V11.3: APPLE DARK MODE PREMIUM DESIGN SYSTEM
        Flat Inset-Grouped Surfaces • Hairline Dividers • Frosted Popovers
        ============================================================ */
     :root {
@@ -1580,7 +1580,7 @@
       color: var(--text);
     }
     /* ============================================================
-       V11.2: Strict RTL Alignment, Table-Like Rows & Zero Duplication
+       V11.3: Strict RTL Alignment, Table-Like Rows & Zero Duplication
        ============================================================ */
     .apple-popover {
       direction: rtl;
@@ -1694,7 +1694,7 @@
     .review-row .acc-title-wrap { flex: 1; min-width: 0; }
     .review-btn { flex-shrink: 0; }
     /* ============================================================
-       V11.2: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
+       V11.3: Apple Timer, Floating Bar, Meta Sync & Full-File Polish
        ============================================================ */
     .focus-bar {
       background: rgba(24, 24, 27, 0.88) !important;
@@ -1748,7 +1748,7 @@
     }
     .timer-big-time { color: var(--accent) !important; font-variant-numeric: tabular-nums; }
     /* ============================================================
-       V11.2: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
+       V11.3: 1-Click Meta Asset Scanner Sheet (Pages + IG + Ad Accounts)
        ============================================================ */
     .scan-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -1787,7 +1787,7 @@
       .scan-link-select { max-width: 100%; width: 100%; }
     }
     /* ============================================================
-       V11.2: Architecture Switch + High-Visibility Alert Center
+       V11.3: Architecture Switch + High-Visibility Alert Center
        ============================================================ */
     .today-switch-bar {
       margin-bottom: 14px;
@@ -1862,7 +1862,7 @@
       font-weight: 700;
     }
     /* ============================================================
-       V11.2: Radar Matrix, Command Palette, Leaderboard & Activity Log
+       V11.3: Radar Matrix, Command Palette, Leaderboard & Activity Log
        ============================================================ */
     .today-switch-bar .seg-tabs {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1968,7 +1968,7 @@
     .act-log-row:last-child { border-bottom: none; }
     .act-log-time { font-size: 10.5px; color: var(--muted); direction: ltr; white-space: nowrap; flex-shrink: 0; }
     /* ============================================================
-       V11.2: macOS-Style Sleek Dark Scrollbar (Global + Modals)
+       V11.3: macOS-Style Sleek Dark Scrollbar (Global + Modals)
        ============================================================ */
     * {
       scrollbar-width: thin;
@@ -1993,8 +1993,61 @@
       background: transparent;
     }
     /* ============================================================
-       V11.2: Sleek Dark-Mode Animated Loader (Apple / Hybrid Pro)
+       V11.3: Sleek Dark-Mode Animated Loader + Clean Today Switch Bar
        ============================================================ */
+    .today-switch-bar .seg-tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      overflow: hidden;
+    }
+    .today-switch-bar .seg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 10px;
+    }
+    .seg-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .seg-badge.warn { background: var(--warn-bg); color: #FFB84D; }
+    .seg-badge.blue { background: rgba(10, 132, 255, 0.22); color: #64B5FF; }
+    @media (max-width: 520px) {
+      .today-switch-bar .seg-btn {
+        font-size: 11px;
+        padding: 8px 3px;
+        gap: 3px;
+      }
+      .seg-badge {
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        font-size: 9.5px;
+      }
+    }
+
+    /* Sleek Dark-Mode Animated Loader */
     .loader-overlay {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; align-items: center; justify-content: center;
@@ -2064,6 +2117,139 @@
       50% { transform: translateX(-20%); }
       100% { transform: translateX(-140%); }
     }
+    /* ============================================================
+       V11.3: Work Session («بداية شغل»), Floating Multi-Timer & Automations
+       ============================================================ */
+    .ws-top-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(48, 209, 88, 0.2), rgba(10, 132, 255, 0.2));
+      border: 1px solid rgba(48, 209, 88, 0.42);
+      color: #F5F5F7; font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .ws-top-btn:hover { background: linear-gradient(135deg, rgba(48, 209, 88, 0.3), rgba(10, 132, 255, 0.28)); border-color: rgba(48, 209, 88, 0.7); }
+    .ws-top-btn:active { transform: scale(0.95); }
+    .ws-top-btn.has-live {
+      background: linear-gradient(135deg, rgba(48, 209, 88, 0.32), rgba(10, 132, 255, 0.26));
+      box-shadow: 0 0 18px rgba(48, 209, 88, 0.25);
+    }
+    .ws-top-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #30D158;
+      box-shadow: 0 0 8px #30D158; animation: smmPulse 1.5s ease-in-out infinite;
+    }
+    @media (max-width: 460px) {
+      .ws-top-btn { padding: 0 9px; font-size: 11px; gap: 4px; }
+    }
+
+    .ws-modal { max-width: 820px !important; }
+    .ws-slots-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .ws-slots-grid { grid-template-columns: 1fr; }
+    }
+    .ws-slot-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 9px;
+      position: relative; overflow: hidden; transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ws-slot-card.is-running {
+      border-color: rgba(10, 132, 255, 0.55);
+      box-shadow: 0 8px 24px rgba(10, 132, 255, 0.12);
+    }
+    .ws-slot-card.is-finished {
+      border-color: rgba(48, 209, 88, 0.85);
+      background: linear-gradient(180deg, rgba(48, 209, 88, 0.14), var(--surface-2));
+      box-shadow: 0 0 24px rgba(48, 209, 88, 0.22);
+    }
+    .ws-slot-empty {
+      background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 16px; padding: 18px 12px; text-align: center; color: var(--muted);
+      font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      min-height: 148px;
+    }
+    .ws-slot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .ws-slot-title { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.35; word-break: break-word; }
+    .ws-slot-clock {
+      font-size: 28px; font-weight: 900; letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums; direction: ltr; text-align: center;
+      color: var(--text); padding: 4px 0;
+    }
+    .ws-slot-card.is-finished .ws-slot-clock { color: #5CE07B; }
+    .ws-slot-prog {
+      width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+    }
+    .ws-slot-prog-fill {
+      height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.4s linear;
+    }
+    .ws-slot-card.is-finished .ws-slot-prog-fill { background: #30D158; }
+    .ws-slot-acts { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+
+    .ws-add-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 15px; padding: 12px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .ws-add-row { display: grid; grid-template-columns: 1.1fr 1.6fr 1.1fr; gap: 8px; }
+    @media (max-width: 640px) { .ws-add-row { grid-template-columns: 1fr; } }
+
+    .ws-queue-list { display: flex; flex-direction: column; gap: 6px; }
+    .ws-q-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .ws-q-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .ws-q-num {
+      width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.07);
+      color: var(--muted); font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ws-q-title { font-size: 13px; font-weight: 800; color: var(--text); word-break: break-word; }
+    .ws-q-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    /* Floating Multi-Timer Dock */
+    .ws-float-bar {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+      z-index: 64; max-width: min(94vw, 760px); width: max-content;
+      background: rgba(22, 22, 26, 0.88);
+      backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
+      padding: 6px 10px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+      display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
+    }
+    .ws-float-bar.hidden { display: none !important; }
+    .ws-fpill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer; white-space: nowrap; font-size: 12px;
+    }
+    .ws-fpill.is-finished {
+      background: rgba(48, 209, 88, 0.2); border-color: rgba(48, 209, 88, 0.55);
+    }
+    .ws-fpill-name { font-weight: 800; color: var(--text); max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    .ws-fpill-clock { font-weight: 900; color: #64B5FF; font-variant-numeric: tabular-nums; direction: ltr; }
+    .ws-fpill.is-finished .ws-fpill-clock { color: #5CE07B; }
+    body.has-ws-float .app-wrap { padding-bottom: 136px; }
+
+    /* Weekly Digest & EOD Recap Cards */
+    .wd-row {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .wd-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .wd-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 540px) { .wd-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .wd-m-box {
+      background: rgba(255, 255, 255, 0.035); border-radius: 10px; padding: 6px 8px; text-align: center;
+    }
+    .wd-m-lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .wd-m-val { font-size: 13px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -2119,10 +2305,15 @@
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V11.2</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
+        <h1>Social Manager <span class="v10-pill">V11.3</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
+        <button type="button" id="wsTopbarBtn" class="ws-top-btn edit-only" onclick="openWorkSessionModal()" title="بداية شغل — حتى 3 تايمرات في نفس الوقت">
+          <span class="ws-top-dot hidden" id="wsTopLiveDot"></span>
+          <span>▶ بداية شغل</span>
+          <span class="seg-badge blue hidden" id="wsTopCountBadge">0</span>
+        </button>
         <button type="button" class="apple-icon-btn" onclick="openCommandPalette()" title="بحث وأوامر سريعة (Ctrl+K)" aria-label="بحث سريع">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
@@ -2135,12 +2326,24 @@
       </div>
     </div>
 
-    <!-- V11.2: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V11.3: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
         <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg><span>Daily Brief</span></span>
         <span class="apple-pop-sub">التقرير اليومي</span>
+      </button>
+      <button type="button" class="apple-pop-item edit-only" onclick="closeAllPopovers(); openWorkSessionModal();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>بداية شغل</span></span>
+        <span class="apple-pop-sub">3 تايمرات سوا</span>
+      </button>
+      <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openWeeklyDigestModal();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Weekly Digest</span></span>
+        <span class="apple-pop-sub">ملخص 7 أيام</span>
+      </button>
+      <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openEodRecapModal();">
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>ملخص نهاية اليوم</span></span>
+        <span class="apple-pop-sub">إنجاز النهاردة</span>
       </button>
       <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openWaBuilderModal();">
         <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>WhatsApp Report</span></span>
@@ -2165,7 +2368,7 @@
       </button>
     </div>
 
-    <!-- V11.2: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V11.3: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -2183,16 +2386,16 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V11.2: High-Visibility Critical Alerts Center -->
+        <!-- V11.3: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
 
-        <!-- V11.2: Clean Segmented Switch for Today Workspace -->
+        <!-- V11.3: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar">
           <div class="seg-tabs" id="todaySubTabs">
             <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
-            <button type="button" class="seg-btn" data-tsub="priority" onclick="setTodaySubTab('priority')">المحتوى <span class="badge badge-warn" id="priorityCount">0</span></button>
+            <button type="button" class="seg-btn" data-tsub="priority" onclick="setTodaySubTab('priority')">المحتوى <span class="seg-badge warn" id="priorityCount">0</span></button>
             <button type="button" class="seg-btn" data-tsub="check" onclick="setTodaySubTab('check')">Check</button>
-            <button type="button" class="seg-btn" data-tsub="tasks" onclick="setTodaySubTab('tasks')">المهام <span class="badge badge-blue" id="todayTasksBadge">0</span></button>
+            <button type="button" class="seg-btn" data-tsub="tasks" onclick="setTodaySubTab('tasks')">المهام <span class="seg-badge blue" id="todayTasksBadge">0</span></button>
           </div>
         </div>
 
@@ -2379,6 +2582,7 @@
                 <button class="seg-btn" data-period="last7d" onclick="setAdsPeriod('last7d', this)">آخر 7 أيام</button>
                 <button class="seg-btn" data-period="thisMonth" onclick="setAdsPeriod('thisMonth', this)">الشهر الحالي</button>
               </div>
+              <button type="button" class="btn btn-purple btn-sm" onclick="openWeeklyDigestModal()">ملخص الأسبوع</button>
               <button class="btn btn-secondary btn-sm edit-only" onclick="syncFB()">Meta Sync</button>
             </div>
           </div>
@@ -2506,7 +2710,7 @@
             <div style="margin-top:6px; font-size:11px; color:var(--muted);">ملاحظة: سحب رصيد <strong>Funds</strong> تلقائياً يعتمد على <code>is_prepay_account</code> و<code>funding_source_details</code>، وقد يختلف ظهوره حسب نوع الدفع وصلاحيات الفوترة على الحساب.</div>
           </div>
           <div class="field full">
-            <label>Meta User Access Token (<span id="tokenStatusLabel">غير مضاف</span>)</label>
+            <label>Meta User Access Token (<span id="tokenStatusLabel">غير مضاف</span>) <span id="tokenAgeBadge" class="badge badge-muted hidden" style="margin-right:6px;"></span></label>
             <input type="password" id="sToken" dir="ltr" placeholder="الصق الـ Access Token هنا..." />
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -2548,7 +2752,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.2</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V11.3</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -2575,7 +2779,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.2</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V11.3</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -3039,7 +3243,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.2) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V11.3) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -3056,7 +3260,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V11.2) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V11.3) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -3090,7 +3294,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.2) ================= -->
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V11.3) ================= -->
   <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeCommandPalette()">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
@@ -3099,6 +3303,122 @@
         <button type="button" class="btn btn-secondary btn-xs" onclick="closeCommandPalette()">Esc</button>
       </div>
       <div id="cmdPaletteResults" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- ================= Floating Work Session Multi-Timer Dock (V11.3) ================= -->
+  <div id="wsFloatingBar" class="ws-float-bar hidden edit-only"></div>
+
+  <!-- ================= MODAL 13: Work Session («بداية شغل» — V11.3) ================= -->
+  <div id="workSessionModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeWorkSessionModal()">
+    <div class="modal ws-modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">▶ بداية شغل — مساحة التنفيذ</h3>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">شغّل حتى 3 مهام معاً بتايمرات مستقلة، ورتّب قائمة الانتظار براحتك.</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="badge badge-purple" id="wsTodayFocusBadge">تركيز اليوم: 0 د</span>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="closeWorkSessionModal()">تصغير ✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <strong style="font-size:12.5px; color:var(--text);">⚡ الشغل المفتوح الآن (<span id="wsActiveCountLbl">0</span> / 3)</strong>
+        <span style="font-size:11px; color:var(--muted);">كل تايمر مستقل ومحفوظ تلقائياً ضد الريفريش</span>
+      </div>
+      <div id="wsSlotsGrid" class="ws-slots-grid"></div>
+
+      <div class="ws-add-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:12.5px; color:var(--text);">➕ إضافة لقائمة «بداية شغل»</strong>
+          <button type="button" class="btn btn-purple btn-xs" onclick="autoFillWorkQueue()" title="تعبئة اختيارية بأهم التحذيرات والمتأخرات والمهام العاجلة">✨ تجهيز يومي تلقائي (اختياري)</button>
+        </div>
+        <div class="ws-add-row">
+          <select id="wsSourceType" onchange="updateWsSourceInput()">
+            <option value="account">براند / أكونت</option>
+            <option value="task">مهمة مفتوحة</option>
+            <option value="custom">مهمة سريعة بالكتابة</option>
+          </select>
+          <div>
+            <select id="wsAccountSelect"></select>
+            <select id="wsTaskSelect" class="hidden"></select>
+            <input type="text" id="wsCustomInput" class="hidden" placeholder="اكتب اسم المهمة (مثلاً: مونتاج ريلز شاورما)..." />
+          </div>
+          <select id="wsDurationSelect">
+            <option value="0">⏱ عدّاد مفتوح (Stopwatch)</option>
+            <option value="15">⏳ 15 دقيقة</option>
+            <option value="25" selected>⏳ 25 دقيقة (Pomodoro)</option>
+            <option value="30">⏳ 30 دقيقة</option>
+            <option value="45">⏳ 45 دقيقة</option>
+            <option value="60">⏳ 60 دقيقة</option>
+            <option value="90">⏳ 90 دقيقة</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addWorkSessionItem(true)">▶ ابدأ فوراً</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addWorkSessionItem(false)">+ إضافة لقائمة الانتظار</button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;">
+        <strong style="font-size:12.5px; color:var(--text);">📋 قائمة الانتظار بالترتيب (Up Next) <span class="badge badge-blue" id="wsQueueCountBadge">0</span></strong>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="clearWorkQueue()">مسح الطابور</button>
+      </div>
+      <div id="wsQueueList" class="ws-queue-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 14: Weekly Digest (ملخص 7 أيام — V11.3) ================= -->
+  <div id="weeklyDigestModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeWeeklyDigestModal()">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">📊 Weekly Digest — ملخص آخر 7 أيام</h3>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="wdModalSub">ملخص موحد لأداء كل الحسابات النشطة</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-ok btn-xs" onclick="copyFullWeeklyDigest()">نسخ ملخص الكل</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="closeWeeklyDigestModal()">إغلاق</button>
+        </div>
+      </div>
+      <div id="wdSummaryStats" class="stat-box-4" style="margin-bottom:12px;"></div>
+      <div id="wdAccountsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 15: End-of-Day Recap (ملخص نهاية اليوم — V11.3) ================= -->
+  <div id="eodRecapModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEodRecapModal()">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">🌙 ملخص نهاية اليوم (End-of-Day Recap)</h3>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="eodModalSub">—</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-ok btn-xs" onclick="copyEodRecapText()">نسخ الملخص</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="closeEodRecapModal()">إغلاق</button>
+        </div>
+      </div>
+      <div id="eodRecapBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 16: Smart Top-up WhatsApp Reminder (V11.3) ================= -->
+  <div id="topupReminderModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeTopupReminderModal()">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">💬 رسالة تذكير شحن للعميل</h3>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="trModalSub">—</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeTopupReminderModal()">إغلاق</button>
+      </div>
+      <textarea id="trMessageBox" rows="7" style="width:100%; line-height:1.7; font-size:13px; margin-bottom:10px;"></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-ok btn-sm" style="flex:1;" onclick="copyTopupReminderMsg()">📋 نسخ الرسالة</button>
+        <button type="button" class="btn btn-blue btn-sm" style="flex:1;" onclick="openTopupReminderWa()">💬 فتح في واتساب</button>
+      </div>
     </div>
   </div>
 
@@ -3257,7 +3577,7 @@
       return `<button type="button" class="review-btn ${acc.reviewedToday ? 'done' : ''}" onclick="${sp} toggleReview('${acc.id}')">${label}</button>`;
     }
 
-    // ====== V11.2: Apple Frosted Popover Menus Engine ======
+    // ====== V11.3: Apple Frosted Popover Menus Engine ======
     function closeAllPopovers() {
       const p1 = document.getElementById('topbarPopover');
       const p2 = document.getElementById('accActionPopover');
@@ -3566,10 +3886,13 @@
       else if (target === 'content') switchTab('content');
       else if (target === 'accounts') switchTab('accounts');
       else if (target === 'settings' && !IS_READONLY) switchTab('settings');
+      else if (target === 'eod') openEodRecapModal();
+      else if (target === 'weekly') openWeeklyDigestModal();
+      else if (target === 'work' && !IS_READONLY) openWorkSessionModal();
     }
 
     function hasAnyOpenModal() {
-      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal'];
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','topupReminderModal'];
       return ids.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -3615,7 +3938,7 @@
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (IS_READONLY) return;
-        // V11.2: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
+        // V11.3: Ignore INITIAL_SESSION & silent TOKEN_REFRESHED to prevent double loads or interrupting modals
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           if (session && session.user) CURRENT_USER = session.user;
           return;
@@ -3724,6 +4047,10 @@
         LAST_DATA_LOADED_AT = Date.now();
         clearAppError();
         renderAll();
+        if (!IS_READONLY) {
+          initWorkSessionUI();
+          runSilentAutoArchive30d();
+        }
       } catch (err) {
         if (!silent) { showToast('خطأ في تحميل البيانات: ' + err.message); showAppError('⚠️ فشل تحميل البيانات من Supabase', err); }
       }
@@ -3950,7 +4277,7 @@
       if (pPst) pPst.classList.toggle('active', p && !s && !d);
     }
 
-    // ====== V11.2: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
+    // ====== V11.3: 1-Click Meta Deep Links + View Mode + Live Nav Badges ======
     const ACC_VIEW_KEY = 'SMM_ACC_VIEW_V9';
     let ACC_VIEW_MODE = 'compact';
 
@@ -4143,6 +4470,17 @@
       const list = [];
       if (!IS_READONLY && APP_DATA.settings && APP_DATA.settings.fb_token_status === 'expired') {
         list.push({ level: 'critical', title: 'Meta Access Token منتهي الصلاحية', detail: 'المزامنة التلقائية متوقفة — جدّد التوكن من الإعدادات.', action: "switchTab('settings')", actionLabel: 'تجديد التوكن' });
+      } else if (!IS_READONLY) {
+        const tkInfo = getTokenExpiryInfo();
+        if (tkInfo && tkInfo.daysLeft <= 5) {
+          list.push({
+            level: tkInfo.daysLeft <= 1 ? 'critical' : 'warning',
+            title: tkInfo.daysLeft <= 0 ? 'Meta Token تجاوز 60 يوم — جدّده قبل ما يقف' : `تذكير: Meta Token فاضل له ${tkInfo.daysLeft} يوم`,
+            detail: `آخر تحديث للتوكن: ${tkInfo.savedDate} — يفضّل تجديده من الإعدادات.`,
+            action: "switchTab('settings')",
+            actionLabel: 'تجديد التوكن'
+          });
+        }
       }
       (APP_DATA.accounts || []).forEach(a => {
         if (!isTrackAds(a)) return;
@@ -4252,7 +4590,7 @@
       } catch (e) {}
     }
 
-    // ====== V11.2: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
+    // ====== V11.3: Pacing, Retainer, Health Score, Radar Matrix, Leaderboard, Command Palette & PNG Snapshot ======
     let RADAR_FILTER = 'all';
     let ADS_LB_VISIBLE = true;
 
@@ -4378,6 +4716,7 @@
           <div class="radar-actions">
             ${!IS_READONLY && h.pubState === 'danger' ? `<button type="button" class="btn btn-ok btn-xs" title="تسجيل النشر اليوم" onclick="markPublished('${a.id}')">✓ نُشر</button>` : ''}
             ${!IS_READONLY && h.storyState === 'danger' ? `<button type="button" class="btn btn-purple btn-xs" title="جدولة ستوري +7 أيام" onclick="quickScheduleStory('${a.id}', 7)">+7d ستوري</button>` : ''}
+            ${needsTopupReminder(a) ? `<button type="button" class="btn btn-ok btn-xs" title="رسالة تذكير شحن للعميل" onclick="openTopupReminderModal('${a.id}')">💬 شحن</button>` : ''}
             ${reviewBtnHTML(a, true)}
             ${accMenuBtnHTML(a.id)}
           </div>
@@ -4466,6 +4805,9 @@
         { name: 'Daily Brief — التقرير اليومي', kw: 'daily brief تقرير ملخص', act: "closeCommandPalette(); openMorningSummaryModal();", editOnly: false },
         { name: 'WhatsApp Report — تقرير واتساب', kw: 'whatsapp واتساب تقرير', act: "closeCommandPalette(); openWaBuilderModal();", editOnly: false },
         { name: 'Scan Meta Assets — فحص وربط الأصول', kw: 'scan meta assets فحص ربط', act: "closeCommandPalette(); openMetaScannerModal();", editOnly: true },
+        { name: '▶ بداية شغل — مساحة التنفيذ (3 تايمرات)', kw: 'work session بداية شغل تايمر timer', act: "closeCommandPalette(); openWorkSessionModal();", editOnly: true },
+        { name: '📊 Weekly Digest — ملخص آخر 7 أيام', kw: 'weekly digest اسبوع اسبوعي 7 ايام', act: "closeCommandPalette(); openWeeklyDigestModal();", editOnly: false },
+        { name: '🌙 ملخص نهاية اليوم — End-of-Day Recap', kw: 'eod recap نهاية اليوم ملخص انجاز', act: "closeCommandPalette(); openEodRecapModal();", editOnly: false },
         { name: 'Smart Picker — اختيار عشوائي', kw: 'smart picker عجلة عشوائي', act: "closeCommandPalette(); openWheelModal();", editOnly: true }
       ].filter(c => (!c.editOnly || !IS_READONLY) && (!q || c.name.toLowerCase().includes(q) || c.kw.includes(q)));
 
@@ -4593,7 +4935,7 @@
 
       ctx.fillStyle = '#636366';
       ctx.font = '600 20px Cairo, sans-serif';
-      ctx.fillText('Generated by Social Manager V11.2', 1010, 1038);
+      ctx.fillText('Generated by Social Manager V11.3', 1010, 1038);
 
       const link = document.createElement('a');
       link.download = `report-${String(a.name || 'client').replace(/[^a-zA-Z0-9؀-ۿ]+/g, '-')}-${APP_DATA.today}.png`;
@@ -4630,7 +4972,7 @@
         items.push({ rank: 2, level: 'danger', acc: acc, title: `⚡ [${esc(t.accountName)}] ${esc(t.type)}`, sub: esc(t.details), taskId: t.id, kind: 'task' });
       });
       items.sort((a, b) => a.rank - b.rank);
-      document.getElementById('priorityCount').textContent = items.length + ' عنصر';
+      document.getElementById('priorityCount').textContent = String(items.length);
       const el = document.getElementById('priorityList');
       if (!items.length) { el.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:12px;">لا توجد أولويات عاجلة حالياً — جميع الحسابات مستقرة.</div>`; return; }
 
@@ -4939,7 +5281,10 @@
             ${topCampsHtml}
           </div>` : ''}
 
-          ${hasMeta ? `<button class="btn btn-blue btn-sm" style="width:100%;" onclick="openCampaignsModal('${a.id}')">تحليل الحملات والإعلانات (${camps.length})</button>` : ''}
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${hasMeta ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="openCampaignsModal('${a.id}')">تحليل الحملات والإعلانات (${camps.length})</button>` : ''}
+            ${needsTopupReminder(a) ? `<button type="button" class="btn btn-ok btn-sm" onclick="openTopupReminderModal('${a.id}')" title="تجهيز رسالة واتساب لتذكير العميل بالشحن">💬 تذكير شحن</button>` : ''}
+          </div>
         </div>`;
       }).join('');
     }
@@ -5892,7 +6237,7 @@
 
           <div class="profile-action-bar">
             ${(td && (acc.adAccountId || camps.length > 0)) ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="closeAccountModal(); openCampaignsModal('${acc.id}');">تحليل الحملات (${camps.length})</button>` : ''}
-            ${IS_READONLY ? '' : `${canSyncAcc ? `<button class="btn btn-secondary btn-sm" onclick="syncSingleAccount('${acc.id}', 'account')">Meta Sync</button>` : ''}<button class="btn btn-primary btn-sm" onclick="openTimerForAccount('${acc.id}')">Focus Timer</button>${ts ? `<button class="btn btn-purple btn-sm" onclick="openStoryModal('${acc.id}')">Stories</button>` : ''}${td ? `<button class="btn btn-warn btn-sm" onclick="closeAccountModal(); promptRecharge('${acc.id}');">Top-up</button>` : ''}`}
+            ${IS_READONLY ? '' : `${canSyncAcc ? `<button class="btn btn-secondary btn-sm" onclick="syncSingleAccount('${acc.id}', 'account')">Meta Sync</button>` : ''}<button class="btn btn-primary btn-sm" onclick="openTimerForAccount('${acc.id}')">Focus Timer</button>${ts ? `<button class="btn btn-purple btn-sm" onclick="openStoryModal('${acc.id}')">Stories</button>` : ''}${td ? `<button class="btn btn-warn btn-sm" onclick="closeAccountModal(); promptRecharge('${acc.id}');">Top-up</button>` : ''}${td && needsTopupReminder(acc) ? `<button type="button" class="btn btn-ok btn-sm" onclick="openTopupReminderModal('${acc.id}')">💬 تذكير شحن</button>` : ''}`}
           </div>`;
 
         const linked = APP_DATA.tasks.filter(t => t.accountName === acc.name);
@@ -6068,6 +6413,18 @@
     function renderSettings() {
       const s = APP_DATA.settings || {};
       document.getElementById('tokenStatusLabel').textContent = s.fb_access_token ? '✅ محفوظ ومربوط' : '⚠️ غير مضاف';
+      const tkAgeEl = document.getElementById('tokenAgeBadge');
+      if (tkAgeEl) {
+        const tkInfo = getTokenExpiryInfo();
+        if (tkInfo) {
+          tkAgeEl.classList.remove('hidden');
+          if (tkInfo.daysLeft <= 0) { tkAgeEl.className = 'badge badge-danger'; tkAgeEl.textContent = 'تجاوز 60 يوم — جدّده الآن'; }
+          else if (tkInfo.daysLeft <= 5) { tkAgeEl.className = 'badge badge-warn'; tkAgeEl.textContent = `متبقي ${tkInfo.daysLeft} يوم من 60`; }
+          else { tkAgeEl.className = 'badge badge-ok'; tkAgeEl.textContent = `متبقي ${tkInfo.daysLeft} يوم`; }
+        } else {
+          tkAgeEl.classList.add('hidden');
+        }
+      }
       document.getElementById('lastSyncLabel').textContent = s.last_fb_sync || 'لم تتم بعد';
       const btEl = document.getElementById('sBurnThreshold');
       if (btEl) btEl.value = (Number(s.burn_alert_threshold) > 0) ? Number(s.burn_alert_threshold) : 50;
@@ -6078,7 +6435,7 @@
       renderNotificationSettings();
     }
 
-    // ====== V11.2: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
+    // ====== V11.3: Morning Summary Modal + Brevo Email + Web Push Subscriptions ======
     function getVapidPublicKey() {
       const cfg = window.APP_CONFIG || {};
       return String(cfg.VAPID_PUBLIC_KEY || '').trim();
@@ -6259,7 +6616,7 @@
       }
       try {
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.2', {
+        await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V11.3', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
           badge: './icon-192.png',
@@ -6444,14 +6801,30 @@
       if (!val) { showToast('اضغط «توليد الرابط» أولاً'); return; }
       copyTextSafe(val);
     }
+    function getTokenExpiryInfo() {
+      const s = APP_DATA.settings || {};
+      if (!s.fb_access_token) return null;
+      const store = (s.last_emergency_alerts && typeof s.last_emergency_alerts === 'object') ? s.last_emergency_alerts : {};
+      const meta = (store._meta && typeof store._meta === 'object') ? store._meta : {};
+      const savedDate = meta.token_updated_at || (s.updated_at ? String(s.updated_at).slice(0, 10) : '');
+      if (!savedDate || !/^\d{4}-\d{2}-\d{2}$/.test(savedDate)) return null;
+      const elapsed = Math.max(0, diffDays(savedDate, APP_DATA.today));
+      const daysLeft = 60 - elapsed;
+      return { savedDate, elapsed, daysLeft };
+    }
     async function saveFbToken() {
       const token = document.getElementById('sToken').value.trim(); if (!token) { showToast('الصق الـ Token أولاً'); return; }
       setLoading(true);
       try {
-        await upsertSettings({ fb_access_token: token, fb_token_status: 'ok', last_sync_error: '' });
+        const curStore = (APP_DATA.settings && APP_DATA.settings.last_emergency_alerts && typeof APP_DATA.settings.last_emergency_alerts === 'object')
+          ? Object.assign({}, APP_DATA.settings.last_emergency_alerts) : {};
+        const curMeta = (curStore._meta && typeof curStore._meta === 'object') ? Object.assign({}, curStore._meta) : {};
+        curMeta.token_updated_at = APP_DATA.today;
+        curStore._meta = curMeta;
+        await upsertSettings({ fb_access_token: token, fb_token_status: 'ok', last_sync_error: '', last_emergency_alerts: curStore });
         document.getElementById('sToken').value = '';
         document.getElementById('tokenExpiredBanner').classList.add('hidden');
-        await loadAllData(); showToast('✅ تم حفظ الـ Token');
+        await loadAllData(); showToast('✅ تم حفظ الـ Token وبدء عدّاد الـ 60 يوم');
       } catch (err) { setLoading(false); showToast(err.message); }
     }
     async function saveBurnThresholdUI() {
@@ -6728,7 +7101,7 @@
             if (fbReels && !fbReels.error) reelsJ = fbReels;
           }
 
-          // V11.2: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
+          // V11.3: Rely strictly on timeline published posts + verified public /video_reels (exclude /videos completely)
           const dPubPosts = pickLatestPostDate(pubPostsJ, nowMs).date;
           const dPosts = pickLatestPostDate(postsCleanJ, nowMs).date;
           const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: acc.pageId }).date;
@@ -6770,7 +7143,7 @@
           }
 
           if (latestPub) {
-            // V11.2: Sync reflects real published date from Meta (auto-corrects false future/today dates)
+            // V11.3: Sync reflects real published date from Meta (auto-corrects false future/today dates)
             if (latestPub !== acc.lastPublish) {
               patch.last_publish = latestPub;
             }
@@ -7097,17 +7470,87 @@
           patch.fb_daily_budget = totalDailyBudget;
           patch.fb_ad_issues_count = alerts.length;
           patch.fb_ad_issues_text = alerts.slice(0, 3).map(x => x.text).join(' • ');
+          const prevRep = (acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? acc.fbAdsReport : {};
+          const nextMeta = (prevRep._meta && typeof prevRep._meta === 'object') ? Object.assign({}, prevRep._meta) : {};
+          const nextLogs = Array.isArray(nextMeta.activityLog) ? nextMeta.activityLog.slice(0, 39) : [];
+          if (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && typeof prevRep.fundsBalance === 'number' && !Number.isNaN(prevRep.fundsBalance)) {
+            const deltaFunds = Math.round((fundsBalance - prevRep.fundsBalance) * 100) / 100;
+            if (deltaFunds >= 50) {
+              nextLogs.unshift({
+                date: APP_DATA.today, time: nowTime, type: 'auto_topup',
+                text: `شحن تلقائي مرصود +${deltaFunds.toLocaleString()} ${currency} (${prevRep.fundsBalance.toLocaleString()} ← ${fundsBalance.toLocaleString()})`
+              });
+              out.autoTopupDelta = deltaFunds;
+            }
+          }
+          const prevCampsArr = Array.isArray(prevRep.campaigns) ? prevRep.campaigns : [];
+          if (prevCampsArr.length > 0 && campaigns.length > 0) {
+            const prevMap = {};
+            prevCampsArr.forEach(pc => { if (pc && pc.id) prevMap[String(pc.id)] = pc; });
+            let campChangesLogged = 0;
+            campaigns.forEach(nc => {
+              if (campChangesLogged >= 4) return;
+              const prevC = prevMap[String(nc.id)];
+              if (prevC && prevC.statusCode && nc.statusCode && prevC.statusCode !== nc.statusCode) {
+                nextLogs.unshift({
+                  date: APP_DATA.today, time: nowTime, type: 'camp_change',
+                  text: `تغيّر حالة حملة "${String(nc.name || '').slice(0, 34)}": ${prevC.statusAr || prevC.statusCode} ← ${nc.statusAr || nc.statusCode}`
+                });
+                campChangesLogged++;
+              } else if (!prevC && nc.statusCode === 'ACTIVE') {
+                nextLogs.unshift({
+                  date: APP_DATA.today, time: nowTime, type: 'camp_change',
+                  text: `تشغيل حملة جديدة: "${String(nc.name || '').slice(0, 36)}"`
+                });
+                campChangesLogged++;
+              }
+            });
+          }
+          nextMeta.activityLog = nextLogs.slice(0, 40);
+
           patch.fb_ads_report = {
             currency, accountStatusCode:statusCode, accountStatusAr, disableReasonAr,
             metaBalance, amountSpent, spendCap, spendCapLeft, isPrepayAccount, fundsBalance, fundingDisplayString, fundingType,
             totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
             periods: { today:pToday, last7d:p7d, thisMonth:pMonth },
             comparison, dailySeries,
-            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: (acc.fbAdsReport && acc.fbAdsReport._meta) ? acc.fbAdsReport._meta : {}
+            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: nextMeta
           };
           if (fundsBalance !== null) { out.fundsFound = 1; out.fundsBalance = fundsBalance; out.fundsCurrency = currency; }
           out.alertsCount = alerts.length;
           out.adsSynced = 1;
+        }
+      }
+
+      if (out.matDeducted && patch.material_left !== undefined && patch.material_left <= 2) {
+        out.lowMaterial = 1;
+      }
+      const postedToday = Boolean(patch.last_publish && String(patch.last_publish).slice(0, 10) >= APP_DATA.today);
+      const storyLiveToday = Boolean((patch.fb_live_stories_count > 0) || (patch.ig_live_stories_count > 0));
+      if (postedToday || storyLiveToday) {
+        const matchingIds = [];
+        const pubRe = /(نشر|بوست|محتوى|ريلز|فيديو|post|reel)/i;
+        const stRe = /(ستوري|ستوريهات|قصة|قصص|story|stories)/i;
+        (APP_DATA.tasks || []).forEach(t => {
+          if (t.status === 'تم' || t.accountName !== acc.name) return;
+          if (t.date && t.date > APP_DATA.today) return;
+          const hay = `${t.type || ''} ${t.otherType || ''} ${t.details || ''}`;
+          if ((postedToday && pubRe.test(hay)) || (storyLiveToday && stRe.test(hay))) {
+            matchingIds.push(t.id);
+          }
+        });
+        if (matchingIds.length) {
+          try {
+            await sb.from('tasks').update({ status: 'تم' }).in('id', matchingIds);
+            out.autoCompletedTasks = matchingIds.length;
+            const curRep = patch.fb_ads_report || ((acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? Object.assign({}, acc.fbAdsReport) : {});
+            const curM = (curRep._meta && typeof curRep._meta === 'object') ? Object.assign({}, curRep._meta) : {};
+            const curL = Array.isArray(curM.activityLog) ? curM.activityLog.slice(0, 39) : [];
+            curL.unshift({ date: APP_DATA.today, time: nowTime, type: 'auto_task', text: `إغلاق ${matchingIds.length} مهمة تلقائياً بعد تأكيد النشر/الستوري من ميتا` });
+            curM.activityLog = curL;
+            curRep._meta = curM;
+            patch.fb_ads_report = curRep;
+          } catch (e) {}
         }
       }
 
@@ -7118,7 +7561,7 @@
       return out;
     }
 
-    // ====== V11.2: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
+    // ====== V11.3: 1-Click Meta Asset Scanner (Pages + IG + Ad Accounts) ======
     let SCAN_TAB = 'pages';
     let SCAN_PAGES = [];
     let SCAN_ADS = [];
@@ -7491,7 +7934,7 @@
         const pageTokens = tkRes.tokens;
 
         const nowTime = new Date().toTimeString().slice(0, 5);
-        let syncedPages = 0, liveStoriesFound = 0, igSynced = 0, adsSynced = 0, totalFundsFound = 0, totalAlerts = 0, totalMatDeducted = 0;
+        let syncedPages = 0, liveStoriesFound = 0, igSynced = 0, adsSynced = 0, totalFundsFound = 0, totalAlerts = 0, totalMatDeducted = 0, totalAutoTasks = 0, totalAutoTopups = 0, totalLowMat = 0;
         const postErrors = [];
 
         const BATCH_SIZE = 2;
@@ -7502,7 +7945,7 @@
           for (const out of results) {
             if (out.tokenExpired) { setLoading(false); handleExpiredTokenUI(); return; }
             syncedPages += out.syncedPage; liveStoriesFound += out.liveStory; igSynced += out.igSynced;
-            adsSynced += out.adsSynced; totalFundsFound += out.fundsFound || 0; totalAlerts += out.alertsCount; totalMatDeducted += out.matDeducted;
+            adsSynced += out.adsSynced; totalFundsFound += out.fundsFound || 0; totalAlerts += out.alertsCount; totalMatDeducted += out.matDeducted; totalAutoTasks += out.autoCompletedTasks || 0; if (out.autoTopupDelta > 0) totalAutoTopups++; totalLowMat += out.lowMaterial || 0;
             if (out.postError) postErrors.push(out.postError);
           }
           if (i + BATCH_SIZE < targets.length) {
@@ -7515,7 +7958,7 @@
         await loadAllData();
         const errNote = postErrors.length ? ` | ⚠️ خطأ قراءة بوستات (${postErrors.length}): ${postErrors[0]}` : '';
         if (totalAlerts > 0) notifyCriticalAlertsOnDevice(false);
-        showToast(`Meta Sync complete: ${syncedPages} صفحة | 🟢 ${liveStoriesFound} ستوري لايف | 📸 ${igSynced} إنستجرام | 💳 ${adsSynced} إعلانات${totalFundsFound > 0 ? ' | 💰 رصيد Funds: ' + totalFundsFound : ''}${totalMatDeducted > 0 ? ' | 📦 خصم ماتريال: ' + totalMatDeducted : ''}${totalAlerts > 0 ? ' | 🚨 ' + totalAlerts + ' تنبيه' : ''}${errNote}`);
+        showToast(`Meta Sync complete: ${syncedPages} صفحة | 🟢 ${liveStoriesFound} ستوري لايف | 📸 ${igSynced} إنستجرام | 💳 ${adsSynced} إعلانات${totalFundsFound > 0 ? ' | 💰 رصيد Funds: ' + totalFundsFound : ''}${totalMatDeducted > 0 ? ' | 📦 خصم ماتريال: ' + totalMatDeducted : ''}${totalAutoTopups > 0 ? ' | 💰 رصد شحن: ' + totalAutoTopups : ''}${totalAutoTasks > 0 ? ' | ✅ إغلاق مهام: ' + totalAutoTasks : ''}${totalLowMat > 0 ? ' | ⚠️ ماتريال منخفضة: ' + totalLowMat : ''}${totalAlerts > 0 ? ' | 🚨 ' + totalAlerts + ' تنبيه' : ''}${errNote}`);
       } catch (err) { setLoading(false); showToast('خطأ في المزامنة: ' + err.message); }
     }
 
@@ -7665,7 +8108,7 @@
         <div class="json-stat-box"><div class="json-stat-num">${side.length}</div><div class="json-stat-lbl">مهمة جانبية</div></div>`;
 
       const badges = [];
-      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.2</span>');
+      if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V11.3</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
@@ -7877,7 +8320,7 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 86,
-          appVersion: 'V11.2',
+          appVersion: 'V11.3',
           source: 'github_pwa',
           exportedAt: new Date().toISOString(),
           today,
@@ -9183,6 +9626,738 @@
         setLoading(false);
         showToast('🧹 تم حذف المهام المكتملة');
       } catch (err) { setLoading(false); showToast(err.message); }
+    }
+
+  
+    // ====================================================================
+    // V11.3: Work Session («بداية شغل» — 3 Concurrent Timers),
+    //        Smart Top-up WhatsApp, Weekly Digest, EOD Recap & Auto-Archive
+    // ====================================================================
+    const WS_STORAGE_KEY = 'smm_work_session_v113';
+    const WS_DONE_LOG_KEY = 'smm_ws_done_v113';
+    const WS_MAX_ACTIVE = 3;
+    let WS_STATE = { active: [], queue: [] };
+    let WS_TICK_INT = null;
+    let WS_BOOTED = false;
+    let AUTO_ARCHIVED_TODAY_RUN = false;
+
+    function loadWorkSessionState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(WS_STORAGE_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          WS_STATE = {
+            active: Array.isArray(raw.active) ? raw.active.slice(0, WS_MAX_ACTIVE) : [],
+            queue: Array.isArray(raw.queue) ? raw.queue : []
+          };
+        }
+      } catch (e) {
+        WS_STATE = { active: [], queue: [] };
+      }
+    }
+    function saveWorkSessionState() {
+      try { localStorage.setItem(WS_STORAGE_KEY, JSON.stringify(WS_STATE)); } catch (e) {}
+    }
+
+    function getTodayWsCompletedLog() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(WS_DONE_LOG_KEY) || '{}');
+        if (raw && raw.date === (APP_DATA.today || getTodayKeyLocal()) && Array.isArray(raw.items)) return raw.items;
+      } catch (e) {}
+      return [];
+    }
+    function recordWsCompletion(title, mins, accountId) {
+      const todayKey = APP_DATA.today || getTodayKeyLocal();
+      const items = getTodayWsCompletedLog();
+      items.unshift({ title, mins, accountId: accountId || '', time: new Date().toTimeString().slice(0, 5) });
+      try { localStorage.setItem(WS_DONE_LOG_KEY, JSON.stringify({ date: todayKey, items: items.slice(0, 40) })); } catch (e) {}
+    }
+
+    function getWsElapsedMs(slot) {
+      const base = Number(slot.elapsedMs) || 0;
+      if (slot.running && slot.startedAt) return base + Math.max(0, Date.now() - slot.startedAt);
+      return base;
+    }
+    function getWsDisplayMs(slot) {
+      const elapsed = getWsElapsedMs(slot);
+      if (slot.mode === 'countdown' && slot.durationMs > 0) {
+        return Math.max(0, slot.durationMs - elapsed);
+      }
+      return elapsed;
+    }
+
+    function initWorkSessionUI() {
+      if (!WS_BOOTED) {
+        loadWorkSessionState();
+        WS_BOOTED = true;
+      }
+      ensureWsTick();
+      renderWorkSessionTopbarAndDock();
+      const modal = document.getElementById('workSessionModal');
+      if (modal && !modal.classList.contains('hidden')) renderWorkSessionModal();
+    }
+
+    function ensureWsTick() {
+      const hasAny = WS_STATE.active.length > 0;
+      if (hasAny && !WS_TICK_INT) {
+        WS_TICK_INT = setInterval(tickWorkSession, 1000);
+      } else if (!hasAny && WS_TICK_INT) {
+        clearInterval(WS_TICK_INT);
+        WS_TICK_INT = null;
+      }
+    }
+
+    function tickWorkSession() {
+      let newlyFinished = false;
+      WS_STATE.active.forEach(slot => {
+        if (slot.running && slot.mode === 'countdown' && slot.durationMs > 0 && !slot.finished) {
+          const el = getWsElapsedMs(slot);
+          if (el >= slot.durationMs) {
+            slot.elapsedMs = slot.durationMs;
+            slot.running = false;
+            slot.startedAt = 0;
+            slot.finished = true;
+            newlyFinished = true;
+          }
+        }
+      });
+      if (newlyFinished) {
+        saveWorkSessionState();
+        playFocusChime();
+        showToast('⏰ انتهى أحد التايمرات في «بداية شغل»!');
+      }
+      renderWorkSessionTopbarAndDock();
+      const modal = document.getElementById('workSessionModal');
+      if (modal && !modal.classList.contains('hidden')) renderWorkSessionSlots();
+    }
+
+    function openWorkSessionModal() {
+      if (IS_READONLY) return;
+      closeAllPopovers();
+      if (!WS_BOOTED) { loadWorkSessionState(); WS_BOOTED = true; }
+      populateWsSelects();
+      updateWsSourceInput();
+      renderWorkSessionModal();
+      document.getElementById('workSessionModal').classList.remove('hidden');
+      renderWorkSessionTopbarAndDock();
+      ensureWsTick();
+    }
+    function closeWorkSessionModal() {
+      const m = document.getElementById('workSessionModal');
+      if (m) m.classList.add('hidden');
+      renderWorkSessionTopbarAndDock();
+    }
+
+    function populateWsSelects() {
+      const accSel = document.getElementById('wsAccountSelect');
+      if (accSel) {
+        const accs = APP_DATA.accounts || [];
+        accSel.innerHTML = accs.length
+          ? accs.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')
+          : '<option value="">— لا توجد حسابات —</option>';
+      }
+      const taskSel = document.getElementById('wsTaskSelect');
+      if (taskSel) {
+        const opts = [];
+        (APP_DATA.tasks || []).filter(t => t.status !== 'تم').slice(0, 30).forEach(t => {
+          const lbl = `${t.accountName ? t.accountName + ' — ' : ''}${t.type || t.details || 'مهمة'}`;
+          opts.push(`<option value="task::${esc(t.id)}">${esc(lbl.slice(0, 60))}</option>`);
+        });
+        (APP_DATA.sideTasks || []).filter(st => !st.isDone).slice(0, 20).forEach(st => {
+          opts.push(`<option value="side::${esc(st.id)}">★ ${esc(String(st.title || '').slice(0, 56))}</option>`);
+        });
+        taskSel.innerHTML = opts.length ? opts.join('') : '<option value="">— لا توجد مهام مفتوحة —</option>';
+      }
+    }
+
+    function updateWsSourceInput() {
+      const src = (document.getElementById('wsSourceType') || {}).value || 'account';
+      const accEl = document.getElementById('wsAccountSelect');
+      const tskEl = document.getElementById('wsTaskSelect');
+      const cusEl = document.getElementById('wsCustomInput');
+      if (accEl) accEl.classList.toggle('hidden', src !== 'account');
+      if (tskEl) tskEl.classList.toggle('hidden', src !== 'task');
+      if (cusEl) cusEl.classList.toggle('hidden', src !== 'custom');
+    }
+
+    function addWorkSessionItem(startImmediately) {
+      const src = (document.getElementById('wsSourceType') || {}).value || 'account';
+      const mins = Number((document.getElementById('wsDurationSelect') || {}).value) || 0;
+      let title = '', accountId = '', taskRef = '';
+
+      if (src === 'account') {
+        const accId = (document.getElementById('wsAccountSelect') || {}).value || '';
+        const acc = (APP_DATA.accounts || []).find(a => String(a.id) === String(accId));
+        if (!acc) { showToast('اختر أكونت أولاً'); return; }
+        title = acc.name;
+        accountId = acc.id;
+      } else if (src === 'task') {
+        const ref = (document.getElementById('wsTaskSelect') || {}).value || '';
+        if (!ref) { showToast('لا توجد مهمة مختارة'); return; }
+        if (ref.startsWith('task::')) {
+          const tid = ref.slice(6);
+          const t = (APP_DATA.tasks || []).find(x => String(x.id) === tid);
+          if (!t) return;
+          title = `${t.accountName ? t.accountName + ' — ' : ''}${t.type || t.details || 'مهمة'}`;
+          const linkedAcc = (APP_DATA.accounts || []).find(a => a.name === t.accountName);
+          accountId = linkedAcc ? linkedAcc.id : '';
+          taskRef = ref;
+        } else if (ref.startsWith('side::')) {
+          const sid = ref.slice(6);
+          const st = (APP_DATA.sideTasks || []).find(x => String(x.id) === sid);
+          if (!st) return;
+          title = st.title || 'مهمة جانبية';
+          taskRef = ref;
+        }
+      } else {
+        const inp = document.getElementById('wsCustomInput');
+        title = String((inp && inp.value) || '').trim();
+        if (!title) { showToast('اكتب اسم المهمة أولاً'); return; }
+        if (inp) inp.value = '';
+      }
+
+      const item = {
+        id: 'ws_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        accountId,
+        taskRef,
+        mode: mins > 0 ? 'countdown' : 'stopwatch',
+        durationMs: mins > 0 ? mins * 60000 : 0,
+        elapsedMs: 0,
+        startedAt: 0,
+        running: false,
+        finished: false
+      };
+
+      if (startImmediately) {
+        if (WS_STATE.active.length < WS_MAX_ACTIVE) {
+          item.running = true;
+          item.startedAt = Date.now();
+          WS_STATE.active.push(item);
+          showToast(`▶ بدأ التايمر: ${title}`);
+        } else {
+          WS_STATE.queue.unshift(item);
+          showToast('الـ 3 خانات ممتلئة — تمت الإضافة لأول قائمة الانتظار');
+        }
+      } else {
+        WS_STATE.queue.push(item);
+        showToast('+ تمت الإضافة لطابور «بداية شغل»');
+      }
+
+      saveWorkSessionState();
+      ensureWsTick();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+    }
+
+    function autoFillWorkQueue() {
+      const existingTitles = new Set([
+        ...WS_STATE.active.map(x => String(x.title || '').toLowerCase()),
+        ...WS_STATE.queue.map(x => String(x.title || '').toLowerCase())
+      ]);
+      const candidates = [];
+
+      (APP_DATA.accounts || []).forEach(a => {
+        if (isTrackAds(a) && alertCount(a) > 0) {
+          candidates.push({ title: `مراجعة إعلانات: ${a.name}`, accountId: a.id, mins: 20 });
+        }
+      });
+      (APP_DATA.accounts || []).forEach(a => {
+        if (isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة')) {
+          candidates.push({ title: `نشر محتوى: ${a.name}`, accountId: a.id, mins: 25 });
+        } else if (isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a))) {
+          candidates.push({ title: `تجهيز ستوريهات: ${a.name}`, accountId: a.id, mins: 15 });
+        }
+      });
+      (APP_DATA.tasks || []).filter(t => t.status !== 'تم').slice(0, 6).forEach(t => {
+        const linked = (APP_DATA.accounts || []).find(a => a.name === t.accountName);
+        candidates.push({
+          title: `${t.accountName ? t.accountName + ' — ' : ''}${t.type || t.details || 'مهمة'}`,
+          accountId: linked ? linked.id : '',
+          taskRef: 'task::' + t.id,
+          mins: 25
+        });
+      });
+
+      let added = 0;
+      candidates.slice(0, 8).forEach(c => {
+        const key = String(c.title).toLowerCase();
+        if (existingTitles.has(key)) return;
+        existingTitles.add(key);
+        WS_STATE.queue.push({
+          id: 'ws_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: c.title,
+          accountId: c.accountId || '',
+          taskRef: c.taskRef || '',
+          mode: 'countdown',
+          durationMs: (c.mins || 25) * 60000,
+          elapsedMs: 0,
+          startedAt: 0,
+          running: false,
+          finished: false
+        });
+        added++;
+      });
+
+      if (!added) { showToast('لا توجد أولويات جديدة لإضافتها حالياً'); return; }
+      saveWorkSessionState();
+      renderWorkSessionModal();
+      showToast(`✨ تم تجهيز ${added} مهام في قائمة الانتظار`);
+    }
+
+    function startQueueItem(qid) {
+      if (WS_STATE.active.length >= WS_MAX_ACTIVE) {
+        showToast('الحد الأقصى 3 تايمرات شغالة في نفس الوقت — أنهِ أو أرجِع تايمر أولاً');
+        return;
+      }
+      const idx = WS_STATE.queue.findIndex(x => x.id === qid);
+      if (idx < 0) return;
+      const item = WS_STATE.queue.splice(idx, 1)[0];
+      item.running = true;
+      item.finished = false;
+      item.startedAt = Date.now();
+      WS_STATE.active.push(item);
+      saveWorkSessionState();
+      ensureWsTick();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+    }
+
+    function moveQueueItem(qid, dir) {
+      const idx = WS_STATE.queue.findIndex(x => x.id === qid);
+      if (idx < 0) return;
+      const target = idx + dir;
+      if (target < 0 || target >= WS_STATE.queue.length) return;
+      const tmp = WS_STATE.queue[idx];
+      WS_STATE.queue[idx] = WS_STATE.queue[target];
+      WS_STATE.queue[target] = tmp;
+      saveWorkSessionState();
+      renderWorkSessionModal();
+    }
+
+    function removeQueueItem(qid) {
+      WS_STATE.queue = WS_STATE.queue.filter(x => x.id !== qid);
+      saveWorkSessionState();
+      renderWorkSessionModal();
+    }
+
+    function clearWorkQueue() {
+      if (!WS_STATE.queue.length) return;
+      WS_STATE.queue = [];
+      saveWorkSessionState();
+      renderWorkSessionModal();
+    }
+
+    function toggleWsSlotPause(sid) {
+      const slot = WS_STATE.active.find(x => x.id === sid);
+      if (!slot) return;
+      if (slot.running) {
+        slot.elapsedMs = getWsElapsedMs(slot);
+        slot.running = false;
+        slot.startedAt = 0;
+      } else {
+        if (slot.finished && slot.mode === 'countdown') {
+          slot.durationMs += 5 * 60000;
+          slot.finished = false;
+        }
+        slot.running = true;
+        slot.startedAt = Date.now();
+      }
+      saveWorkSessionState();
+      ensureWsTick();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+    }
+
+    function addWsSlotMinutes(sid, extraMins) {
+      const slot = WS_STATE.active.find(x => x.id === sid);
+      if (!slot) return;
+      if (slot.mode === 'stopwatch') {
+        slot.mode = 'countdown';
+        slot.durationMs = getWsElapsedMs(slot) + extraMins * 60000;
+      } else {
+        slot.durationMs = (slot.durationMs || 0) + extraMins * 60000;
+      }
+      slot.finished = false;
+      saveWorkSessionState();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+    }
+
+    function returnWsSlotToQueue(sid) {
+      const idx = WS_STATE.active.findIndex(x => x.id === sid);
+      if (idx < 0) return;
+      const slot = WS_STATE.active.splice(idx, 1)[0];
+      if (slot.running) {
+        slot.elapsedMs = getWsElapsedMs(slot);
+        slot.running = false;
+        slot.startedAt = 0;
+      }
+      WS_STATE.queue.unshift(slot);
+      saveWorkSessionState();
+      ensureWsTick();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+    }
+
+    function dropWsSlot(sid) {
+      WS_STATE.active = WS_STATE.active.filter(x => x.id !== sid);
+      saveWorkSessionState();
+      ensureWsTick();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+    }
+
+    async function completeWsSlot(sid) {
+      const idx = WS_STATE.active.findIndex(x => x.id === sid);
+      if (idx < 0) return;
+      const slot = WS_STATE.active.splice(idx, 1)[0];
+      const elapsedMs = getWsElapsedMs(slot);
+      const mins = Math.max(1, Math.round(elapsedMs / 60000));
+      addTodayFocusMinutes(mins);
+      recordWsCompletion(slot.title, mins, slot.accountId);
+      saveWorkSessionState();
+      ensureWsTick();
+      renderWorkSessionModal();
+      renderWorkSessionTopbarAndDock();
+      showToast(`✅ خلّصت "${slot.title}" (${mins} دقيقة تركيز)`);
+
+      if (slot.accountId && !IS_READONLY) {
+        const acc = (APP_DATA.accounts || []).find(a => String(a.id) === String(slot.accountId));
+        if (acc) {
+          try {
+            const rep = buildUpdatedReportWithLog(acc, 'work', `جلسة «بداية شغل»: ${slot.title} (${mins} د)`);
+            await sb.from('accounts').update({ fb_ads_report: rep }).eq('id', acc.id);
+            acc.fbAdsReport = normalizeAdsReport(rep);
+          } catch (e) {}
+        }
+      }
+    }
+
+    function renderWorkSessionSlots() {
+      const grid = document.getElementById('wsSlotsGrid');
+      const cntLbl = document.getElementById('wsActiveCountLbl');
+      const focBadge = document.getElementById('wsTodayFocusBadge');
+      if (cntLbl) cntLbl.textContent = String(WS_STATE.active.length);
+      if (focBadge) focBadge.textContent = `تركيز اليوم: ${Math.round(getTodayFocusMinutes())} د`;
+      if (!grid) return;
+
+      const cards = [];
+      for (let i = 0; i < WS_MAX_ACTIVE; i++) {
+        const slot = WS_STATE.active[i];
+        if (!slot) {
+          cards.push(`<div class="ws-slot-empty">
+            <span style="font-size:20px; opacity:0.5;">＋</span>
+            <span>خانة #${i + 1} متاحة</span>
+            <span style="font-size:10.5px;">اضغط «▶ ابدأ» من الطابور</span>
+          </div>`);
+          continue;
+        }
+        const disp = formatClock(getWsDisplayMs(slot));
+        const pct = (slot.mode === 'countdown' && slot.durationMs > 0)
+          ? Math.min(100, Math.round((getWsElapsedMs(slot) / slot.durationMs) * 100)) : 0;
+        const cls = slot.finished ? 'is-finished' : (slot.running ? 'is-running' : '');
+        const acc = slot.accountId ? (APP_DATA.accounts || []).find(a => String(a.id) === String(slot.accountId)) : null;
+
+        cards.push(`<div class="ws-slot-card ${cls}">
+          <div class="ws-slot-head">
+            <div style="min-width:0;">
+              <div class="ws-slot-title">${esc(slot.title)}</div>
+              <div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="badge ${slot.finished ? 'badge-ok' : (slot.mode === 'countdown' ? 'badge-blue' : 'badge-purple')}">${slot.finished ? '⏰ انتهى الوقت' : (slot.mode === 'countdown' ? 'تنازلي' : 'مفتوح')}</span>
+                ${acc ? `<button type="button" class="btn btn-secondary btn-xs" style="padding:1px 6px; font-size:10px;" onclick="closeWorkSessionModal(); openAccountModal('${acc.id}','summary')">بروفايل</button>` : ''}
+                ${acc && isTrackAds(acc) ? `<button type="button" class="btn btn-blue btn-xs" style="padding:1px 6px; font-size:10px;" onclick="closeWorkSessionModal(); openCampaignsModal('${acc.id}')">حملات</button>` : ''}
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-xs" title="حذف بدون حفظ" onclick="dropWsSlot('${slot.id}')">✕</button>
+          </div>
+          <div class="ws-slot-clock">${disp}</div>
+          ${slot.mode === 'countdown' ? `<div class="ws-slot-prog"><div class="ws-slot-prog-fill" style="width:${pct}%;"></div></div>` : ''}
+          <div class="ws-slot-acts">
+            <button type="button" class="btn ${slot.running ? 'btn-warn' : 'btn-blue'} btn-xs" onclick="toggleWsSlotPause('${slot.id}')">${slot.running ? '⏸ إيقاف' : '▶ استكمال'}</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="addWsSlotMinutes('${slot.id}', 5)">+5 د</button>
+            <button type="button" class="btn btn-ok btn-xs" onclick="completeWsSlot('${slot.id}')">✓ خلّصت</button>
+            <button type="button" class="btn btn-secondary btn-xs" title="إرجاع لطابور الانتظار" onclick="returnWsSlotToQueue('${slot.id}')">↩</button>
+          </div>
+        </div>`);
+      }
+      grid.innerHTML = cards.join('');
+    }
+
+    function renderWorkSessionModal() {
+      renderWorkSessionSlots();
+      const qEl = document.getElementById('wsQueueList');
+      const qBadge = document.getElementById('wsQueueCountBadge');
+      if (qBadge) qBadge.textContent = String(WS_STATE.queue.length);
+      if (!qEl) return;
+      if (!WS_STATE.queue.length) {
+        qEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px; font-size:12.5px;">قائمة الانتظار فاضية — أضف مهامك بالترتيب أو اضغط «تجهيز يومي تلقائي».</div>`;
+        return;
+      }
+      qEl.innerHTML = WS_STATE.queue.map((q, i) => `<div class="ws-q-item">
+        <div class="ws-q-left">
+          <span class="ws-q-num">${i + 1}</span>
+          <div style="min-width:0;">
+            <div class="ws-q-title">${esc(q.title)}</div>
+            <div style="font-size:10.5px; color:var(--muted);">${q.mode === 'countdown' ? `⏳ ${Math.round((q.durationMs || 0) / 60000)} دقيقة` : '⏱ عدّاد مفتوح'}</div>
+          </div>
+        </div>
+        <div class="ws-q-acts">
+          <button type="button" class="btn btn-secondary btn-xs" ${i === 0 ? 'disabled' : ''} onclick="moveQueueItem('${q.id}', -1)" title="أعلى">↑</button>
+          <button type="button" class="btn btn-secondary btn-xs" ${i === WS_STATE.queue.length - 1 ? 'disabled' : ''} onclick="moveQueueItem('${q.id}', 1)" title="أسفل">↓</button>
+          <button type="button" class="btn btn-ok btn-xs" onclick="startQueueItem('${q.id}')">▶ ابدأ</button>
+          <button type="button" class="btn btn-danger btn-xs" onclick="removeQueueItem('${q.id}')">✕</button>
+        </div>
+      </div>`).join('');
+    }
+
+    function renderWorkSessionTopbarAndDock() {
+      const active = WS_STATE.active || [];
+      const topBtn = document.getElementById('wsTopbarBtn');
+      const topDot = document.getElementById('wsTopLiveDot');
+      const topBadge = document.getElementById('wsTopCountBadge');
+      const anyRunning = active.some(x => x.running);
+      if (topBtn) topBtn.classList.toggle('has-live', anyRunning);
+      if (topDot) topDot.classList.toggle('hidden', !anyRunning);
+      if (topBadge) {
+        topBadge.textContent = String(active.length);
+        topBadge.classList.toggle('hidden', active.length === 0);
+      }
+
+      const dock = document.getElementById('wsFloatingBar');
+      const modal = document.getElementById('workSessionModal');
+      const modalOpen = modal && !modal.classList.contains('hidden');
+      const showDock = !IS_READONLY && active.length > 0 && !modalOpen;
+      document.body.classList.toggle('has-ws-float', showDock);
+      if (!dock) return;
+      dock.classList.toggle('hidden', !showDock);
+      if (!showDock) return;
+
+      dock.innerHTML = active.map(slot => {
+        const disp = formatClock(getWsDisplayMs(slot));
+        return `<div class="ws-fpill ${slot.finished ? 'is-finished' : ''}" onclick="openWorkSessionModal()">
+          <span class="status-dot ${slot.finished ? 'ok' : (slot.running ? 'ok' : 'warn')}"></span>
+          <span class="ws-fpill-name">${esc(slot.title)}</span>
+          <span class="ws-fpill-clock">${disp}</span>
+          <button type="button" class="btn btn-secondary btn-xs" style="padding:2px 6px;" onclick="event.stopPropagation(); toggleWsSlotPause('${slot.id}')">${slot.running ? '⏸' : '▶'}</button>
+        </div>`;
+      }).join('');
+    }
+
+    // ====== Smart Top-up WhatsApp Reminder ======
+    function needsTopupReminder(a) {
+      if (!a || !isTrackAds(a)) return false;
+      const eb = getEffectiveBalanceInfo(a);
+      if (eb.isFunds && eb.balance <= 0) return true;
+      if (eb.daily > 0 && eb.daysLeft !== null && eb.daysLeft <= 2) return true;
+      return false;
+    }
+
+    function openTopupReminderModal(accId) {
+      const a = (APP_DATA.accounts || []).find(x => String(x.id) === String(accId));
+      if (!a) return;
+      const eb = getEffectiveBalanceInfo(a);
+      const endTxt = (eb.daily > 0 && eb.daysLeft !== null) ? expectedEndDate(APP_DATA.today, Math.floor(eb.daysLeft)) : 'قريباً جداً';
+      const daysTxt = (eb.daysLeft !== null) ? (eb.daysLeft <= 0 ? 'اليوم (الرصيد نفد)' : `خلال ${Math.max(1, Math.round(eb.daysLeft))} يوم (${endTxt})`) : 'قريباً';
+      const msg = [
+        `مساء الخير يا فندم 🌷`,
+        `تذكير سريع بخصوص رصيد إعلانات *${a.name}*:`,
+        `• الرصيد المتبقي حالياً: *${Number(eb.balance || 0).toLocaleString()} ${eb.currency}*`,
+        eb.daily > 0 ? `• الميزانية اليومية الحالية: ${Number(eb.daily).toLocaleString()} ${eb.currency}` : '',
+        `• التوقف المتوقع للحملات: *${daysTxt}*`,
+        '',
+        `يفضّل شحن الرصيد عشان الحملات متتوقفش ويحافظ الإعلان على نفس الأداء والنتائج 💪`
+      ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== '')).join('\n');
+
+      const sub = document.getElementById('trModalSub');
+      const box = document.getElementById('trMessageBox');
+      if (sub) sub.textContent = `${a.name} • المتبقي: ${Number(eb.balance || 0).toLocaleString()} ${eb.currency}`;
+      if (box) box.value = msg;
+      document.getElementById('topupReminderModal').classList.remove('hidden');
+    }
+    function closeTopupReminderModal() {
+      const m = document.getElementById('topupReminderModal');
+      if (m) m.classList.add('hidden');
+    }
+    function copyTopupReminderMsg() {
+      const box = document.getElementById('trMessageBox');
+      if (!box || !box.value) return;
+      copyTextSafe(box.value);
+      showToast('📋 تم نسخ رسالة تذكير الشحن');
+    }
+    function openTopupReminderWa() {
+      const box = document.getElementById('trMessageBox');
+      if (!box || !box.value) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(box.value)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // ====== Weekly Digest (Last 7 Days Across All Accounts) ======
+    let LAST_WD_FULL_TEXT = '';
+
+    function buildClientWeeklyWaText(a) {
+      const rep = a.fbAdsReport || {};
+      const cur = rep.currency || 'EGP';
+      const p7 = (rep.periods && rep.periods.last7d) ? rep.periods.last7d : { spend: 0, reach: 0, impressions: 0, ctr: 0 };
+      const camps = (Array.isArray(rep.campaigns) ? rep.campaigns : []).filter(c => Number(((c.last7d || {}).spend) || 0) > 0).slice(0, 4);
+      const lines = [
+        `📊 *ملخص أداء آخر 7 أيام — ${a.name}*`,
+        `📅 حتى تاريخ: ${APP_DATA.today}`,
+        `──────────────`,
+        `💰 إجمالي الإنفاق: *${Number(p7.spend || 0).toLocaleString()} ${cur}*`,
+        `👥 إجمالي الوصول: *${fmtNum(p7.reach || 0)}*`,
+        `👁️ مرات الظهور: ${fmtNum(p7.impressions || 0)}`,
+        `📈 معدل النقر (CTR): *${Number(p7.ctr || 0).toFixed(2)}%*`
+      ];
+      if (camps.length) {
+        lines.push('', '🎯 *أبرز الحملات:*');
+        camps.forEach(c => {
+          const m = c.last7d || {};
+          const resTxt = Number(m.results || 0) > 0 ? ` | ${Number(m.results).toLocaleString()} ${m.resultLabel || 'نتيجة'} (${Number(m.cpr || 0).toLocaleString()} ${cur})` : '';
+          lines.push(`• ${c.name}: ${Number(m.spend || 0).toLocaleString()} ${cur}${resTxt}`);
+        });
+      }
+      return lines.join('\n');
+    }
+
+    function openWeeklyDigestModal() {
+      const list = (APP_DATA.accounts || []).filter(a => isTrackAds(a) && a.adAccountId).map(a => {
+        const rep = a.fbAdsReport || {};
+        const p7 = (rep.periods && rep.periods.last7d) ? rep.periods.last7d : { spend: 0, reach: 0, impressions: 0, ctr: 0 };
+        const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
+        let resultsSum = 0;
+        camps.forEach(c => { resultsSum += Number((c.last7d && c.last7d.results) || 0); });
+        return { a, cur: rep.currency || 'EGP', spend: Number(p7.spend || 0), reach: Number(p7.reach || 0), ctr: Number(p7.ctr || 0), resultsSum, active: Number(a.fbActiveCampaigns || 0) };
+      }).sort((x, y) => y.spend - x.spend);
+
+      const totSpend = list.reduce((acc, x) => acc + x.spend, 0);
+      const totReach = list.reduce((acc, x) => acc + x.reach, 0);
+      const avgCtr = list.length ? (list.reduce((acc, x) => acc + x.ctr, 0) / list.length) : 0;
+      const totRes = list.reduce((acc, x) => acc + x.resultsSum, 0);
+
+      document.getElementById('wdModalSub').textContent = `${list.length} حساب إعلاني • آخر 7 أيام حتى ${APP_DATA.today}`;
+      document.getElementById('wdSummaryStats').innerHTML = `
+        <div><div class="stat-lbl">إجمالي الصرف</div><div class="stat-val">${Math.round(totSpend).toLocaleString()}</div></div>
+        <div><div class="stat-lbl">إجمالي الوصول</div><div class="stat-val" style="color:var(--accent);">${fmtNum(totReach)}</div></div>
+        <div><div class="stat-lbl">متوسط CTR</div><div class="stat-val" style="color:#5CE07B;">${avgCtr.toFixed(2)}%</div></div>
+        <div><div class="stat-lbl">إجمالي النتائج</div><div class="stat-val">${fmtNum(totRes)}</div></div>`;
+
+      const fullLines = [`📊 *ملخص الأسبوع (آخر 7 أيام) — ${APP_DATA.today}*`, `إجمالي الصرف: ${Math.round(totSpend).toLocaleString()} | الوصول: ${fmtNum(totReach)}`, ''];
+      list.forEach(r => {
+        fullLines.push(`• *${r.a.name}*: صرف ${r.spend.toLocaleString()} ${r.cur} | وصول ${fmtNum(r.reach)} | CTR ${r.ctr.toFixed(2)}%${r.resultsSum ? ' | نتائج ' + r.resultsSum.toLocaleString() : ''}`);
+      });
+      LAST_WD_FULL_TEXT = fullLines.join('\n');
+
+      const wrap = document.getElementById('wdAccountsList');
+      wrap.innerHTML = list.length ? list.map(r => `<div class="wd-row">
+        <div class="wd-row-head">
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${avatarHTML(r.a, true)}
+            <strong style="font-size:13.5px;">${esc(r.a.name)}</strong>
+            <span class="badge badge-blue">${r.active} Active</span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-ok btn-xs" onclick="copyClientWeeklyReport('${r.a.id}')">نسخ للعميل</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="closeWeeklyDigestModal(); openCampaignsModal('${r.a.id}')">تفاصيل</button>
+          </div>
+        </div>
+        <div class="wd-metrics">
+          <div class="wd-m-box"><div class="wd-m-lbl">الصرف</div><div class="wd-m-val">${r.spend.toLocaleString()} ${esc(r.cur)}</div></div>
+          <div class="wd-m-box"><div class="wd-m-lbl">الوصول</div><div class="wd-m-val">${fmtNum(r.reach)}</div></div>
+          <div class="wd-m-box"><div class="wd-m-lbl">CTR</div><div class="wd-m-val">${r.ctr.toFixed(2)}%</div></div>
+          <div class="wd-m-box"><div class="wd-m-lbl">النتائج</div><div class="wd-m-val">${r.resultsSum ? r.resultsSum.toLocaleString() : '—'}</div></div>
+        </div>
+      </div>`).join('') : `<div style="text-align:center; color:var(--muted); padding:20px;">لا توجد حسابات إعلانية مربوطة بعد.</div>`;
+
+      document.getElementById('weeklyDigestModal').classList.remove('hidden');
+    }
+    function closeWeeklyDigestModal() {
+      const m = document.getElementById('weeklyDigestModal');
+      if (m) m.classList.add('hidden');
+    }
+    function copyFullWeeklyDigest() {
+      if (!LAST_WD_FULL_TEXT) return;
+      copyTextSafe(LAST_WD_FULL_TEXT);
+      showToast('📋 تم نسخ ملخص الأسبوع الكامل');
+    }
+    function copyClientWeeklyReport(accId) {
+      const a = (APP_DATA.accounts || []).find(x => String(x.id) === String(accId));
+      if (!a) return;
+      copyTextSafe(buildClientWeeklyWaText(a));
+      showToast(`📋 تم نسخ التقرير الأسبوعي لـ ${a.name}`);
+    }
+
+    // ====== End-of-Day Recap Modal ======
+    let LAST_EOD_TEXT = '';
+
+    function openEodRecapModal() {
+      const accs = APP_DATA.accounts || [];
+      const reviewed = accs.filter(a => a.reviewedToday).length;
+      const totalSpendToday = accs.reduce((sum, a) => {
+        if (!isTrackAds(a)) return sum;
+        const rep = a.fbAdsReport || {};
+        const sp = Number((rep.periods && rep.periods.today && rep.periods.today.spend !== undefined) ? rep.periods.today.spend : (a.fbAdSpendToday || 0));
+        return sum + sp;
+      }, 0);
+      const doneTasksToday = (APP_DATA.tasks || []).filter(t => t.status === 'تم' && t.date === APP_DATA.today).length;
+      const openTasksLeft = (APP_DATA.tasks || []).filter(t => t.status !== 'تم' && (!t.date || t.date <= APP_DATA.today));
+      const overduePubs = accs.filter(a => isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة'));
+      const focusMins = Math.round(getTodayFocusMinutes());
+      const wsDone = getTodayWsCompletedLog();
+
+      document.getElementById('eodModalSub').textContent = `ملخص يوم ${APP_DATA.today}`;
+      LAST_EOD_TEXT = [
+        `🌙 *ملخص نهاية اليوم — ${APP_DATA.today}*`,
+        `✅ مراجعة الحسابات: ${reviewed} / ${accs.length}`,
+        `💰 إجمالي صرف اليوم (Meta): ${Math.round(totalSpendToday).toLocaleString()} EGP`,
+        `⏱ وقت التركيز («بداية شغل»): ${focusMins} دقيقة (${wsDone.length} جلسات)`,
+        `📌 مهام مكتملة اليوم: ${doneTasksToday} | مؤجل لبكرة: ${openTasksLeft.length + overduePubs.length}`
+      ].join('\n');
+
+      const body = document.getElementById('eodRecapBody');
+      body.innerHTML = `
+        <div class="stat-box-4" style="margin-bottom:12px;">
+          <div><div class="stat-lbl">تم فحصه</div><div class="stat-val" style="color:#5CE07B;">${reviewed}/${accs.length}</div></div>
+          <div><div class="stat-lbl">صرف اليوم</div><div class="stat-val">${Math.round(totalSpendToday).toLocaleString()}</div></div>
+          <div><div class="stat-lbl">تركيز اليوم</div><div class="stat-val" style="color:#64B5FF;">${focusMins} د</div></div>
+          <div><div class="stat-lbl">مؤجّل لبكرة</div><div class="stat-val" style="color:${(openTasksLeft.length + overduePubs.length) ? '#FFB84D' : '#5CE07B'};">${openTasksLeft.length + overduePubs.length}</div></div>
+        </div>
+        ${wsDone.length ? `<div class="ap-group" style="margin-bottom:10px;">
+          <div class="ap-group-head"><span>جلسات «بداية شغل» المكتملة اليوم</span><span class="badge badge-ok">${wsDone.length}</span></div>
+          ${wsDone.slice(0, 8).map(w => `<div class="act-log-row"><span>✓ ${esc(w.title)} (${w.mins} د)</span><span class="act-log-time">${esc(w.time || '')}</span></div>`).join('')}
+        </div>` : ''}
+        ${(overduePubs.length || openTasksLeft.length) ? `<div class="ap-group">
+          <div class="ap-group-head"><span>مُرحّل لبكرة</span><span class="badge badge-warn">${overduePubs.length + openTasksLeft.length}</span></div>
+          ${overduePubs.slice(0, 5).map(a => `<div class="act-log-row"><span>📝 نشر: ${esc(a.name)}</span><span class="badge badge-danger">${esc(a.status)}</span></div>`).join('')}
+          ${openTasksLeft.slice(0, 5).map(t => `<div class="act-log-row"><span>📌 ${esc(t.accountName ? t.accountName + ' — ' : '')}${esc(t.type || t.details)}</span><span class="act-log-time">${esc(t.date || '')}</span></div>`).join('')}
+        </div>` : `<div style="text-align:center; color:#5CE07B; padding:16px; font-weight:800;">🎉 يوم نظيف 100% — مفيش أي حاجة متأخرة لبكرة!</div>`}`;
+
+      document.getElementById('eodRecapModal').classList.remove('hidden');
+    }
+    function closeEodRecapModal() {
+      const m = document.getElementById('eodRecapModal');
+      if (m) m.classList.add('hidden');
+    }
+    function copyEodRecapText() {
+      if (!LAST_EOD_TEXT) return;
+      copyTextSafe(LAST_EOD_TEXT);
+      showToast('📋 تم نسخ ملخص نهاية اليوم');
+    }
+
+    // ====== Background Auto-Archive (+30 days completed tasks, silent once per day) ======
+    async function runSilentAutoArchive30d() {
+      if (IS_READONLY || AUTO_ARCHIVED_TODAY_RUN || !CURRENT_USER) return;
+      AUTO_ARCHIVED_TODAY_RUN = true;
+      const targets = (APP_DATA.tasks || []).filter(t => t.status === 'تم' && t.date && diffDays(t.date, APP_DATA.today) >= 30);
+      if (!targets.length) return;
+      try {
+        const ids = targets.map(t => t.id);
+        const { error } = await sb.from('tasks').update({ is_archived: true, archived_at: APP_DATA.today }).in('id', ids);
+        if (!error) {
+          APP_DATA.tasks = APP_DATA.tasks.filter(t => !ids.includes(t.id));
+          await upsertSettings({ last_archive_date: APP_DATA.today + ' ' + new Date().toTimeString().slice(0, 5) });
+          renderSettings();
+          showToast(`📦 أرشفة تلقائية في الخلفية: ${ids.length} مهمة مكتملة (+30 يوم)`);
+        }
+      } catch (e) {}
     }
 
   </script>
