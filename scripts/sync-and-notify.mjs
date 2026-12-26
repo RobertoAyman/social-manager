@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V11.3 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V12.0 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -9,6 +9,55 @@ const FORCE_MORNING = String(process.env.FORCE_MORNING || 'false').trim().toLowe
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const BREVO_API_KEY = String(process.env.BREVO_API_KEY || '').trim();
+const ENV_GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
+const ENV_GEMINI_MODEL = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+
+async function callGeminiBackground(promptText, apiKey, modelName, maxTokens = 420) {
+  const key = String(apiKey || ENV_GEMINI_API_KEY || '').trim();
+  if (!key) return '';
+  const model = String(modelName || ENV_GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig: { temperature: 0.45, maxOutputTokens: maxTokens }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      console.warn('⚠️ Background Gemini warning:', data && data.error ? data.error.message : res.status);
+      return '';
+    }
+    return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+      ? data.candidates[0].content.parts.map((p) => p.text || '').join('\n').trim()
+      : '';
+  } catch (err) {
+    console.warn('⚠️ Background Gemini network error:', err.message);
+    return '';
+  }
+}
+
+async function generateBgExecutiveBrief(digest, apiKey, modelName) {
+  const compact = {
+    today: digest.today,
+    totalAccounts: digest.totalAccounts,
+    adIssues: (digest.adIssues || []).slice(0, 10).map((x) => `${x.name}: ${x.detail}`),
+    storiesNeed: (digest.storiesNeed || []).slice(0, 8).map((x) => `${x.name}: ${x.detail}`),
+    publishNeed: (digest.publishNeed || []).slice(0, 8).map((x) => `${x.name} (${x.status})`),
+    urgentTasks: (digest.urgentTasks || []).slice(0, 6).map((t) => `${t.account_name || 'عام'}: ${t.details || t.type}`)
+  };
+  const prompt = `أنت مساعد تنفيذي خبير لمدير سوشيال ميديا وميديا باير في مصر.
+بناءً على ملخص اليوم (JSON):
+${JSON.stringify(compact)}
+
+اكتب ملخصاً تنفيذياً مركزاً في 3 سطور فقط باللهجة المصرية الاحترافية (بدون مقدمات):
+1. 🚨 أهم خطر تبدأ بيه فوراً: ...
+2. 🚀 أكبر أولوية النهاردة: ...
+3. ⏳ إيه اللي يتأجل أو يتجمع سوا: ...`;
+  return callGeminiBackground(prompt, apiKey, modelName, 360);
+}
 const BREVO_SENDER_EMAIL = String(process.env.BREVO_SENDER_EMAIL || '').trim();
 const BREVO_SENDER_NAME = String(process.env.BREVO_SENDER_NAME || 'مدير السوشيال').trim();
 const VAPID_PUBLIC_KEY = String(process.env.VAPID_PUBLIC_KEY || '').trim();
@@ -551,7 +600,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         if (prevLastPub && latestPub > prevLastPub && prevMat > 0) {
           patch.material_left = Math.max(0, prevMat - 1);
           if (patch.material_left <= 2) {
-            out.emergencies.push({ key: `${rawAcc.id}:low_material`, text: `📦 ${name}: الماتريال قربت تخلص (متبقي ${patch.material_left})` });
+            out.emergencies.push({ key: `${rawAcc.id}:low_material`, text: `📦 ${name}: الماتريال المتبقية وصلت ${patch.material_left} فقط — يحتاج تجهيز محتوى` });
           }
         }
       }
@@ -897,41 +946,45 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       patch.fb_ad_issues_text = alerts.slice(0, 3).map((x) => x.text).join(' • ');
       const prevRep = (rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? rawAcc.fb_ads_report : {};
       const nextMeta = (prevRep._meta && typeof prevRep._meta === 'object') ? { ...prevRep._meta } : {};
-      const nextLogs = Array.isArray(nextMeta.activityLog) ? nextMeta.activityLog.slice(0, 39) : [];
-      if (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && typeof prevRep.fundsBalance === 'number' && !Number.isNaN(prevRep.fundsBalance)) {
-        const deltaFunds = Math.round((fundsBalance - prevRep.fundsBalance) * 100) / 100;
-        if (deltaFunds >= 50) {
-          nextLogs.unshift({
-            date: cairo.date, time: cairo.time, type: 'auto_topup',
-            text: `شحن تلقائي مرصود +${deltaFunds.toLocaleString()} ${currency} (${prevRep.fundsBalance.toLocaleString()} ← ${fundsBalance.toLocaleString()})`
-          });
+      const nextLogs = Array.isArray(nextMeta.activityLog) ? nextMeta.activityLog.slice(0, 44) : [];
+      const pushAutoLog = (type, text) => {
+        nextLogs.unshift({ date: cairo.date, time: cairo.time, type, text });
+      };
+      if (fundsBalance !== null && prevRep.fundsBalance !== null && prevRep.fundsBalance !== undefined && Number.isFinite(Number(prevRep.fundsBalance))) {
+        const prevF = Number(prevRep.fundsBalance);
+        const curF = Number(fundsBalance);
+        const sameCur = !prevRep.currency || prevRep.currency === currency;
+        if (sameCur && (curF - prevF) >= 50) {
+          const diffAmt = Math.round((curF - prevF) * 100) / 100;
+          pushAutoLog('topup', `شحن تلقائي مرصود في Meta Funds (+${diffAmt.toLocaleString()} ${currency}: ${prevF.toLocaleString()} ← ${curF.toLocaleString()})`);
         }
       }
-      const prevCampsArr = Array.isArray(prevRep.campaigns) ? prevRep.campaigns : [];
-      if (prevCampsArr.length > 0 && campaigns.length > 0) {
-        const prevMap = {};
-        prevCampsArr.forEach((pc) => { if (pc && pc.id) prevMap[String(pc.id)] = pc; });
-        let campChanges = 0;
-        campaigns.forEach((nc) => {
-          if (campChanges >= 4) return;
-          const prevC = prevMap[String(nc.id)];
-          if (prevC && prevC.statusCode && nc.statusCode && prevC.statusCode !== nc.statusCode) {
-            nextLogs.unshift({
-              date: cairo.date, time: cairo.time, type: 'camp_change',
-              text: `تغيّر حالة حملة "${String(nc.name || '').slice(0, 34)}": ${prevC.statusAr || prevC.statusCode} ← ${nc.statusAr || nc.statusCode}`
-            });
-            campChanges++;
-          } else if (!prevC && nc.statusCode === 'ACTIVE') {
-            nextLogs.unshift({
-              date: cairo.date, time: cairo.time, type: 'camp_change',
-              text: `تشغيل حملة جديدة: "${String(nc.name || '').slice(0, 36)}"`
-            });
-            campChanges++;
+      if (Array.isArray(prevRep.campaigns) && prevRep.campaigns.length > 0 && Array.isArray(campaigns)) {
+        const prevCampMap = {};
+        prevRep.campaigns.forEach((pc) => { if (pc && pc.id) prevCampMap[String(pc.id)] = pc; });
+        const curCampMap = {};
+        campaigns.forEach((cc) => { if (cc && cc.id) curCampMap[String(cc.id)] = cc; });
+        campaigns.forEach((cc) => {
+          const prevC = prevCampMap[String(cc.id)];
+          if (!prevC && cc.statusCode === 'ACTIVE') {
+            pushAutoLog('campaign', `حملة جديدة نشطة: "${cc.name}"`);
+          } else if (prevC && prevC.statusCode !== cc.statusCode) {
+            if (cc.statusCode === 'WITH_ISSUES' || cc.statusCode === 'DISAPPROVED') {
+              pushAutoLog('campaign', `تنبيه حملة (${cc.statusAr}): "${cc.name}"`);
+            } else if (prevC.statusCode === 'ACTIVE' && cc.isPaused) {
+              pushAutoLog('campaign', `توقّفت حملة كانت نشطة: "${cc.name}"`);
+            } else if (prevC.isPaused && cc.statusCode === 'ACTIVE') {
+              pushAutoLog('campaign', `تم إعادة تشغيل حملة: "${cc.name}"`);
+            }
+          }
+        });
+        prevRep.campaigns.forEach((pc) => {
+          if (pc && pc.statusCode === 'ACTIVE' && !curCampMap[String(pc.id)]) {
+            pushAutoLog('campaign', `توقّفت حملة كانت نشطة: "${pc.name}"`);
           }
         });
       }
-      nextMeta.activityLog = nextLogs.slice(0, 40);
-
+      nextMeta.activityLog = nextLogs.slice(0, 50);
       patch.fb_ads_report = {
         currency, accountStatusCode: statusCode, accountStatusAr, disableReasonAr,
         metaBalance, amountSpent, spendCap, spendCapLeft, isPrepayAccount,
@@ -946,32 +999,33 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
     }
   }
 
-  const postedToday = Boolean(patch.last_publish && String(patch.last_publish).slice(0, 10) >= cairo.date);
-  const storyLiveToday = Boolean((patch.fb_live_stories_count > 0) || (patch.ig_live_stories_count > 0));
-  if ((postedToday || storyLiveToday) && rawAcc.user_id && name) {
+  const pubTodayNow = Boolean(patch.last_publish && patch.last_publish === cairo.date);
+  const storyLiveNow = Boolean((patch.fb_live_stories_count && patch.fb_live_stories_count > 0) || (patch.ig_live_stories_count && patch.ig_live_stories_count > 0));
+  if ((pubTodayNow || storyLiveNow) && rawAcc.user_id && name) {
     try {
       const openTasks = await sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(rawAcc.user_id)}&account_name=eq.${encodeURIComponent(name)}&is_archived=eq.false&status=neq.${encodeURIComponent('تم')}&select=id,type,other_type,details,task_date`);
-      const pubRe = /(نشر|بوست|محتوى|ريلز|فيديو|post|reel)/i;
-      const stRe = /(ستوري|ستوريهات|قصة|قصص|story|stories)/i;
-      const toClose = (openTasks || []).filter((t) => {
-        if (t.task_date && String(t.task_date).slice(0, 10) > cairo.date) return false;
+      const pubRe = /(نشر|بوست|محتوى|ريل|فيديو|post|reel)/i;
+      const stRe = /(ستوري|قصص|story|stories)/i;
+      const matchedIds = (Array.isArray(openTasks) ? openTasks : []).filter((t) => {
+        const tdStr = t.task_date ? String(t.task_date).slice(0, 10) : '';
+        if (tdStr && tdStr > cairo.date) return false;
         const hay = `${t.type || ''} ${t.other_type || ''} ${t.details || ''}`;
-        return (postedToday && pubRe.test(hay)) || (storyLiveToday && stRe.test(hay));
-      });
-      if (toClose.length) {
-        const idsCsv = toClose.map((t) => t.id).join(',');
-        await sbReq(`/rest/v1/tasks?id=in.(${idsCsv})`, {
+        return (pubTodayNow && pubRe.test(hay)) || (storyLiveNow && stRe.test(hay));
+      }).map((t) => t.id);
+      if (matchedIds.length) {
+        const inClause = matchedIds.map((x) => encodeURIComponent(String(x))).join(',');
+        await sbReq(`/rest/v1/tasks?id=in.(${inClause})`, {
           method: 'PATCH',
           headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ status: 'تم' })
+          body: { status: 'تم' }
         });
-        const curRep = patch.fb_ads_report || ((rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? { ...rawAcc.fb_ads_report } : {});
-        const curM = (curRep._meta && typeof curRep._meta === 'object') ? { ...curRep._meta } : {};
-        const curL = Array.isArray(curM.activityLog) ? curM.activityLog.slice(0, 39) : [];
-        curL.unshift({ date: cairo.date, time: cairo.time, type: 'auto_task', text: `إغلاق ${toClose.length} مهمة تلقائياً بعد تأكيد النشر/الستوري من ميتا` });
-        curM.activityLog = curL;
-        curRep._meta = curM;
-        patch.fb_ads_report = curRep;
+        const repObj = patch.fb_ads_report || ((rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? { ...rawAcc.fb_ads_report } : {});
+        const mObj = (repObj._meta && typeof repObj._meta === 'object') ? { ...repObj._meta } : {};
+        const lArr = Array.isArray(mObj.activityLog) ? mObj.activityLog.slice(0, 48) : [];
+        lArr.unshift({ date: cairo.date, time: cairo.time, type: 'auto_task', text: `إغلاق تلقائي لـ ${matchedIds.length} مهمة بعد رصد التنفيذ في المزامنة` });
+        mObj.activityLog = lArr;
+        repObj._meta = mObj;
+        patch.fb_ads_report = repObj;
       }
     } catch (e) {}
   }
@@ -1157,6 +1211,11 @@ function buildMorningEmailContent(d) {
 
   let sectionsHtml = '';
 
+  if (d.aiBriefText) {
+    const aiHtml = escHtml(d.aiBriefText).replace(/\n/g, '<br/>');
+    sectionsHtml += renderSection('✨ الملخص التنفيذي الذكي (Gemini AI)', '#9333ea', '#faf5ff', `<div style="font-weight:600; color:#3b0764;">${aiHtml}</div>`);
+  }
+
   if (d.tokenExpired) {
     sectionsHtml += `
     <tr><td style="padding:0 20px 14px;">
@@ -1255,7 +1314,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V11.3 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V12.0 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1376,7 +1435,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V11.3 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V12.0 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
@@ -1399,8 +1458,16 @@ async function main() {
         if (res.skipped) continue;
 
         const prevAlertStore = (u.last_emergency_alerts && typeof u.last_emergency_alerts === 'object') ? u.last_emergency_alerts : {};
+        const alertMeta = (prevAlertStore._meta && typeof prevAlertStore._meta === 'object') ? { ...prevAlertStore._meta } : {};
         const sentToday = Array.isArray(prevAlertStore[cairo.date]) ? prevAlertStore[cairo.date].slice() : [];
         const sentSet = new Set(sentToday);
+        let alertsDirty = false;
+        const saveAlertsStore = async () => {
+          const payload = { [cairo.date]: sentToday };
+          if (Object.keys(alertMeta).length) payload._meta = alertMeta;
+          await updateUserSettings(uid, { last_emergency_alerts: payload });
+          alertsDirty = false;
+        };
 
         if (res.tokenExpired) {
           console.warn(`⚠️ User ${uid}: Meta token expired.`);
@@ -1415,7 +1482,7 @@ async function main() {
             });
             if (pRes.sent > 0) {
               sentToday.push('token_expired');
-              await updateUserSettings(uid, { last_emergency_alerts: { [cairo.date]: sentToday, ...(prevAlertStore._meta ? { _meta: prevAlertStore._meta } : {}) } });
+              await saveAlertsStore();
             }
           }
           continue;
@@ -1423,14 +1490,61 @@ async function main() {
 
         console.log(`✅ User ${uid}: synced ${res.synced} accounts (${res.emergencies.length} critical alerts).`);
 
+        if (u.emergency_push_enabled !== false && alertMeta.token_saved_at && !sentSet.has('token_expiry_soon')) {
+          const savedMs = Date.parse(`${String(alertMeta.token_saved_at).slice(0, 10)}T00:00:00Z`);
+          const curMs = Date.parse(`${cairo.date}T00:00:00Z`);
+          if (!Number.isNaN(savedMs) && !Number.isNaN(curMs)) {
+            const ageDays = Math.floor((curMs - savedMs) / 86400000);
+            if (ageDays >= 55) {
+              const dLeft = Math.max(0, 60 - ageDays);
+              const pRes = await sendPushToUser(uid, {
+                title: '⏳ تنبيه تجديد Meta Access Token',
+                body: dLeft > 0 ? `متبقي ${dLeft} يوم تقريباً على انتهاء التوكن — جدّده قبل توقف المزامنة.` : 'مرّ 60 يوم على التوكن — جدّده الآن من الإعدادات.',
+                tag: 'smm-token-expiry-soon',
+                target: 'settings',
+                url: './?open=settings'
+              });
+              if (pRes.sent > 0) { sentToday.push('token_expiry_soon'); sentSet.add('token_expiry_soon'); alertsDirty = true; }
+            }
+          }
+        }
+
+        const bgAiKey = ENV_GEMINI_API_KEY || String(alertMeta.gemini_api_key || '').trim();
+        const bgAiModel = String(alertMeta.gemini_model || ENV_GEMINI_MODEL || 'gemini-2.5-flash').trim();
+        const bgAiEnabled = Boolean(bgAiKey && alertMeta.ai_background_enabled !== false);
+
         if (u.emergency_push_enabled !== false && res.emergencies.length) {
           const fresh = res.emergencies.filter((em) => !sentSet.has(em.key));
           if (fresh.length) {
-            const body = fresh.length === 1
+            let aiTipSuffix = '';
+            // Background AI Root-Cause Diagnosis for top critical alert
+            if (bgAiEnabled) {
+              try {
+                const topEm = fresh[0];
+                const accIdPart = String(topEm.key || '').split(':')[0];
+                const diagPrompt = `أنت خبير Meta Ads. ظهر التنبيه الطارئ ده الآن: "${topEm.text}".
+اكتب تشخيص السبب الأرجح وخطوة الإصلاح الفورية في جملتين قصيرتين جداً بالمصري الاحترافي (أقصى حد 220 حرف).`;
+                const diagTxt = await callGeminiBackground(diagPrompt, bgAiKey, bgAiModel, 180);
+                if (diagTxt) {
+                  aiTipSuffix = `\n✨ AI: ${diagTxt.slice(0, 140)}`;
+                  if (accIdPart) {
+                    const accRows = await sbReq(`/rest/v1/accounts?id=eq.${encodeURIComponent(accIdPart)}&select=id,fb_ads_report`);
+                    if (Array.isArray(accRows) && accRows[0]) {
+                      const repObj = (accRows[0].fb_ads_report && typeof accRows[0].fb_ads_report === 'object') ? { ...accRows[0].fb_ads_report } : {};
+                      const mObj = (repObj._meta && typeof repObj._meta === 'object') ? { ...repObj._meta } : {};
+                      mObj.aiLastAlertDiagnosis = { date: cairo.date, time: cairo.time, alertTitle: topEm.text, summary: diagTxt };
+                      repObj._meta = mObj;
+                      await updateAccountRow(accIdPart, { fb_ads_report: repObj });
+                    }
+                  }
+                }
+              } catch (e) {}
+            }
+            const body = (fresh.length === 1
               ? fresh[0].text
-              : `${fresh[0].text} (+${fresh.length - 1} تنبيهات طارئة أخرى)`;
+              : `${fresh[0].text} (+${fresh.length - 1} تنبيهات طارئة أخرى)`) + aiTipSuffix;
             const pRes = await sendPushToUser(uid, {
-              title: `🚨 طوارئ إعلانات (${fresh.length})`,
+              title: `🚨 طوارئ وتنبيهات (${fresh.length})`,
               body,
               tag: 'smm-emergency',
               target: 'ads',
@@ -1438,80 +1552,69 @@ async function main() {
               requireInteraction: true
             });
             if (pRes.sent > 0) {
-              fresh.forEach((em) => sentToday.push(em.key));
-              const nextAlertStore = { [cairo.date]: sentToday };
-              if (prevAlertStore._meta) nextAlertStore._meta = prevAlertStore._meta;
-              await updateUserSettings(uid, { last_emergency_alerts: nextAlertStore });
+              fresh.forEach((em) => { sentToday.push(em.key); sentSet.add(em.key); });
+              alertsDirty = true;
               console.log(`🔔 Sent emergency push to user ${uid} (${fresh.length} new alerts).`);
             }
           }
         }
 
-        const saveSentToday = async () => {
-          const nextStore = { [cairo.date]: sentToday };
-          if (prevAlertStore._meta) nextStore._meta = prevAlertStore._meta;
-          await updateUserSettings(uid, { last_emergency_alerts: nextStore });
-        };
-
-        if (!sentSet.has('auto_archive_done')) {
+        // Background AI Daily Executive Brief (auto-refreshed once per day in background after 8 AM Cairo)
+        if (bgAiEnabled && cairo.hour >= 8 && (!alertMeta.ai_daily_brief || alertMeta.ai_daily_brief.date !== cairo.date)) {
           try {
-            const cutoffDate = new Date(cairo.ms - 30 * 86400000).toISOString().slice(0, 10);
-            const oldDone = await sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&status=eq.${encodeURIComponent('تم')}&task_date=lte.${encodeURIComponent(cutoffDate)}&select=id`);
-            if (Array.isArray(oldDone) && oldDone.length) {
-              const idsCsv = oldDone.map((x) => x.id).join(',');
-              await sbReq(`/rest/v1/tasks?id=in.(${idsCsv})`, {
-                method: 'PATCH',
-                headers: { Prefer: 'return=minimal' },
-                body: JSON.stringify({ is_archived: true, archived_at: cairo.date })
-              });
-              await updateUserSettings(uid, { last_archive_date: `${cairo.date} ${cairo.time}` });
-              console.log(`📦 Auto-archived ${oldDone.length} old completed tasks for user ${uid}.`);
+            const [accsBg, tasksBg, sideBg] = await Promise.all([
+              sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.asc`),
+              sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&select=*&order=task_date.desc`),
+              sbReq(`/rest/v1/side_tasks?user_id=eq.${encodeURIComponent(uid)}&is_done=eq.false&select=*&order=created_at.desc`).catch(() => [])
+            ]);
+            const digBg = buildDigestForUser(accsBg, tasksBg, sideBg, u, cairo.date);
+            const briefTxt = await generateBgExecutiveBrief(digBg, bgAiKey, bgAiModel);
+            if (briefTxt) {
+              alertMeta.ai_daily_brief = { date: cairo.date, time: cairo.time, text: briefTxt };
+              alertsDirty = true;
+              console.log(`✨ Generated background AI Daily Brief for user ${uid}.`);
             }
-            sentToday.push('auto_archive_done');
-            sentSet.add('auto_archive_done');
-            await saveSentToday();
           } catch (e) {}
         }
 
-        const tkMeta = (prevAlertStore._meta && typeof prevAlertStore._meta === 'object') ? prevAlertStore._meta : {};
-        const tkSavedDate = tkMeta.token_updated_at || (u.updated_at ? String(u.updated_at).slice(0, 10) : '');
-        if (u.fb_access_token && tkSavedDate && /^\d{4}-\d{2}-\d{2}$/.test(tkSavedDate) && !sentSet.has('token_expiry_soon')) {
-          const elapsedDays = Math.floor((Date.parse(`${cairo.date}T00:00:00Z`) - Date.parse(`${tkSavedDate}T00:00:00Z`)) / 86400000);
-          const daysLeft = 60 - elapsedDays;
-          if (daysLeft <= 5 && daysLeft >= 0 && u.emergency_push_enabled !== false) {
-            const pRes = await sendPushToUser(uid, {
-              title: `🔑 تذكير تجديد توكن ميتا (متبقي ${daysLeft} يوم)`,
-              body: 'جدّد Meta Access Token من الإعدادات قبل انتهاء الـ 60 يوم عشان المزامنة متقفش.',
-              tag: `smm-token-soon-${cairo.date}`,
-              target: 'settings',
-              url: './?open=settings'
-            });
-            if (pRes.sent > 0) {
-              sentToday.push('token_expiry_soon');
-              sentSet.add('token_expiry_soon');
-              await saveSentToday();
+        if (!String(u.last_archive_date || '').startsWith(cairo.date)) {
+          try {
+            const doneTasks = await sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&status=eq.${encodeURIComponent('تم')}&select=id,task_date`);
+            const curMs = Date.parse(`${cairo.date}T00:00:00Z`);
+            const oldIds = (Array.isArray(doneTasks) ? doneTasks : []).filter((t) => {
+              const tdStr = t.task_date ? String(t.task_date).slice(0, 10) : '';
+              if (!tdStr) return false;
+              const tMs = Date.parse(`${tdStr}T00:00:00Z`);
+              return !Number.isNaN(tMs) && Math.floor((curMs - tMs) / 86400000) >= 30;
+            }).map((t) => t.id);
+            if (oldIds.length) {
+              const inClause = oldIds.map((x) => encodeURIComponent(String(x))).join(',');
+              await sbReq(`/rest/v1/tasks?id=in.(${inClause})`, {
+                method: 'PATCH',
+                headers: { Prefer: 'return=minimal' },
+                body: { is_archived: true, archived_at: cairo.date }
+              });
+              await updateUserSettings(uid, { last_archive_date: `${cairo.date} ${cairo.time}` });
+              console.log(`📦 Auto-archived ${oldIds.length} old completed tasks for user ${uid}.`);
             }
-          }
+          } catch (e) {}
         }
 
-        if (cairo.hour >= 22 && u.morning_push_enabled !== false && !sentSet.has('eod_recap')) {
+        if (u.morning_push_enabled !== false && cairo.hour === 22 && !sentSet.has('eod_recap')) {
           try {
-            const [eAccs, eTasks] = await Promise.all([
-              sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=name,track_ads,last_reviewed_date,fb_ad_spend_today,fb_ads_report`),
-              sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&select=status,task_date`)
+            const [accsEod, tasksEod] = await Promise.all([
+              sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,last_reviewed_date,fb_ad_spend_today`),
+              sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&select=id,status,task_date`)
             ]);
-            const revCnt = (eAccs || []).filter((a) => String(a.last_reviewed_date || '').slice(0, 10) === cairo.date).length;
-            const totSp = (eAccs || []).reduce((acc, a) => {
-              if (a.track_ads === false) return acc;
-              const rep = a.fb_ads_report || {};
-              const sp = Number((rep.periods && rep.periods.today && rep.periods.today.spend !== undefined) ? rep.periods.today.spend : (a.fb_ad_spend_today || 0));
-              return acc + sp;
-            }, 0);
-            const doneToday = (eTasks || []).filter((t) => t.status === 'تم' && String(t.task_date || '').slice(0, 10) === cairo.date).length;
-            const leftOpen = (eTasks || []).filter((t) => t.status !== 'تم' && (!t.task_date || String(t.task_date).slice(0, 10) <= cairo.date)).length;
+            const accArr = Array.isArray(accsEod) ? accsEod : [];
+            const taskArr = Array.isArray(tasksEod) ? tasksEod : [];
+            const revCnt = accArr.filter((a) => String(a.last_reviewed_date || '').slice(0, 10) === cairo.date).length;
+            const totSpend = Math.round(accArr.reduce((sum, a) => sum + (Number(a.fb_ad_spend_today) || 0), 0));
+            const doneToday = taskArr.filter((t) => t.status === 'تم' && String(t.task_date || '').slice(0, 10) === cairo.date).length;
+            const openDue = taskArr.filter((t) => t.status !== 'تم' && String(t.task_date || '').slice(0, 10) <= cairo.date).length;
             const pRes = await sendPushToUser(uid, {
               title: `🌙 ملخص نهاية اليوم (${cairo.date})`,
-              body: `✅ فحص ${revCnt}/${(eAccs || []).length} • 💰 صرف ${Math.round(totSp).toLocaleString()} EGP • 📌 تم ${doneToday} ومؤجل ${leftOpen}`,
+              body: `مراجعة ${revCnt}/${accArr.length} • صرف ${totSpend.toLocaleString()} EGP • منجز ${doneToday} • مُرحّل ${openDue}`,
               tag: `smm-eod-${cairo.date}`,
               target: 'eod',
               url: './?open=eod'
@@ -1519,10 +1622,14 @@ async function main() {
             if (pRes.sent > 0) {
               sentToday.push('eod_recap');
               sentSet.add('eod_recap');
-              await saveSentToday();
-              console.log(`🌙 Sent End-of-Day recap push to user ${uid}.`);
+              alertsDirty = true;
+              console.log(`🌙 Sent EOD recap push to user ${uid}.`);
             }
           } catch (e) {}
+        }
+
+        if (alertsDirty) {
+          await saveAlertsStore();
         }
       } else if (MODE === 'morning') {
         const wantsEmail = Boolean(u.morning_email_enabled);
@@ -1556,6 +1663,22 @@ async function main() {
         const digest = buildDigestForUser(accs, tasks, sideTasks, latestSettings, cairo.date);
         const patchAfter = {};
 
+        // Background AI Executive Daily Brief for 9 AM Email + Push + Dashboard
+        const mAlertStore = (u.last_emergency_alerts && typeof u.last_emergency_alerts === 'object') ? { ...u.last_emergency_alerts } : {};
+        const mAlertMeta = (mAlertStore._meta && typeof mAlertStore._meta === 'object') ? { ...mAlertStore._meta } : {};
+        const mAiKey = ENV_GEMINI_API_KEY || String(mAlertMeta.gemini_api_key || '').trim();
+        const mAiModel = String(mAlertMeta.gemini_model || ENV_GEMINI_MODEL || 'gemini-2.5-flash').trim();
+        if (mAiKey && mAlertMeta.ai_background_enabled !== false) {
+          const briefTxt = await generateBgExecutiveBrief(digest, mAiKey, mAiModel);
+          if (briefTxt) {
+            digest.aiBriefText = briefTxt;
+            mAlertMeta.ai_daily_brief = { date: cairo.date, time: cairo.time, text: briefTxt };
+            mAlertStore._meta = mAlertMeta;
+            patchAfter.last_emergency_alerts = mAlertStore;
+            console.log(`✨ Generated 9AM AI Executive Brief for user ${uid}.`);
+          }
+        }
+
         if (needEmailNow) {
           const targetEmail = String(u.morning_email_to || authUsersMap[uid] || '').trim();
           if (targetEmail) {
@@ -1577,7 +1700,9 @@ async function main() {
           if (digest.storiesNeed.length) parts.push(`📱 ${digest.storiesNeed.length} ستوري`);
           if (digest.publishNeed.length) parts.push(`📝 ${digest.publishNeed.length} نشر`);
           if (digest.openTasks.length) parts.push(`📌 ${digest.openTasks.length} مهام`);
-          const pushBody = parts.length ? parts.join(' • ') : '🎉 كل حساباتك تمام النهاردة! اضغط لفتح ملخص صباحك.';
+          const aiFirstLine = digest.aiBriefText ? String(digest.aiBriefText).split('\n').find((ln) => ln.trim().length > 4) || '' : '';
+          const basePush = parts.length ? parts.join(' • ') : '🎉 كل حساباتك تمام النهاردة!';
+          const pushBody = aiFirstLine ? `${basePush}\n✨ ${aiFirstLine.slice(0, 120)}` : `${basePush} اضغط لفتح ملخص صباحك.`;
           const pRes = await sendPushToUser(uid, {
             title: `☀️ ملخص صباحك (${cairo.date})`,
             body: pushBody,
