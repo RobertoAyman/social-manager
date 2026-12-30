@@ -7,14 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V13.0</title>
+  <title>Social Manager — V13.0.1</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" href="css/app.css?v=13.0" />
+  <link rel="stylesheet" href="css/app.css?v=13.0.1" />
 </head>
 <body>
 
@@ -73,14 +73,14 @@
 
   <!-- SCREEN 2: التطبيق الرئيسي -->
   <div id="appShell" class="hidden">
-    <!-- V13.0: Pull-to-Refresh Indicator -->
+    <!-- V13.0.1: Pull-to-Refresh Indicator -->
     <div id="ptrIndicator" class="ptr-indicator" aria-hidden="true">
       <span class="ptr-spinner"></span>
       <span id="ptrText">↓ اسحب للتحديث</span>
     </div>
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V13.0</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span> <button type="button" id="offlineQueuePill" class="offline-pill hidden" onclick="handleOfflinePillClick()" title="حالة الاتصال وطابور الأوفلاين">📡 أوفلاين</button></h1>
+        <h1>Social Manager <span class="v10-pill">V13.0.1</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span> <button type="button" id="offlineQueuePill" class="offline-pill hidden" onclick="handleOfflinePillClick()" title="حالة الاتصال وطابور الأوفلاين">📡 أوفلاين</button></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
@@ -103,7 +103,7 @@
       </div>
     </div>
 
-    <!-- V13.0: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V13.0.1: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">أدوات سريعة</div>
       <button type="button" class="apple-pop-item edit-only" onclick="closeAllPopovers(); openVoiceActionModal();">
@@ -165,7 +165,7 @@
       </button>
     </div>
 
-    <!-- V13.0: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V13.0.1: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -183,12 +183,12 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V13.0: High-Visibility Critical Alerts Center -->
+        <!-- V13.0.1: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
-        <!-- V13.0: AI Executive Daily Brief (Background + On-Demand) -->
+        <!-- V13.0.1: AI Executive Daily Brief (Background + On-Demand) -->
         <div id="aiDailyBriefCard" class="ai-brief-card hidden"></div>
 
-        <!-- V13.0: Clean Segmented Switch for Today Workspace -->
+        <!-- V13.0.1: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar">
           <div class="seg-tabs" id="todaySubTabs">
             <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
@@ -416,7 +416,7 @@
         <div class="card" style="padding:14px;">
           <div class="card-header" style="margin-bottom:10px;">
             <h2 class="card-title">الحسابات (Accounts)</h2>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <div class="seg-tabs" title="تبديل شكل العرض">
                 <button type="button" class="seg-btn active" id="btnAccViewCompact" onclick="setAccViewMode('compact')">مختصر</button>
                 <button type="button" class="seg-btn" id="btnAccViewDetailed" onclick="setAccViewMode('detailed')">تفصيلي</button>
@@ -625,7 +625,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V13.0</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V13.0.1</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -652,7 +652,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V13.0</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V13.0.1</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -1138,7 +1138,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V13.0) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V13.0.1) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -1155,7 +1155,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V13.0) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V13.0.1) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -1189,7 +1189,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V13.0) ================= -->
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V13.0.1) ================= -->
   <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeCommandPalette()">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
@@ -1203,10 +1203,10 @@
     </div>
   </div>
 
-  <!-- ================= FLOATING MULTI-TIMER BAR (V13.0) ================= -->
+  <!-- ================= FLOATING MULTI-TIMER BAR (V13.0.1) ================= -->
   <div id="workSessionBar" class="ws-float-bar hidden edit-only" onclick="openWorkSessionModal()" title="اضغط لفتح مساحة بداية شغل"></div>
 
-  <!-- ================= MODAL 13: Work Session — بداية شغل (V13.0) ================= -->
+  <!-- ================= MODAL 13: Work Session — بداية شغل (V13.0.1) ================= -->
   <div id="workSessionModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeWorkSessionModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1282,7 +1282,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 14: Weekly Digest — ملخص الأسبوع (V13.0) ================= -->
+  <!-- ================= MODAL 14: Weekly Digest — ملخص الأسبوع (V13.0.1) ================= -->
   <div id="weeklyDigestModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeWeeklyDigestModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1299,7 +1299,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 15: End-of-Day Recap — ملخص نهاية اليوم (V13.0) ================= -->
+  <!-- ================= MODAL 15: End-of-Day Recap — ملخص نهاية اليوم (V13.0.1) ================= -->
   <div id="eodRecapModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeEodRecapModal()">
     <div class="modal" style="max-width:600px;">
       <div class="modal-head">
@@ -1316,7 +1316,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 16: Gemini AI Studio (V13.0) ================= -->
+  <!-- ================= MODAL 16: Gemini AI Studio (V13.0.1) ================= -->
   <div id="aiStudioModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeAiStudioModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1335,7 +1335,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 17: AI Magic Task Parser (V13.0) ================= -->
+  <!-- ================= MODAL 17: AI Magic Task Parser (V13.0.1) ================= -->
   <div id="aiMagicTaskModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeAiMagicTaskModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1356,7 +1356,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 18: Voice-to-Action (Zero-Typing — V13.0) ================= -->
+  <!-- ================= MODAL 18: Voice-to-Action (Zero-Typing — V13.0.1) ================= -->
   <div id="voiceActionModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeVoiceActionModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1385,7 +1385,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 19: Time vs Retainer ROI (V13.0) ================= -->
+  <!-- ================= MODAL 19: Time vs Retainer ROI (V13.0.1) ================= -->
   <div id="timeRoiModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeTimeRetainerRoiModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1402,7 +1402,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 20: تعيين كلمة مرور جديدة (Password Recovery — V13.0) ================= -->
+  <!-- ================= MODAL 20: تعيين كلمة مرور جديدة (Password Recovery — V13.0.1) ================= -->
   <div id="passwordRecoveryModal" class="modal-backdrop top-layer hidden">
     <div class="modal" style="max-width:440px;">
       <div class="modal-head">
@@ -1446,12 +1446,12 @@
   </div>
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/core.js?v=13.0"></script>
-  <script src="js/v13-ux.js?v=13.0"></script>
-  <script src="js/ui.js?v=13.0"></script>
-  <script src="js/meta.js?v=13.0"></script>
-  <script src="js/focus.js?v=13.0"></script>
-  <script src="js/ai.js?v=13.0"></script>
+  <script src="js/core.js?v=13.0.1"></script>
+  <script src="js/v13-ux.js?v=13.0.1"></script>
+  <script src="js/ui.js?v=13.0.1"></script>
+  <script src="js/meta.js?v=13.0.1"></script>
+  <script src="js/focus.js?v=13.0.1"></script>
+  <script src="js/ai.js?v=13.0.1"></script>
 
 </body>
 </html>

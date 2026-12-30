@@ -933,7 +933,7 @@
     /* ============================================================
        V13.0: Mobile Clarity Overhaul + Ads Breakdown / Chart / Fatigue UI
        ============================================================ */
-    html, body { overflow-x: hidden; max-width: 100%; }
+    html, body { overflow-x: clip; max-width: 100%; }
     .card, .item-card, .action-item, .review-row, .sub-strip, .meta-box, .camp-card,
     .acc-title-wrap, .today-col-main, .today-col-side, .container, .field { min-width: 0; }
 
@@ -2450,8 +2450,8 @@
   
 
 /* ==========================================================================
-   V13.0 — Phase 1: Safe Zones, 60fps Apple Motion, Adaptive Modals,
-           Unified Responsive System, Mobile Gestures & Offline Queue
+   V13.0.1 — Phase 1 Fix: Clean Safe Zones, Lag-Free 60fps Mobile Scrolling,
+             2-Row Non-Overlapping Mobile Topbar, Adaptive Modals & Gestures
    ========================================================================== */
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
@@ -2460,26 +2460,28 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --nav-mobile-h: 64px;
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 180ms;
-  --dur-sheet: 260ms;
+  --dur-fast: 170ms;
+  --dur-sheet: 240ms;
 }
 
 html {
-  scrollbar-gutter: stable;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100dvh;
-  overscroll-behavior-y: contain;
+  overflow-x: clip;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 body.modal-open {
-  overflow: hidden !important;
-  touch-action: none;
+  overflow: hidden;
 }
 
 @media (min-width: 1024px) {
+  html { scrollbar-gutter: stable; }
   ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
@@ -2492,6 +2494,7 @@ body.modal-open {
   outline-offset: 2px;
 }
 
+/* Safe Zone Protection for Topbar */
 .topbar {
   padding-top: calc(10px + var(--safe-top)) !important;
   padding-left: calc(14px + var(--safe-left)) !important;
@@ -2500,13 +2503,12 @@ body.modal-open {
 
 .toast {
   top: calc(64px + var(--safe-top)) !important;
-  will-change: transform, opacity;
 }
 .toast.toast-pop {
-  animation: v13ToastSpring var(--dur-sheet) var(--spring) both;
+  animation: v13ToastSpring var(--dur-sheet) var(--spring) backwards;
 }
 @keyframes v13ToastSpring {
-  from { opacity: 0; transform: translate(-50%, -14px) scale(0.94); }
+  from { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
@@ -2526,43 +2528,36 @@ body.modal-open {
   }
 }
 
-.center-screen { min-height: 100dvh !important; padding-top: calc(16px + var(--safe-top)); padding-bottom: calc(16px + var(--safe-bottom)); }
+.center-screen {
+  min-height: 100dvh !important;
+  padding-top: calc(16px + var(--safe-top));
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+
 .modal {
   max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom)) !important;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  will-change: transform, opacity;
 }
 
+/* Tactile Press Feedback (lightweight GPU transform only on press) */
 .btn, .chip, .seg-btn, .nav-btn, .apple-icon-btn, .icon-btn, .ws-top-btn {
-  transition: transform var(--dur-fast) var(--spring), opacity var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  transition: transform var(--dur-fast) var(--spring), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 .btn:active, .chip:active, .apple-icon-btn:active, .icon-btn:active, .ws-top-btn:active {
   transform: scale(0.97);
 }
 
+/* Pane / Tab Smooth Entrance (backwards ONLY so no permanent transform stays!) */
 .v13-pane-enter {
-  animation: v13PaneIn 220ms var(--spring) both;
+  animation: v13PaneIn 200ms var(--spring) backwards;
 }
 @keyframes v13PaneIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.cards-grid > .card:nth-child(-n+6),
-.radar-grid > .radar-card:nth-child(-n+6) {
-  animation: v13CardIn 240ms var(--spring) both;
-}
-.cards-grid > .card:nth-child(2), .radar-grid > .radar-card:nth-child(2) { animation-delay: 20ms; }
-.cards-grid > .card:nth-child(3), .radar-grid > .radar-card:nth-child(3) { animation-delay: 40ms; }
-.cards-grid > .card:nth-child(4), .radar-grid > .radar-card:nth-child(4) { animation-delay: 60ms; }
-.cards-grid > .card:nth-child(5), .radar-grid > .radar-card:nth-child(5) { animation-delay: 80ms; }
-.cards-grid > .card:nth-child(6), .radar-grid > .radar-card:nth-child(6) { animation-delay: 100ms; }
-@keyframes v13CardIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
+/* Sliding Pill for Segmented Controls (.seg-tabs) */
 .seg-tabs {
   position: relative;
   isolation: isolate;
@@ -2570,6 +2565,7 @@ body.modal-open {
 .seg-tabs .seg-btn {
   position: relative;
   z-index: 1;
+  white-space: nowrap;
 }
 .seg-tabs.has-slider .seg-btn.active,
 .seg-tabs.has-slider .seg-btn.active-blue {
@@ -2584,14 +2580,13 @@ body.modal-open {
   background: var(--accent, #0A84FF);
   z-index: 0;
   pointer-events: none;
-  transition: transform 240ms var(--spring), width 240ms var(--spring), opacity 160ms ease;
-  will-change: transform, width;
+  transition: transform 220ms var(--spring), width 220ms var(--spring), opacity 150ms ease;
 }
 .seg-slider-pill.is-blue { background: var(--blue, #0A84FF); }
 
 @media (min-width: 768px) {
   .modal {
-    animation: v13DesktopModalIn var(--dur-sheet) var(--spring) both !important;
+    animation: v13DesktopModalIn var(--dur-sheet) var(--spring) backwards !important;
   }
   @keyframes v13DesktopModalIn {
     from { opacity: 0; transform: scale(0.96); }
@@ -2599,14 +2594,74 @@ body.modal-open {
   }
 }
 
+/* Mobile Layout (< 768px): Zero Overlap + Smooth Native Scrolling */
 @media (max-width: 767px) {
+  /* Clean 2-Row Topbar so "Social Manager V13.0.1" NEVER overlaps buttons */
+  .topbar {
+    position: sticky !important;
+    top: 0;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding-bottom: 10px !important;
+    background: rgba(10, 10, 12, 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .topbar-brand-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .topbar h1 {
+    font-size: 16.5px !important;
+    line-height: 1.2;
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+    gap: 6px !important;
+  }
+  .topbar .sub {
+    max-width: 44vw !important;
+    margin-top: 0 !important;
+    font-size: 11px !important;
+    flex-shrink: 1;
+  }
+  .topbar-apple-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px !important;
+  }
+  .ws-top-btn {
+    height: 36px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    flex-shrink: 0;
+  }
+  .apple-icon-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+  }
+  .nav-btn {
+    min-height: 44px;
+  }
+  /* Crisp single-line header buttons on mobile (no tall wrapped squares) */
+  .card-header {
+    gap: 8px;
+  }
+  .card-header .btn, .card-header .btn-sm {
+    white-space: nowrap;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  /* Prevent mobile auto-zoom on form inputs */
   input, select, textarea {
     font-size: 16px !important;
   }
-  .apple-icon-btn, .nav-btn {
-    min-width: 44px;
-    min-height: 44px;
-  }
+  /* Single-Row Scroll-Snap Chips Bar */
   .chips {
     flex-wrap: nowrap !important;
     overflow-x: auto;
@@ -2619,22 +2674,24 @@ body.modal-open {
   .chips > .chip {
     flex-shrink: 0;
     scroll-snap-align: start;
-    min-height: 36px;
+    min-height: 34px;
   }
+  /* Adaptive Bottom Sheet Modals (lightweight backdrop, zero GPU freeze) */
   .modal-backdrop {
     align-items: flex-end !important;
     padding: 0 !important;
-    backdrop-filter: blur(5px) !important;
-    -webkit-backdrop-filter: blur(5px) !important;
+    background: rgba(0, 0, 0, 0.72) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
   .modal {
     width: 100% !important;
     max-width: 100% !important;
     border-radius: 24px 24px 0 0 !important;
     border-bottom: none !important;
-    max-height: calc(90dvh - var(--safe-top)) !important;
+    max-height: calc(88dvh - var(--safe-top)) !important;
     padding: 12px 15px calc(18px + var(--safe-bottom)) !important;
-    animation: v13BottomSheetIn var(--dur-sheet) var(--spring) both !important;
+    animation: v13BottomSheetIn var(--dur-sheet) var(--spring) backwards !important;
   }
   .modal::before {
     content: '';
@@ -2646,21 +2703,24 @@ body.modal-open {
     margin: 0 auto 12px;
   }
   @keyframes v13BottomSheetIn {
-    from { opacity: 0.6; transform: translateY(48px); }
+    from { opacity: 0.7; transform: translateY(38px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .topbar, .card, .apple-popover, .focus-bar {
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
+  /* CRITICAL FOR 60FPS SCROLL ON MOBILE: Never blur scrolling cards! */
+  .card, .radar-card, .item-card, .action-item, .review-row {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 
+/* Pull-to-Refresh Pill (hidden cleanly off-screen when inactive) */
 .ptr-indicator {
   position: fixed;
   top: calc(10px + var(--safe-top));
   left: 50%;
-  transform: translate(-50%, -64px);
+  transform: translate(-50%, -80px);
   opacity: 0;
+  visibility: hidden;
   z-index: 85;
   display: inline-flex;
   align-items: center;
@@ -2668,16 +2728,15 @@ body.modal-open {
   padding: 7px 14px;
   border-radius: 999px;
   background: rgba(22, 24, 32, 0.96);
-  border: 1px solid rgba(10, 132, 255, 0.35);
+  border: 1px solid rgba(10, 132, 255, 0.4);
   color: var(--text);
   font-size: 12px;
   font-weight: 800;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   pointer-events: none;
-  transition: transform 200ms var(--spring), opacity 160ms ease;
-  will-change: transform, opacity;
+  transition: transform 180ms var(--spring), opacity 150ms ease, visibility 150ms ease;
 }
-.ptr-indicator.is-visible { opacity: 1; }
+.ptr-indicator.is-visible { opacity: 1; visibility: visible; }
 .ptr-indicator.is-ready { border-color: #30D158; color: #5CE07B; }
 .ptr-spinner {
   width: 14px; height: 14px; border-radius: 50%;
@@ -2690,14 +2749,15 @@ body.modal-open {
   animation: smmSpin 0.75s linear infinite;
 }
 
+/* Swipeable Task Rows (GPU hint only during active swipe) */
 .swipeable-row {
   position: relative;
   touch-action: pan-y;
-  will-change: transform;
-  transition: transform 220ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  transition: transform 200ms var(--spring), background-color 160ms ease, border-color 160ms ease;
 }
 .swipeable-row.is-swiping {
   transition: none !important;
+  will-change: transform;
 }
 .swipeable-row.swipe-done-hint {
   border-color: rgba(48, 209, 88, 0.75) !important;
@@ -2708,19 +2768,20 @@ body.modal-open {
   background: rgba(255, 159, 10, 0.14) !important;
 }
 
+/* Offline Status & Queue Pill */
 .offline-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   cursor: pointer;
   border: 1px solid rgba(255, 159, 10, 0.45);
   background: rgba(255, 159, 10, 0.16);
   color: #FFB84D;
-  transition: transform var(--dur-fast) var(--spring);
+  white-space: nowrap;
 }
 .offline-pill.is-syncing {
   border-color: rgba(10, 132, 255, 0.45);

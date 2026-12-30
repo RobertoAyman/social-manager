@@ -303,16 +303,38 @@ function initTaskSwipeGestures() {
   document.addEventListener('touchcancel', finishSwipe, { passive: true });
 }
 
+function getPageScrollTop() {
+  return Math.max(window.scrollY || 0, document.documentElement ? (document.documentElement.scrollTop || 0) : 0, document.body ? (document.body.scrollTop || 0) : 0);
+}
+
+function hidePtrIndicator() {
+  const ind = document.getElementById('ptrIndicator');
+  if (ind) {
+    ind.classList.remove('is-visible', 'is-loading', 'is-ready');
+    ind.style.transform = '';
+  }
+}
+
 function initPullToRefresh() {
-  let ptrStartY = 0, ptrPulling = false, ptrDist = 0, ptrBusy = false;
-  const TRIGGER_DIST = 72;
+  let ptrStartX = 0, ptrStartY = 0, ptrPulling = false, ptrDist = 0, ptrBusy = false;
+  const TRIGGER_DIST = 78;
+
+  window.addEventListener('scroll', () => {
+    if (!ptrBusy && (ptrPulling || getPageScrollTop() > 2)) {
+      ptrPulling = false;
+      ptrDist = 0;
+      hidePtrIndicator();
+    }
+  }, { passive: true });
 
   document.addEventListener('touchstart', (e) => {
     if (ptrBusy || !e.touches || e.touches.length !== 1) return;
-    if (window.scrollY > 2) return;
+    if (getPageScrollTop() > 1) return;
+    if (e.target.closest('.topbar, .nav-bar, .chips, .modal-backdrop, input, select, textarea')) return;
     if (typeof hasAnyOpenModal === 'function' && hasAnyOpenModal()) return;
     const shell = document.getElementById('appShell');
     if (!shell || shell.classList.contains('hidden')) return;
+    ptrStartX = e.touches[0].clientX;
     ptrStartY = e.touches[0].clientY;
     ptrDist = 0;
     ptrPulling = true;
@@ -320,33 +342,41 @@ function initPullToRefresh() {
 
   document.addEventListener('touchmove', (e) => {
     if (!ptrPulling || ptrBusy || !e.touches || e.touches.length !== 1) return;
+    const dx = Math.abs(e.touches[0].clientX - ptrStartX);
     const dy = e.touches[0].clientY - ptrStartY;
-    if (dy <= 6 || window.scrollY > 2) {
-      if (dy < -8) ptrPulling = false;
+    // Cancel cleanly & HIDE indicator if scrolling down/horizontally or page scrolled
+    if (dy <= 0 || getPageScrollTop() > 1 || dx > dy * 0.75) {
+      ptrPulling = false;
+      ptrDist = 0;
+      hidePtrIndicator();
       return;
     }
-    ptrDist = Math.min(110, dy * 0.52);
+    if (dy < 26) return;
+    ptrDist = Math.min(115, (dy - 20) * 0.55);
     const ind = document.getElementById('ptrIndicator');
     const txt = document.getElementById('ptrText');
     if (ind) {
       ind.classList.add('is-visible');
       ind.classList.toggle('is-ready', ptrDist >= TRIGGER_DIST);
-      ind.style.transform = `translate(-50%, ${Math.round(ptrDist - 42)}px)`;
+      ind.style.transform = `translate(-50%, ${Math.round(ptrDist - 36)}px)`;
     }
     if (txt) txt.textContent = ptrDist >= TRIGGER_DIST ? '↻ افلت للتحديث الآن' : '↓ اسحب للتحديث';
   }, { passive: true });
 
   const endPtr = async () => {
-    if (!ptrPulling) return;
-    const shouldRefresh = ptrDist >= TRIGGER_DIST && !ptrBusy;
+    if (!ptrPulling) {
+      if (!ptrBusy) hidePtrIndicator();
+      return;
+    }
+    const shouldRefresh = ptrDist >= TRIGGER_DIST && !ptrBusy && getPageScrollTop() <= 1;
     ptrPulling = false; ptrDist = 0;
-    const ind = document.getElementById('ptrIndicator');
-    const txt = document.getElementById('ptrText');
     if (!shouldRefresh) {
-      if (ind) { ind.classList.remove('is-visible', 'is-ready'); ind.style.transform = ''; }
+      hidePtrIndicator();
       return;
     }
     ptrBusy = true;
+    const ind = document.getElementById('ptrIndicator');
+    const txt = document.getElementById('ptrText');
     if (ind) {
       ind.classList.add('is-visible', 'is-loading');
       ind.classList.remove('is-ready');
@@ -359,7 +389,7 @@ function initPullToRefresh() {
     } catch (e) {}
     finally {
       ptrBusy = false;
-      if (ind) { ind.classList.remove('is-visible', 'is-loading', 'is-ready'); ind.style.transform = ''; }
+      hidePtrIndicator();
     }
   };
   document.addEventListener('touchend', endPtr, { passive: true });
