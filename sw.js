@@ -1,11 +1,18 @@
-const CACHE_NAME = 'smm-pwa-v12-6-0';
+const CACHE_NAME = 'smm-pwa-v13-0-0';
 const ASSETS = [
   './',
   './index.html',
   './config.js',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './css/app.css?v=13.0',
+  './js/core.js?v=13.0',
+  './js/v13-ux.js?v=13.0',
+  './js/ui.js?v=13.0',
+  './js/meta.js?v=13.0',
+  './js/focus.js?v=13.0',
+  './js/ai.js?v=13.0'
 ];
 
 self.addEventListener('install', (event) => {
