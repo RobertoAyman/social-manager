@@ -224,8 +224,11 @@
       const pid = String(acc.pageId || '').trim();
       const igUser = String(acc.igUsername || '').trim().replace(/^@+/, '');
 
+      const pinned = typeof isBrandPinned === 'function' && isBrandPinned(acc);
+      const paused = typeof isBrandPaused === 'function' && isBrandPaused(acc);
       const items = [
-        `<div class="apple-pop-section">${esc(acc.name)}</div>`,
+        `<div class="apple-pop-section">${esc(acc.name)}${pinned ? ' • 📌 VIP' : ''}${paused ? ' • ⏸ متوقف' : ''}</div>`,
+        `<button type="button" class="apple-pop-item is-accent" onclick="closeAllPopovers(); openBrandCommandRoom('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><span>🎯 غرفة عمليات البراند</span></span><span class="apple-pop-sub">Focus</span></button>`,
         `<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openAccountModal('${acc.id}','summary');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span>ملف الحساب</span></span><span class="apple-pop-sub">Profile</span></button>`
       ];
 
@@ -241,6 +244,8 @@
           items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); promptEditDailySpend('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>تعديل الصرف اليومي</span></span><span class="apple-pop-sub">Budget</span></button>`);
         }
         items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openAccountModal('${acc.id}','edit');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>تعديل بيانات الحساب</span></span><span class="apple-pop-sub">Edit</span></button>`);
+        items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); toggleBrandPin('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg><span>${pinned ? 'إلغاء تثبيت VIP' : '📌 تثبيت كـ VIP'}</span></span><span class="apple-pop-sub">Pin</span></button>`);
+        items.push(`<button type="button" class="apple-pop-item" onclick="closeAllPopovers(); toggleBrandPaused('${acc.id}');"><span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>${paused ? '▶ استئناف البراند' : '⏸ إيقاف مؤقت / أرشفة'}</span></span><span class="apple-pop-sub">${paused ? 'Resume' : 'Pause'}</span></button>`);
       }
 
       const extLinks = [];
@@ -491,7 +496,7 @@
     }
 
     function hasAnyOpenModal() {
-      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','aiStudioModal','aiMagicTaskModal','voiceActionModal','timeRoiModal','passwordRecoveryModal'];
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','aiStudioModal','aiMagicTaskModal','voiceActionModal','timeRoiModal','passwordRecoveryModal','brandCommandRoomModal','batchingModal','seasonsRadarModal'];
       return ids.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -859,6 +864,8 @@
       if (expBan && !IS_READONLY) expBan.classList.toggle('hidden', !isTokExp);
       const td = document.getElementById('tDate'); if (td && !td.value) td.value = APP_DATA.today;
       renderKPIs(); renderCriticalAlertsBanner(); renderAiDailyBriefCard(); renderRadarMatrix(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
+      if (typeof renderSeasonsRadarBanner === 'function') renderSeasonsRadarBanner();
+      if (typeof refreshOpenPhase2Views === 'function') refreshOpenPhase2Views();
       renderContentHub(); renderAdsDashboard(); renderAccounts(); renderAllTasks();
       renderSideTasks();
       if (!IS_READONLY) syncWheelPrefCheckboxes();

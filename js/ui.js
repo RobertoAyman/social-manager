@@ -149,7 +149,7 @@
     }
 
     function renderKPIs() {
-      const accs = APP_DATA.accounts;
+      const accs = typeof getActiveAccounts === 'function' ? getActiveAccounts() : APP_DATA.accounts;
       const total = accs.length;
       const reviewed = accs.filter(a => a.reviewedToday).length;
       const unreviewed = Math.max(0, total - reviewed);
@@ -195,7 +195,7 @@
     }
 
     function renderDailyReviewCard() {
-      const accs = APP_DATA.accounts, total = accs.length;
+      const accs = typeof getActiveAccounts === 'function' ? getActiveAccounts() : APP_DATA.accounts, total = accs.length;
       const done = accs.filter(a => a.reviewedToday).length;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
       document.getElementById('reviewCountBadge').textContent = `${done} / ${total} (${pct}%)`;
@@ -203,7 +203,7 @@
       bar.style.width = pct + '%'; bar.style.background = pct === 100 ? 'var(--ok)' : 'var(--accent)';
 
       let list = REVIEW_FILTER === 'pending' ? accs.filter(a => !a.reviewedToday) : accs.slice();
-      list.sort((a, b) => Number(a.reviewedToday) - Number(b.reviewedToday));
+      list.sort((a, b) => (Number(a.reviewedToday) - Number(b.reviewedToday)) || (Number(isBrandPinned(b)) - Number(isBrandPinned(a))));
       const grid = document.getElementById('dailyReviewGrid');
       if (!list.length) {
         grid.innerHTML = total === 0
@@ -273,6 +273,7 @@
       }
 
       (APP_DATA.accounts || []).forEach(a => {
+        if (typeof isBrandPaused === 'function' && isBrandPaused(a)) return;
         if (!isTrackAds(a)) return;
         const allAls = getAlerts(a);
         const brandAls = [];
@@ -436,8 +437,9 @@
     function renderRadarMatrix() {
       const wrap = document.getElementById('radarMatrixList');
       if (!wrap) return;
-      let rows = (APP_DATA.accounts || []).map(a => ({ acc: a, h: computeAccountHealth(a), pacing: isTrackAds(a) ? computeBudgetPacing(a) : null }));
-      rows.sort((x, y) => (x.h.score - y.h.score) || x.acc.name.localeCompare(y.acc.name, 'ar'));
+      const activeRadarAccs = typeof getActiveAccounts === 'function' ? getActiveAccounts() : (APP_DATA.accounts || []);
+      let rows = activeRadarAccs.map(a => ({ acc: a, h: computeAccountHealth(a), pacing: isTrackAds(a) ? computeBudgetPacing(a) : null }));
+      rows.sort((x, y) => (Number(isBrandPinned(y.acc)) - Number(isBrandPinned(x.acc))) || (x.h.score - y.h.score) || x.acc.name.localeCompare(y.acc.name, 'ar'));
 
       if (RADAR_FILTER === 'attention') rows = rows.filter(r => r.h.level !== 'ok');
       else if (RADAR_FILTER === 'healthy') rows = rows.filter(r => r.h.level === 'ok');
@@ -460,11 +462,13 @@
         const cur = rep.currency || 'EGP';
         const rowCls = h.level === 'danger' ? 'is-crit' : (h.level === 'warn' ? 'is-warn' : 'is-ok');
         const spendToday = Number((rep.periods && rep.periods.today && rep.periods.today.spend !== undefined) ? rep.periods.today.spend : (a.fbAdSpendToday || 0));
+        const _isPin = typeof isBrandPinned === 'function' && isBrandPinned(a);
+        const _hasNote = Boolean(a.fbAdsReport && a.fbAdsReport._meta && a.fbAdsReport._meta.scratchpad && String(a.fbAdsReport._meta.scratchpad).trim());
         return `<div class="radar-row ${rowCls}">
-          <div class="radar-brand" onclick="openAccountModal('${a.id}','summary')">
+          <div class="radar-brand" onclick="openBrandCommandRoom('${a.id}')" title="فتح غرفة عمليات البراند">
             ${avatarHTML(a, true)}
             <div style="min-width:0;">
-              <div class="radar-name">${esc(a.name)}</div>
+              <div class="radar-name">${esc(a.name)} ${_isPin ? '<span class="vip-pin-badge">📌 VIP</span>' : ''}${_hasNote ? ' <span title="يوجد ملاحظة سريعة" style="font-size:11px;">📝</span>' : ''}</div>
               <div style="margin-top:2px; display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
                 <span class="radar-score ${h.level}">${h.score}%</span>
                 ${isTrackAds(a) ? `<span style="font-size:11px; color:var(--muted);">${spendToday.toLocaleString()} ${esc(cur)}</span>` : ''}
@@ -568,6 +572,9 @@
 
       const globalCmds = [
         { name: 'Meta Sync — مزامنة كل الحسابات', kw: 'sync meta مزامنة تحديث', act: "closeCommandPalette(); syncFB();", editOnly: true },
+        { name: '🎯 غرفة عمليات البراند — ابدأ جولة الحسابات بالترتيب', kw: 'command room focus غرفة عمليات براند تركيز', act: "closeCommandPalette(); openBrandCommandRoom();", editOnly: false },
+        { name: '⚡ وضع التجميع السريع — Batching Mode (ستوري/نشر/إعلانات)', kw: 'batching تجميع ستوري نشر اعلانات', act: "closeCommandPalette(); openBatchingModal('stories');", editOnly: true },
+        { name: '🗓️ رادار المواسم والمناسبات المصرية — Seasons Radar', kw: 'seasons مواسم مناسبات رمضان عيد', act: "closeCommandPalette(); openSeasonsRadarModal();", editOnly: false },
         { name: '🎙️ أمر صوتي ذكي — Voice-to-Action', kw: 'voice mic صوت امر صوتي مايك', act: "closeCommandPalette(); openVoiceActionModal();", editOnly: true },
         { name: '📊 مقارنة السوق الداخلي — Cross-Brand Benchmark AI', kw: 'benchmark مقارنة السوق اداء', act: "closeCommandPalette(); runCrossBrandBenchmark();", editOnly: true },
         { name: '📉 صائد التدهور البطيء — Slow-Decay Hunter AI', kw: 'decay تدهور بطيء فحص حملات', act: "closeCommandPalette(); openSlowDecayHunterModal();", editOnly: true },
@@ -725,6 +732,7 @@
     function renderPriorityList() {
       const items = [];
       APP_DATA.accounts.forEach(a => {
+        if (typeof isBrandPaused === 'function' && isBrandPaused(a)) return;
         if (isTrackAds(a) && !hasFundsBalance(a.fbAdsReport || {}) && a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft > 0 && a.adDaysLeft <= 2) {
           items.push({ rank: 2.5, level: 'warn', acc: a, title: `${esc(a.name)} — الرصيد يكفي ${formatDaysAr(a.adDaysLeft)}`, sub: `المتبقي للعميل: ${a.currentAdBalance.toLocaleString()} EGP`, accId: a.id, kind: 'recharge' });
         }
@@ -784,7 +792,7 @@
     function setContentFilter(f, btn) { CONTENT_FILTER = f; document.querySelectorAll('#contentFilterChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderContentHub(); }
     function renderContentHub() {
       const q = (document.getElementById('contentSearch').value || '').trim().toLowerCase();
-      let list = APP_DATA.accounts.filter(a => isTrackPosts(a) || isTrackStories(a));
+      let list = (typeof getActiveAccounts === 'function' ? getActiveAccounts() : APP_DATA.accounts).filter(a => isTrackPosts(a) || isTrackStories(a));
       if (CONTENT_FILTER === 'unreviewed') list = list.filter(a => !a.reviewedToday);
       else if (CONTENT_FILTER === 'overdue') list = list.filter(a => isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة'));
       else if (CONTENT_FILTER === 'no-live') list = list.filter(a => isTrackStories(a) && a.fbLiveStoriesCount === 0 && a.stories !== 'متوقف');
@@ -965,14 +973,14 @@
 
     function renderAdsDashboard() {
       const q = (document.getElementById('adsSearch').value || '').trim().toLowerCase();
-      let list = APP_DATA.accounts.filter(a => isTrackAds(a));
+      let list = (typeof getActiveAccounts === 'function' ? getActiveAccounts() : APP_DATA.accounts).filter(a => isTrackAds(a));
       if (ADS_FILTER === 'active') list = list.filter(a => a.dailyAdSpend > 0 || a.adAccountId || a.fbActiveCampaigns > 0 || alertCount(a) > 0);
       else if (ADS_FILTER === 'issues') list = list.filter(a => alertCount(a) > 0);
       else if (ADS_FILTER === 'low-bal') list = list.filter(a => a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2);
       else if (ADS_FILTER === 'unreviewed') list = list.filter(a => !a.reviewedToday && (a.dailyAdSpend > 0 || a.adAccountId));
       else if (ADS_FILTER === 'none') list = list.filter(a => (!a.dailyAdSpend || a.dailyAdSpend <= 0) && !a.adAccountId);
       if (q) list = list.filter(a => a.name.toLowerCase().includes(q));
-      list.sort((a, b) => (alertCount(b) - alertCount(a)) || (safeDays(a.adDaysLeft) - safeDays(b.adDaysLeft)));
+      list.sort((a, b) => (Number(isBrandPinned(b)) - Number(isBrandPinned(a))) || (alertCount(b) - alertCount(a)) || (safeDays(a.adDaysLeft) - safeDays(b.adDaysLeft)));
 
       const grid = document.getElementById('adsDashboardGrid');
       if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">لا توجد حسابات في هذا القسم.</div>`; return; }
@@ -1768,12 +1776,23 @@
     function setAccFilter(f, btn) { ACC_FILTER = f; document.querySelectorAll('#accFilterChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderAccounts(); }
     function renderAccounts() {
       const q = (document.getElementById('accSearch').value || '').trim().toLowerCase();
+      const pausedCnt = (APP_DATA.accounts || []).filter(a => typeof isBrandPaused === 'function' && isBrandPaused(a)).length;
+      const pChip = document.getElementById('accPausedChip');
+      if (pChip) pChip.textContent = `⏸ المتوقفة (${pausedCnt})`;
+
       let list = APP_DATA.accounts.slice();
-      if (ACC_FILTER === 'unreviewed') list = list.filter(a => !a.reviewedToday);
-      else if (ACC_FILTER === 'reviewed') list = list.filter(a => a.reviewedToday);
-      else if (ACC_FILTER === 'ad-issues') list = list.filter(a => isTrackAds(a) && alertCount(a) > 0);
-      else if (ACC_FILTER === 'overdue') list = list.filter(a => isTrackPosts(a) && a.status === 'متأخر - انشر فوراً');
+      if (ACC_FILTER === 'paused') {
+        list = list.filter(a => typeof isBrandPaused === 'function' && isBrandPaused(a));
+      } else {
+        list = list.filter(a => !(typeof isBrandPaused === 'function' && isBrandPaused(a)));
+        if (ACC_FILTER === 'pinned') list = list.filter(a => typeof isBrandPinned === 'function' && isBrandPinned(a));
+        else if (ACC_FILTER === 'unreviewed') list = list.filter(a => !a.reviewedToday);
+        else if (ACC_FILTER === 'reviewed') list = list.filter(a => a.reviewedToday);
+        else if (ACC_FILTER === 'ad-issues') list = list.filter(a => isTrackAds(a) && alertCount(a) > 0);
+        else if (ACC_FILTER === 'overdue') list = list.filter(a => isTrackPosts(a) && a.status === 'متأخر - انشر فوراً');
+      }
       if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || (a.igUsername && a.igUsername.toLowerCase().includes(q)));
+      list.sort((a, b) => (Number(isBrandPinned(b)) - Number(isBrandPinned(a))) || a.name.localeCompare(b.name, 'ar'));
 
       const grid = document.getElementById('sub-acc-list');
       syncAccViewButtons();
@@ -1797,6 +1816,8 @@
         const pubCls = a.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (a.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok');
 
         const pills = [];
+        if (typeof isBrandPinned === 'function' && isBrandPinned(a)) pills.push('<span class="vip-pin-badge">📌 VIP</span>');
+        if (typeof isBrandPaused === 'function' && isBrandPaused(a)) pills.push('<span class="badge badge-muted">⏸ متوقف مؤقتاً</span>');
         const scopeBadge = trackBadgeHTML(a);
         if (scopeBadge) pills.push(scopeBadge);
         if (a.fbFollowers > 0) pills.push(`<span class="badge badge-blue">👥 FB: ${fmtNum(a.fbFollowers)}</span>`);
@@ -2105,6 +2126,10 @@
         _setV('aBrainTone', _bb.tone);
         _setV('aBrainUsp', _bb.usp);
         _setV('aBrainAvoid', _bb.avoid);
+        _setV('aDriveUrl', _rm.driveUrl || '');
+        const elPin = document.getElementById('aIsPinned'); if (elPin) elPin.checked = Boolean(_rm.isPinned);
+        const elPau = document.getElementById('aIsPaused'); if (elPau) elPau.checked = Boolean(_rm.isPaused);
+        const elCmdBtn = document.getElementById('btnOpenCmdRoomFromModal'); if (elCmdBtn) elCmdBtn.classList.toggle('hidden', !acc);
         document.getElementById('aTrackPosts').checked = acc ? isTrackPosts(acc) : true;
         document.getElementById('aTrackStories').checked = acc ? isTrackStories(acc) : true;
         document.getElementById('aTrackAds').checked = acc ? isTrackAds(acc) : true;
@@ -2175,6 +2200,10 @@
       } else {
         delete existingMeta.brandBrain;
       }
+      const dUrl = _getV('aDriveUrl');
+      if (dUrl) existingMeta.driveUrl = dUrl; else delete existingMeta.driveUrl;
+      existingMeta.isPinned = Boolean(document.getElementById('aIsPinned') && document.getElementById('aIsPinned').checked);
+      existingMeta.isPaused = Boolean(document.getElementById('aIsPaused') && document.getElementById('aIsPaused').checked);
       existingRep._meta = existingMeta;
       row.fb_ads_report = existingRep;
       setLoading(true);

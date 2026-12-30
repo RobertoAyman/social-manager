@@ -2450,8 +2450,8 @@
   
 
 /* ==========================================================================
-   V13.0.1 — Phase 1 Fix: Clean Safe Zones, Lag-Free 60fps Mobile Scrolling,
-             2-Row Non-Overlapping Mobile Topbar, Adaptive Modals & Gestures
+   V13.1 — Hybrid Apple Frosted Glass (60fps Mobile + Desktop),
+           Safe Zones, Brand Command Room, Batching Mode & Seasons Radar
    ========================================================================== */
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
@@ -2462,6 +2462,10 @@
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 170ms;
   --dur-sheet: 240ms;
+  --glass-bg: rgba(18, 19, 24, 0.72);
+  --glass-bg-strong: rgba(16, 17, 22, 0.80);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
 html {
@@ -2474,6 +2478,10 @@ body {
   overflow-x: clip;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(ellipse 85% 46% at 50% -10%, rgba(10, 132, 255, 0.16), transparent 62%),
+    radial-gradient(ellipse 65% 40% at 92% 18%, rgba(191, 90, 242, 0.10), transparent 55%),
+    #050608;
 }
 
 body.modal-open {
@@ -2484,8 +2492,8 @@ body.modal-open {
   html { scrollbar-gutter: stable; }
   ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.30); }
   .container { max-width: 1320px; }
 }
 
@@ -2494,15 +2502,81 @@ body.modal-open {
   outline-offset: 2px;
 }
 
-/* Safe Zone Protection for Topbar */
+/* ====== HYBRID APPLE GLASS SYSTEM ======
+   1) REAL Frosted Glass on fixed/floating chrome ONLY (Topbar, Bottom Nav, Popovers, Floating Bars, Modals)
+   2) Lightweight Faux Glass (no blur) on scrolling cards for guaranteed 60fps mobile scroll! */
 .topbar {
   padding-top: calc(10px + var(--safe-top)) !important;
   padding-left: calc(14px + var(--safe-left)) !important;
   padding-right: calc(14px + var(--safe-right)) !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-highlight), 0 8px 28px rgba(0, 0, 0, 0.32);
+}
+
+.nav-bar, .nav-bar.cols-4 {
+  background: var(--glass-bg-strong) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border-top: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-highlight);
+}
+
+.apple-popover {
+  background: rgba(22, 23, 30, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: var(--glass-highlight), 0 22px 54px rgba(0, 0, 0, 0.65) !important;
+}
+
+.focus-bar, .ws-float-bar {
+  background: rgba(20, 22, 30, 0.82) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: var(--glass-highlight), 0 14px 36px rgba(0, 0, 0, 0.55) !important;
+}
+
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.62) !important;
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+}
+
+.modal {
+  background: linear-gradient(180deg, rgba(26, 28, 36, 0.96) 0%, rgba(16, 17, 22, 0.98) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 28px 80px rgba(0, 0, 0, 0.78) !important;
+  max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom)) !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Lightweight Faux Glass on Scrolling Cards (apple shine + depth, ZERO scroll lag!) */
+.card {
+  background: linear-gradient(180deg, rgba(28, 30, 38, 0.86) 0%, rgba(18, 19, 25, 0.92) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.radar-row, .action-item, .review-row, .side-row, .camp-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .toast {
   top: calc(64px + var(--safe-top)) !important;
+  background: rgba(20, 24, 34, 0.88) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--glass-highlight), 0 14px 32px rgba(0, 0, 0, 0.5);
 }
 .toast.toast-pop {
   animation: v13ToastSpring var(--dur-sheet) var(--spring) backwards;
@@ -2523,7 +2597,7 @@ body.modal-open {
     padding-left: calc(12px + var(--safe-left));
     padding-right: calc(12px + var(--safe-right));
   }
-  .focus-bar, .ws-floating-bar {
+  .focus-bar, .ws-float-bar {
     bottom: calc(var(--nav-mobile-h) + var(--safe-bottom) + 10px) !important;
   }
 }
@@ -2534,13 +2608,6 @@ body.modal-open {
   padding-bottom: calc(16px + var(--safe-bottom));
 }
 
-.modal {
-  max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom)) !important;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Tactile Press Feedback (lightweight GPU transform only on press) */
 .btn, .chip, .seg-btn, .nav-btn, .apple-icon-btn, .icon-btn, .ws-top-btn {
   transition: transform var(--dur-fast) var(--spring), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
@@ -2548,7 +2615,6 @@ body.modal-open {
   transform: scale(0.97);
 }
 
-/* Pane / Tab Smooth Entrance (backwards ONLY so no permanent transform stays!) */
 .v13-pane-enter {
   animation: v13PaneIn 200ms var(--spring) backwards;
 }
@@ -2557,236 +2623,223 @@ body.modal-open {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Sliding Pill for Segmented Controls (.seg-tabs) */
-.seg-tabs {
-  position: relative;
-  isolation: isolate;
-}
-.seg-tabs .seg-btn {
-  position: relative;
-  z-index: 1;
-  white-space: nowrap;
-}
+/* Sliding Pill for Segmented Controls */
+.seg-tabs { position: relative; isolation: isolate; }
+.seg-tabs .seg-btn { position: relative; z-index: 1; white-space: nowrap; }
 .seg-tabs.has-slider .seg-btn.active,
-.seg-tabs.has-slider .seg-btn.active-blue {
-  background: transparent !important;
-}
+.seg-tabs.has-slider .seg-btn.active-blue { background: transparent !important; }
 .seg-slider-pill {
-  position: absolute;
-  top: 3px;
-  left: 0;
-  height: calc(100% - 6px);
-  border-radius: 8px;
-  background: var(--accent, #0A84FF);
-  z-index: 0;
-  pointer-events: none;
+  position: absolute; top: 3px; left: 0;
+  height: calc(100% - 6px); border-radius: 8px;
+  background: var(--accent, #0A84FF); z-index: 0; pointer-events: none;
   transition: transform 220ms var(--spring), width 220ms var(--spring), opacity 150ms ease;
 }
 .seg-slider-pill.is-blue { background: var(--blue, #0A84FF); }
 
 @media (min-width: 768px) {
-  .modal {
-    animation: v13DesktopModalIn var(--dur-sheet) var(--spring) backwards !important;
-  }
+  .modal { animation: v13DesktopModalIn var(--dur-sheet) var(--spring) backwards !important; }
   @keyframes v13DesktopModalIn {
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
   }
 }
 
-/* Mobile Layout (< 768px): Zero Overlap + Smooth Native Scrolling */
 @media (max-width: 767px) {
-  /* Clean 2-Row Topbar so "Social Manager V13.0.1" NEVER overlaps buttons */
   .topbar {
-    position: sticky !important;
-    top: 0;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 8px !important;
-    padding-bottom: 10px !important;
-    background: rgba(10, 10, 12, 0.96) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    position: sticky !important; top: 0;
+    flex-direction: column !important; align-items: stretch !important;
+    gap: 8px !important; padding-bottom: 10px !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
   }
   .topbar-brand-wrap {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .topbar h1 {
-    font-size: 16.5px !important;
-    line-height: 1.2;
-    flex-wrap: nowrap !important;
-    white-space: nowrap;
-    gap: 6px !important;
+    font-size: 16.5px !important; line-height: 1.2; flex-wrap: nowrap !important; white-space: nowrap; gap: 6px !important;
   }
-  .topbar .sub {
-    max-width: 44vw !important;
-    margin-top: 0 !important;
-    font-size: 11px !important;
-    flex-shrink: 1;
-  }
-  .topbar-apple-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: 6px !important;
-  }
-  .ws-top-btn {
-    height: 36px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
-    flex-shrink: 0;
-  }
-  .apple-icon-btn {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    min-height: 38px !important;
-  }
-  .nav-btn {
-    min-height: 44px;
-  }
-  /* Crisp single-line header buttons on mobile (no tall wrapped squares) */
-  .card-header {
-    gap: 8px;
-  }
-  .card-header .btn, .card-header .btn-sm {
-    white-space: nowrap;
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-  /* Prevent mobile auto-zoom on form inputs */
-  input, select, textarea {
-    font-size: 16px !important;
-  }
-  /* Single-Row Scroll-Snap Chips Bar */
+  .topbar .sub { max-width: 44vw !important; margin-top: 0 !important; font-size: 11px !important; flex-shrink: 1; }
+  .topbar-apple-actions { width: 100%; justify-content: space-between; gap: 6px !important; }
+  .ws-top-btn { height: 36px !important; padding: 0 11px !important; font-size: 12px !important; flex-shrink: 0; }
+  .apple-icon-btn { width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important; }
+  .nav-btn { min-height: 44px; }
+  .card-header { gap: 8px; }
+  .card-header .btn, .card-header .btn-sm { white-space: nowrap; padding: 7px 11px; font-size: 12px; }
+  input, select, textarea { font-size: 16px !important; }
   .chips {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    flex-wrap: nowrap !important; overflow-x: auto; scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
   }
   .chips::-webkit-scrollbar { display: none; }
-  .chips > .chip {
-    flex-shrink: 0;
-    scroll-snap-align: start;
-    min-height: 34px;
-  }
-  /* Adaptive Bottom Sheet Modals (lightweight backdrop, zero GPU freeze) */
+  .chips > .chip { flex-shrink: 0; scroll-snap-align: start; min-height: 34px; }
   .modal-backdrop {
-    align-items: flex-end !important;
-    padding: 0 !important;
-    background: rgba(0, 0, 0, 0.72) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    align-items: flex-end !important; padding: 0 !important;
+    backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important;
   }
   .modal {
-    width: 100% !important;
-    max-width: 100% !important;
-    border-radius: 24px 24px 0 0 !important;
-    border-bottom: none !important;
+    width: 100% !important; max-width: 100% !important;
+    border-radius: 24px 24px 0 0 !important; border-bottom: none !important;
     max-height: calc(88dvh - var(--safe-top)) !important;
     padding: 12px 15px calc(18px + var(--safe-bottom)) !important;
     animation: v13BottomSheetIn var(--dur-sheet) var(--spring) backwards !important;
   }
   .modal::before {
-    content: '';
-    display: block;
-    width: 40px;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.24);
-    margin: 0 auto 12px;
+    content: ''; display: block; width: 40px; height: 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24); margin: 0 auto 12px;
   }
   @keyframes v13BottomSheetIn {
     from { opacity: 0.7; transform: translateY(38px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  /* CRITICAL FOR 60FPS SCROLL ON MOBILE: Never blur scrolling cards! */
-  .card, .radar-card, .item-card, .action-item, .review-row {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
 }
 
-/* Pull-to-Refresh Pill (hidden cleanly off-screen when inactive) */
+/* Pull-to-Refresh Glass Pill */
 .ptr-indicator {
-  position: fixed;
-  top: calc(10px + var(--safe-top));
-  left: 50%;
-  transform: translate(-50%, -80px);
-  opacity: 0;
-  visibility: hidden;
-  z-index: 85;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(22, 24, 32, 0.96);
-  border: 1px solid rgba(10, 132, 255, 0.4);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-  transition: transform 180ms var(--spring), opacity 150ms ease, visibility 150ms ease;
+  position: fixed; top: calc(10px + var(--safe-top)); left: 50%;
+  transform: translate(-50%, -80px); opacity: 0; visibility: hidden; z-index: 85;
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(20, 22, 30, 0.86);
+  backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(10, 132, 255, 0.42); color: var(--text); font-size: 12px; font-weight: 800;
+  box-shadow: var(--glass-highlight), 0 10px 26px rgba(0, 0, 0, 0.45);
+  pointer-events: none; transition: transform 180ms var(--spring), opacity 150ms ease, visibility 150ms ease;
 }
 .ptr-indicator.is-visible { opacity: 1; visibility: visible; }
 .ptr-indicator.is-ready { border-color: #30D158; color: #5CE07B; }
-.ptr-spinner {
-  width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-top-color: #0A84FF;
-  display: none;
-}
-.ptr-indicator.is-loading .ptr-spinner {
-  display: inline-block;
-  animation: smmSpin 0.75s linear infinite;
-}
+.ptr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); border-top-color: #0A84FF; display: none; }
+.ptr-indicator.is-loading .ptr-spinner { display: inline-block; animation: smmSpin 0.75s linear infinite; }
 
-/* Swipeable Task Rows (GPU hint only during active swipe) */
-.swipeable-row {
-  position: relative;
-  touch-action: pan-y;
-  transition: transform 200ms var(--spring), background-color 160ms ease, border-color 160ms ease;
-}
-.swipeable-row.is-swiping {
-  transition: none !important;
-  will-change: transform;
-}
-.swipeable-row.swipe-done-hint {
-  border-color: rgba(48, 209, 88, 0.75) !important;
-  background: rgba(48, 209, 88, 0.14) !important;
-}
-.swipeable-row.swipe-postpone-hint {
-  border-color: rgba(255, 159, 10, 0.75) !important;
-  background: rgba(255, 159, 10, 0.14) !important;
-}
+/* Swipeable Task Rows */
+.swipeable-row { position: relative; touch-action: pan-y; transition: transform 200ms var(--spring), background-color 160ms ease, border-color 160ms ease; }
+.swipeable-row.is-swiping { transition: none !important; will-change: transform; }
+.swipeable-row.swipe-done-hint { border-color: rgba(48, 209, 88, 0.75) !important; background: rgba(48, 209, 88, 0.14) !important; }
+.swipeable-row.swipe-postpone-hint { border-color: rgba(255, 159, 10, 0.75) !important; background: rgba(255, 159, 10, 0.14) !important; }
 
-/* Offline Status & Queue Pill */
+/* Offline Pill */
 .offline-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  cursor: pointer;
-  border: 1px solid rgba(255, 159, 10, 0.45);
-  background: rgba(255, 159, 10, 0.16);
-  color: #FFB84D;
-  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; cursor: pointer;
+  border: 1px solid rgba(255, 159, 10, 0.45); background: rgba(255, 159, 10, 0.16); color: #FFB84D; white-space: nowrap;
 }
-.offline-pill.is-syncing {
-  border-color: rgba(10, 132, 255, 0.45);
-  background: rgba(10, 132, 255, 0.18);
-  color: #64B5FF;
+.offline-pill.is-syncing { border-color: rgba(10, 132, 255, 0.45); background: rgba(10, 132, 255, 0.18); color: #64B5FF; }
+
+/* ==========================================================================
+   V13.1 — Phase 2 UI: VIP Pin, Brand Command Room, Sticky Scratchpad,
+           1-Click Workspace Launcher, Batching Mode & Seasons Radar
+   ========================================================================== */
+.vip-pin-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+  background: rgba(255, 214, 10, 0.16); border: 1px solid rgba(255, 214, 10, 0.42); color: #FFD60A;
+}
+
+.seasons-banner {
+  background: linear-gradient(135deg, rgba(255, 159, 10, 0.13) 0%, rgba(191, 90, 242, 0.10) 100%);
+  border: 1px solid rgba(255, 159, 10, 0.34);
+  border-radius: 16px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Fullscreen Brand Command Room */
+.bcr-backdrop {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  background: rgba(4, 5, 8, 0.94) !important;
+}
+.bcr-shell {
+  width: 100%; height: 100dvh; display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 35% at 50% -8%, rgba(10, 132, 255, 0.14), transparent 62%),
+    #06070a;
+  overflow: hidden;
+  animation: v13PaneIn 220ms var(--spring) backwards;
+}
+.bcr-header {
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left));
+  background: rgba(16, 17, 23, 0.80);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.bcr-brand-id { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.bcr-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
+.bcr-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.bcr-header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.bcr-flow-nav {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 5px; border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.bcr-flow-pos { font-size: 11px; font-weight: 800; color: var(--muted); padding: 0 5px; font-variant-numeric: tabular-nums; }
+
+.bcr-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 14px calc(16px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  max-width: 1180px; width: 100%; margin: 0 auto;
+}
+.bcr-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px;
+}
+.bcr-panel {
+  background: linear-gradient(180deg, rgba(28, 30, 38, 0.88) 0%, rgba(18, 19, 25, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px; padding: 13px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+.bcr-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.bcr-panel-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+
+.bcr-scratchpad {
+  background: linear-gradient(135deg, rgba(255, 214, 10, 0.08), rgba(10, 132, 255, 0.07));
+  border: 1px solid rgba(255, 214, 10, 0.28);
+  border-radius: 16px; padding: 11px 13px; margin-bottom: 12px;
+}
+.bcr-scratchpad textarea {
+  width: 100%; background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 11px; padding: 8px 10px; color: var(--text); font-size: 13px; line-height: 1.6;
+  resize: vertical; min-height: 58px;
+}
+.bcr-launcher-bar {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 15px; margin-bottom: 12px;
+  background: rgba(10, 132, 255, 0.08); border: 1px solid rgba(10, 132, 255, 0.24);
+}
+.bcr-kpi-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
+}
+.bcr-kpi {
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px; padding: 8px 9px; text-align: center;
+}
+.bcr-kpi .lbl { font-size: 10.5px; color: var(--muted); }
+.bcr-kpi .val { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+/* Batching Rows & Seasons Cards */
+.batch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 14px; margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.batch-row.is-urgent { border-color: rgba(255, 69, 58, 0.42); background: rgba(255, 69, 58, 0.07); }
+.batch-row.is-warn { border-color: rgba(255, 159, 10, 0.40); background: rgba(255, 159, 10, 0.06); }
+
+.season-card {
+  padding: 12px 14px; border-radius: 15px; margin-bottom: 9px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.season-card.is-soon {
+  border-color: rgba(255, 159, 10, 0.45);
+  background: linear-gradient(135deg, rgba(255, 159, 10, 0.11), rgba(191, 90, 242, 0.06));
 }
 
 @media (prefers-reduced-motion: reduce) {
