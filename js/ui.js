@@ -574,6 +574,9 @@
         { name: 'Meta Sync — مزامنة كل الحسابات', kw: 'sync meta مزامنة تحديث', act: "closeCommandPalette(); syncFB();", editOnly: true },
         { name: '🎯 غرفة عمليات البراند — ابدأ جولة الحسابات بالترتيب', kw: 'command room focus غرفة عمليات براند تركيز', act: "closeCommandPalette(); openBrandCommandRoom();", editOnly: false },
         { name: '⚡ وضع التجميع السريع — Batching Mode (ستوري/نشر/إعلانات)', kw: 'batching تجميع ستوري نشر اعلانات', act: "closeCommandPalette(); openBatchingModal('stories');", editOnly: true },
+        { name: '📦 جرد الماتريال الأسبوعي — Weekly Material Audit', kw: 'material audit جرد ماتريال تصوير', act: "closeCommandPalette(); openMaterialAuditModal();", editOnly: true },
+        { name: '🎙️ البودكاست الصباحي — AI Morning Radio (60 ثانية)', kw: 'radio podcast بودكاست صوت صباحي', act: "closeCommandPalette(); openMorningRadioModal();", editOnly: true },
+        { name: '🧮 المحاكي الذكي وحاسبة الميديا بايينج — What-If Simulator', kw: 'simulator calculator محاكي حاسبة ضريبة شحن', act: "closeCommandPalette(); openAdsSimulatorModal();", editOnly: false },
         { name: '🗓️ رادار المواسم والمناسبات المصرية — Seasons Radar', kw: 'seasons مواسم مناسبات رمضان عيد', act: "closeCommandPalette(); openSeasonsRadarModal();", editOnly: false },
         { name: '🎙️ أمر صوتي ذكي — Voice-to-Action', kw: 'voice mic صوت امر صوتي مايك', act: "closeCommandPalette(); openVoiceActionModal();", editOnly: true },
         { name: '📊 مقارنة السوق الداخلي — Cross-Brand Benchmark AI', kw: 'benchmark مقارنة السوق اداء', act: "closeCommandPalette(); runCrossBrandBenchmark();", editOnly: true },
@@ -1155,19 +1158,33 @@
       let chartHtml = '';
       if (series.length) {
         const maxSpend = Math.max(1, ...series.map(d => Number(d.spend) || 0));
+        const abList = (rep && rep._meta && Array.isArray(rep._meta.abMarkers)) ? rep._meta.abMarkers : [];
+        const abByDate = {};
+        abList.forEach(mk => {
+          if (!mk || !mk.date) return;
+          if (!abByDate[mk.date]) abByDate[mk.date] = [];
+          abByDate[mk.date].push(mk);
+        });
+        const shownMarkers = [];
         const cols = series.map(d => {
           const sp = Number(d.spend) || 0;
           const pct = Math.max(4, Math.round((sp / maxSpend) * 100));
           const dtLbl = d.date ? d.date.slice(5).split('-').reverse().join('/') : '';
           const isToday = d.date === APP_DATA.today;
-          return `<div class="daily-col ${isToday ? 'is-today' : ''}" title="${esc(d.date)}: صرف ${sp.toLocaleString()} ${esc(cur)} | وصول ${fmtNum(d.reach || 0)} | CTR ${Number(d.ctr || 0).toFixed(2)}%">
+          const dayMks = abByDate[d.date] || [];
+          if (dayMks.length) dayMks.forEach(x => shownMarkers.push(x));
+          const mkTip = dayMks.length ? (' | 🏷️ تعديلات: ' + dayMks.map(x => x.label).join(' + ')) : '';
+          const pinHtml = dayMks.length ? `<span class="ab-pin-dot" title="${esc(dayMks.map(x => x.label).join(' • '))}">★</span>` : '';
+          return `<div class="daily-col ${isToday ? 'is-today' : ''}" title="${esc(d.date)}: صرف ${sp.toLocaleString()} ${esc(cur)} | وصول ${fmtNum(d.reach || 0)} | CTR ${Number(d.ctr || 0).toFixed(2)}%${esc(mkTip)}">
+            ${pinHtml}
             <div class="daily-val">${sp > 0 ? fmtNum(sp) : '0'}</div>
             <div class="daily-bar-wrap"><div class="daily-bar" style="height:${sp > 0 ? pct : 3}%;"></div></div>
             <div class="daily-date">${isToday ? 'اليوم' : esc(dtLbl)}</div>
           </div>`;
         }).join('');
-        chartHtml = `<div style="font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:6px;">📊 الصرف اليومي (آخر ${series.length} أيام — ${esc(cur)})</div>
-        <div class="daily-chart">${cols}</div>`;
+        const abLegend = shownMarkers.length ? `<div class="ab-legend-row">${shownMarkers.slice(0, 6).map(mk => `<span class="ab-legend-chip">★ ${esc(mk.date.slice(5))}: ${esc(mk.label)}</span>`).join('')}</div>` : '';
+        chartHtml = `<div style="font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:6px;">📊 الصرف اليومي (آخر ${series.length} أيام — ${esc(cur)})${shownMarkers.length ? ' • ★ علامات تعديل A/B' : ''}</div>
+        <div class="daily-chart">${cols}</div>${abLegend}`;
       }
 
       if (!deltaHtml && !chartHtml) return '';
@@ -1231,6 +1248,8 @@
               <span>السعر: <strong style="color:#fcd34d;">${cprTxt}</strong></span>
               <span>CTR: <strong>${Number(m.ctr || 0).toFixed(1)}%</strong></span>
               ${freqVal > 0 ? `<span>التكرار: <strong style="color:${freqColor(freqVal)};">${freqVal.toFixed(2)}</strong></span>` : ''}
+              ${Number(m.hookRate || 0) > 0 ? `<span class="video-rate-pill ${m.hookRate >= 25 ? 'good' : (m.hookRate < 15 ? 'low' : '')}">🪝 Hook ${Number(m.hookRate).toFixed(1)}%</span>` : ''}
+              ${Number(m.holdRate || 0) > 0 ? `<span class="video-rate-pill ${m.holdRate >= 15 ? 'good' : ''}">🎬 Hold ${Number(m.holdRate).toFixed(1)}%</span>` : ''}
             </div>
           </div>
         </div>`;
@@ -1294,12 +1313,18 @@
           ? `<div class="ai-diag-inline" style="margin-bottom:10px;"><strong>✨ تشخيص AI التلقائي في الخلفية (${esc(bgDiag.date || '')} ${esc(bgDiag.time || '')}):</strong><br/>${esc(bgDiag.summary)}</div>`
           : '';
       }
-      document.getElementById('campModalAlerts').innerHTML = als.length
+      const graceHtml = (typeof isBrandInRechargeGrace === 'function' && isBrandInRechargeGrace(a))
+        ? `<div class="grace-pill">⏳ جاري استئناف الصرف بعد الشحن — تنبيهات «التوقف الصامت» موقوفة تلقائياً لمدة 3 ساعات.</div>`
+        : '';
+      document.getElementById('campModalAlerts').innerHTML = graceHtml + (als.length
         ? `<div style="display:flex; flex-direction:column; gap:6px;">` + als.map((al, idx) => `<div class="${al.level === 'danger' ? 'alert-pill' : 'warn-pill'}" style="cursor:default; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>${esc(al.text)}</span>
-            ${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="runAiRootCause('${a.id}', ${idx})">✨ شخّص السبب</button>` : ''}
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${(!IS_READONLY && al.code === 'silent_stop') ? `<button type="button" class="btn btn-secondary btn-xs" onclick="snoozeSilentStopToday('${a.id}', '${esc(al.campId || al.title)}')">🔕 تجاهل لليوم</button>` : ''}
+              ${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="runAiRootCause('${a.id}', ${idx})">✨ شخّص السبب</button>` : ''}
+            </div>
           </div>`).join('') + `</div>`
-        : '';
+        : '');
 
       const toggleWrap = document.getElementById('campPausedToggleWrap');
       if (toggleWrap) {
@@ -1337,6 +1362,9 @@
         if (c.adFatigue) flags.push(`<span class="badge badge-warn">😵 إرهاق إعلاني (تكرار ${Number(c.fatigueFreq || m.frequency || 0).toFixed(1)})</span>${!IS_READONLY ? ` <button type="button" class="btn btn-ai btn-xs" onclick="runAiCreativeRefresh('${a.id}', '${esc(c.id)}')">✨ زوايا كرياتيف</button>` : ''}`);
         if (c.cprSpike) flags.push(`<span class="badge badge-danger">📈 ارتفاع CPR (+${Number(c.cprSpikePct || 0)}%)</span>`);
         const freqVal = Number(m.frequency || 0);
+        if (Number(m.hookRate || 0) > 0) flags.push(`<span class="video-rate-pill ${m.hookRate >= 25 ? 'good' : (m.hookRate < 15 ? 'low' : '')}">🪝 Hook ${Number(m.hookRate).toFixed(1)}%</span>`);
+        if (Number(m.holdRate || 0) > 0) flags.push(`<span class="video-rate-pill ${m.holdRate >= 15 ? 'good' : ''}">🎬 Hold ${Number(m.holdRate).toFixed(1)}%</span>`);
+        if (Number(m.avgWatchSec || 0) > 0) flags.push(`<span class="badge badge-muted">⏱ متوسط مشاهدة ${Number(m.avgWatchSec).toFixed(1)}ث</span>`);
 
         return `<div class="camp-card ${cls}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
@@ -2127,6 +2155,8 @@
         _setV('aBrainUsp', _bb.usp);
         _setV('aBrainAvoid', _bb.avoid);
         _setV('aDriveUrl', _rm.driveUrl || '');
+        const _compArr = Array.isArray(_rm.competitors) ? _rm.competitors : [];
+        _setV('aCompetitors', _compArr.map(c => typeof c === 'string' ? c : (c.name || '')).filter(Boolean).join(', '));
         const elPin = document.getElementById('aIsPinned'); if (elPin) elPin.checked = Boolean(_rm.isPinned);
         const elPau = document.getElementById('aIsPaused'); if (elPau) elPau.checked = Boolean(_rm.isPaused);
         const elCmdBtn = document.getElementById('btnOpenCmdRoomFromModal'); if (elCmdBtn) elCmdBtn.classList.toggle('hidden', !acc);
@@ -2202,6 +2232,9 @@
       }
       const dUrl = _getV('aDriveUrl');
       if (dUrl) existingMeta.driveUrl = dUrl; else delete existingMeta.driveUrl;
+      const compRaw = _getV('aCompetitors');
+      const compList = compRaw ? compRaw.split(/[،,]+/).map(x => x.trim()).filter(Boolean).slice(0, 6).map(name => ({ name })) : [];
+      if (compList.length) existingMeta.competitors = compList; else delete existingMeta.competitors;
       existingMeta.isPinned = Boolean(document.getElementById('aIsPinned') && document.getElementById('aIsPinned').checked);
       existingMeta.isPaused = Boolean(document.getElementById('aIsPaused') && document.getElementById('aIsPaused').checked);
       existingRep._meta = existingMeta;
@@ -2234,6 +2267,7 @@
       setLoading(true);
       try {
         const rep = buildUpdatedReportWithLog(acc, 'topup', `شحن رصيد +${amt.toLocaleString()} EGP (${before.toLocaleString()} ← ${after.toLocaleString()})`);
+        rep._meta.lastRechargedAtMs = Date.now();
         const { error } = await sb.from('accounts').update({ ad_balance: after, ad_balance_date: APP_DATA.today, fb_ads_report: rep }).eq('id', accId);
         if (error) throw error;
         await loadAllData(); showToast(`تم شحن +${amt.toLocaleString()} EGP`);

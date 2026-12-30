@@ -1563,7 +1563,15 @@
     }
     function cancelFocusTimer() {
       if (!FOCUS_STATE) return;
-      if (getFocusWorkedMs() >= 15000 && !confirm('إلغاء المؤقت الحالي بدون تسجيل؟')) return;
+      const workedMs = getFocusWorkedMs();
+      if (workedMs >= 15000 && !confirm('إيقاف المؤقت الحالي؟ (لو اشتغلت دقيقتين أو أكتر هيتسجل وقتك تلقائياً للبراند)')) return;
+      const mins = Math.round((workedMs / 60000) * 10) / 10;
+      if (mins >= 2) {
+        addTodayFocusMinutes(mins);
+        if (FOCUS_STATE.targetType === 'account' && FOCUS_STATE.targetId && typeof logAutoAccountMinutes === 'function') {
+          logAutoAccountMinutes(FOCUS_STATE.targetId, mins, 'وقت فعلي من Focus Timer');
+        }
+      }
       exitNativeFullscreenIfAny();
       FOCUS_STATE = null; LAST_FF_META_KEY = ''; saveFocusState(); updateFocusBarUI(); syncWakeLock();
     }
@@ -2011,6 +2019,16 @@
     }
 
     function cancelWsSlot(id) {
+      const slot = WS_STATE.active.find(x => x.id === id);
+      if (slot) {
+        const mins = Math.round((getWsSlotElapsedMs(slot, Date.now()) / 60000) * 10) / 10;
+        if (mins >= 2) {
+          addTodayFocusMinutes(mins);
+          if (slot.accId && typeof logAutoAccountMinutes === 'function') {
+            logAutoAccountMinutes(slot.accId, mins, `وقت فعلي من «بداية شغل»: ${slot.title}`);
+          }
+        }
+      }
       WS_STATE.active = WS_STATE.active.filter(x => x.id !== id);
       saveWorkSessionStorage();
       renderWorkSessionModal();
@@ -2301,7 +2319,7 @@
                 <td>${fmtNum(r.reach)}</td>
                 <td style="color:#5CE07B; font-weight:800;">${r.results.toLocaleString()}</td>
                 <td>${r.ctr.toFixed(2)}%</td>
-                <td style="display:flex; gap:5px; align-items:center;"><button type="button" class="btn btn-ok btn-xs" onclick="event.stopPropagation(); copyWeeklyBrandReport('${r.a.id}')">💬 نسخ</button>${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="event.stopPropagation(); closeWeeklyDigestModal(); openAiClientReport('${r.a.id}', 'last7d');">✨ صياغة AI</button>` : ''}</td>
+                <td style="display:flex; gap:5px; align-items:center;"><button type="button" class="btn btn-ok btn-xs" onclick="event.stopPropagation(); copyWeeklyBrandReport('${r.a.id}')">💬 نسخ</button>${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="event.stopPropagation(); closeWeeklyDigestModal(); openAiClientReport('${r.a.id}', 'last7d');">✨ صياغة AI</button>` : ''}<button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); exportInteractiveClientDeck('${r.a.id}');">🎬 عرض</button></td>
               </tr>`).join('')}
             </tbody>
           </table>

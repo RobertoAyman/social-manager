@@ -2450,7 +2450,7 @@
   
 
 /* ==========================================================================
-   V13.1 — Hybrid Apple Frosted Glass (60fps Mobile + Desktop),
+   V13.2 — Hybrid Apple Frosted Glass (60fps Mobile + Desktop),
            Safe Zones, Brand Command Room, Batching Mode & Seasons Radar
    ========================================================================== */
 :root {
@@ -2724,7 +2724,7 @@ body.modal-open {
 .offline-pill.is-syncing { border-color: rgba(10, 132, 255, 0.45); background: rgba(10, 132, 255, 0.18); color: #64B5FF; }
 
 /* ==========================================================================
-   V13.1 — Phase 2 UI: VIP Pin, Brand Command Room, Sticky Scratchpad,
+   V13.2 — Phase 2 UI: VIP Pin, Brand Command Room, Sticky Scratchpad,
            1-Click Workspace Launcher, Batching Mode & Seasons Radar
    ========================================================================== */
 .vip-pin-badge {
@@ -2849,4 +2849,119 @@ body.modal-open {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* ==========================================================================
+   V13.2 Complete Edition: Co-Pilot, Live Timer, Material Audit, Video Metrics,
+                           Breakdowns, True ROAS, A/B Pins, Simulator & Radio
+   ========================================================================== */
+.copilot-card {
+  background: linear-gradient(135deg, rgba(48, 209, 88, 0.10) 0%, rgba(10, 132, 255, 0.11) 52%, rgba(191, 90, 242, 0.10) 100%);
+  border: 1px solid rgba(100, 181, 255, 0.32);
+  border-radius: 18px;
+  padding: 13px 15px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+.copilot-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.copilot-greeting {
+  font-size: 13.5px; font-weight: 800; color: var(--text);
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.copilot-slip-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; border-radius: 12px; margin-top: 6px;
+  background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.copilot-slip-row.is-urgent { border-color: rgba(255, 159, 10, 0.42); background: rgba(255, 159, 10, 0.08); }
+
+.live-timer-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(48, 209, 88, 0.16); border: 1px solid rgba(48, 209, 88, 0.42); color: #5CE07B;
+  white-space: nowrap;
+}
+
+.pro-meta-bar {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  padding: 8px 10px; border-radius: 13px; margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.video-rate-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  background: rgba(10, 132, 255, 0.14); border: 1px solid rgba(10, 132, 255, 0.34); color: #64B5FF;
+}
+.video-rate-pill.good { background: rgba(48, 209, 88, 0.15); border-color: rgba(48, 209, 88, 0.4); color: #5CE07B; }
+.video-rate-pill.low { background: rgba(255, 159, 10, 0.15); border-color: rgba(255, 159, 10, 0.4); color: #FFB84D; }
+
+.daily-col { position: relative; }
+.ab-pin-dot {
+  position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+  width: 14px; height: 14px; border-radius: 999px;
+  background: #BF5AF2; border: 2px solid #0e1016; color: #fff;
+  font-size: 8px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(191, 90, 242, 0.65); z-index: 2; cursor: pointer;
+}
+.ab-legend-row {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.10);
+}
+.ab-legend-chip {
+  font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(191, 90, 242, 0.14); border: 1px solid rgba(191, 90, 242, 0.36); color: #E9D5FF;
+}
+
+.bd-row {
+  padding: 9px 11px; border-radius: 13px; margin-bottom: 7px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bd-row.is-best { border-color: rgba(48, 209, 88, 0.45); background: rgba(48, 209, 88, 0.08); }
+.bd-row.is-burn { border-color: rgba(255, 69, 58, 0.42); background: rgba(255, 69, 58, 0.07); }
+.bd-bar-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 6px; }
+.bd-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0A84FF, #BF5AF2); }
+
+.sim-slider-box {
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 15px; padding: 12px 14px; margin-bottom: 10px;
+}
+.sim-slider-box input[type="range"] { width: 100%; accent-color: #0A84FF; cursor: pointer; margin: 6px 0; }
+
+.radio-stage {
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.12), rgba(191, 90, 242, 0.14));
+  border: 1px solid rgba(191, 90, 242, 0.34);
+  border-radius: 18px; padding: 18px 14px; text-align: center;
+}
+.radio-wave {
+  display: inline-flex; align-items: flex-end; justify-content: center; gap: 5px;
+  height: 34px; margin-bottom: 10px;
+}
+.radio-wave span {
+  display: block; width: 5px; height: 10px; border-radius: 999px;
+  background: linear-gradient(180deg, #DA8FFF, #0A84FF);
+  transition: height 0.2s ease;
+}
+.radio-wave.is-playing span { animation: radioBounce 0.9s ease-in-out infinite; }
+.radio-wave.is-playing span:nth-child(2) { animation-delay: 0.12s; }
+.radio-wave.is-playing span:nth-child(3) { animation-delay: 0.24s; }
+.radio-wave.is-playing span:nth-child(4) { animation-delay: 0.36s; }
+.radio-wave.is-playing span:nth-child(5) { animation-delay: 0.48s; }
+.radio-wave.is-playing span:nth-child(6) { animation-delay: 0.60s; }
+.radio-wave.is-playing span:nth-child(7) { animation-delay: 0.72s; }
+@keyframes radioBounce {
+  0%, 100% { height: 8px; opacity: 0.55; }
+  50% { height: 32px; opacity: 1; }
+}
+
+.grace-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 10px; border-radius: 11px; font-size: 11.5px; font-weight: 700;
+  background: rgba(10, 132, 255, 0.12); border: 1px solid rgba(10, 132, 255, 0.34); color: #93C5FD;
+  margin-bottom: 8px;
 }

@@ -149,17 +149,23 @@
       return { spend:Math.round((Number(row.spend)||0)*100)/100, reach:Number(row.reach)||0, impressions:Number(row.impressions)||0, frequency:Math.round((Number(row.frequency)||0)*100)/100, ctr:Math.round((Number(row.ctr)||0)*100)/100, cpm:Math.round((Number(row.cpm)||0)*100)/100 };
     }
     function parseCampaignInsight(row, goalSpec) {
-      const empty = { spend:0, reach:0, impressions:0, frequency:0, ctr:0, results:0, resultLabel:goalSpec.resultLabel, cpr:0, perThousand:Boolean(goalSpec.perThousand), isAwareness:Boolean(goalSpec.isAwareness) };
+      const empty = { spend:0, reach:0, impressions:0, frequency:0, ctr:0, results:0, resultLabel:goalSpec.resultLabel, cpr:0, perThousand:Boolean(goalSpec.perThousand), isAwareness:Boolean(goalSpec.isAwareness), hookRate:0, holdRate:0, avgWatchSec:0 };
       if (!row) return empty;
       const spend = Math.round((Number(row.spend)||0)*100)/100, reach = Number(row.reach)||0, impressions = Number(row.impressions)||0, frequency = Math.round((Number(row.frequency)||0)*100)/100, ctr = Math.round((Number(row.ctr)||0)*100)/100, cpm = Math.round((Number(row.cpm)||0)*100)/100;
-      if (goalSpec.perThousand) {
-        const resCount = goalSpec.useImpressions ? impressions : reach;
-        const cpr = resCount > 0 ? (goalSpec.useImpressions && cpm > 0 ? cpm : Math.round(((spend / resCount) * 1000) * 100) / 100) : 0;
-        return { spend, reach, impressions, frequency, ctr, results:resCount, resultLabel:goalSpec.resultLabel, cpr, perThousand:true, isAwareness:true };
-      }
+      const sumActArr = (arr) => Array.isArray(arr) ? arr.reduce((accS, v) => accS + (Number(v && v.value) || 0), 0) : 0;
       const actMap = {}, cpaMap = {};
       if (Array.isArray(row.actions)) row.actions.forEach(a => { actMap[a.action_type] = Number(a.value) || 0; });
       if (Array.isArray(row.cost_per_action_type)) row.cost_per_action_type.forEach(a => { cpaMap[a.action_type] = Number(a.value) || 0; });
+      const views3s = Number(actMap['video_view'] || 0) || sumActArr(row.video_play_actions);
+      const thruPlays = sumActArr(row.video_thruplay_watched_actions) || sumActArr(row.video_p75_watched_actions) || sumActArr(row.video_p50_watched_actions);
+      const hookRate = (impressions >= 100 && views3s > 0) ? Math.min(100, Math.round((views3s / impressions) * 1000) / 10) : 0;
+      const holdRate = (views3s >= 30 && thruPlays > 0) ? Math.min(100, Math.round((thruPlays / views3s) * 1000) / 10) : 0;
+      const avgWatchSec = Math.round(sumActArr(row.video_avg_time_watched_actions) * 10) / 10;
+      if (goalSpec.perThousand) {
+        const resCount = goalSpec.useImpressions ? impressions : reach;
+        const cpr = resCount > 0 ? (goalSpec.useImpressions && cpm > 0 ? cpm : Math.round(((spend / resCount) * 1000) * 100) / 100) : 0;
+        return { spend, reach, impressions, frequency, ctr, results:resCount, resultLabel:goalSpec.resultLabel, cpr, perThousand:true, isAwareness:true, hookRate, holdRate, avgWatchSec };
+      }
 
       let results = 0, matchedKey = '', label = goalSpec.resultLabel;
       if (goalSpec.useThruplayField && Array.isArray(row.video_thruplay_watched_actions) && row.video_thruplay_watched_actions.length) {
@@ -179,7 +185,7 @@
       let cpr = 0;
       if (matchedKey && cpaMap[matchedKey] > 0) cpr = Math.round(cpaMap[matchedKey] * 100) / 100;
       else if (results > 0) cpr = Math.round((spend / results) * 100) / 100;
-      return { spend, reach, impressions, frequency, ctr, results, resultLabel:label, cpr, perThousand:false, isAwareness:false };
+      return { spend, reach, impressions, frequency, ctr, results, resultLabel:label, cpr, perThousand:false, isAwareness:false, hookRate, holdRate, avgWatchSec };
     }
     function extractAdIssueReason(ad) {
       if (Array.isArray(ad.issues_info) && ad.issues_info.length > 0) return ad.issues_info[0].error_summary || ad.issues_info[0].error_message || '';
@@ -366,7 +372,7 @@
       if (acc.adAccountId && td) {
         const actId = acc.adAccountId.startsWith('act_') ? acc.adAccountId : ('act_' + acc.adAccountId);
         const encAct = encodeURIComponent(actId), encMaster = encodeURIComponent(masterToken);
-        const insFields = 'spend,reach,impressions,frequency,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions';
+        const insFields = 'spend,reach,impressions,frequency,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions,video_play_actions,video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,video_p95_watched_actions,video_avg_time_watched_actions';
         const campFields = encodeURIComponent(
           'id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time,' +
           'adsets.limit(20){id,effective_status,optimization_goal,destination_type,daily_budget,lifetime_budget,start_time,end_time,learning_stage_info}'
@@ -545,12 +551,22 @@
 
               const startMs = c.start_time ? Date.parse(c.start_time) : 0;
               const alreadyStarted = !startMs || isNaN(startMs) || startMs <= nowMs - 3600000;
+              const prevMetaCheck = (acc.fbAdsReport && acc.fbAdsReport._meta) ? acc.fbAdsReport._meta : {};
+              const prevFundsNum = (acc.fbAdsReport && acc.fbAdsReport.fundsBalance !== null && acc.fbAdsReport.fundsBalance !== undefined) ? Number(acc.fbAdsReport.fundsBalance) : null;
+              const justRecharged = Boolean(fundsBalance !== null && prevFundsNum !== null && isFinite(prevFundsNum) && (Number(fundsBalance) - prevFundsNum) >= 50);
+              const inRechargeGrace = justRecharged || Boolean(prevMetaCheck.lastRechargedAtMs && (nowMs - Number(prevMetaCheck.lastRechargedAtMs)) < 3 * 3600000);
+              const localHourNow = new Date().getHours();
+              const hasActiveAdSet = !adsets.length || adsets.some(as => {
+                if (String(as.effective_status || '') !== 'ACTIVE') return false;
+                const aStart = as.start_time ? Date.parse(as.start_time) : 0;
+                return !aStart || isNaN(aStart) || aStart <= nowMs - 1800000;
+              });
               const accountBlockedFromDelivery = Boolean(
                 statusCode !== 1 ||
                 (spendCapLeft !== null && spendCapLeft <= 0) ||
                 (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= FUNDS_EMPTY_THRESHOLD)
               );
-              const silentStop = Boolean(!accountBlockedFromDelivery && eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
+              const silentStop = Boolean(!accountBlockedFromDelivery && !inRechargeGrace && localHourNow >= 11 && eff === 'ACTIVE' && alreadyStarted && hasActiveAdSet && cToday.spend === 0);
               const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
               const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
               const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
@@ -558,7 +574,7 @@
                 ? Math.round(((cToday.cpr - c7d.cpr) / c7d.cpr) * 100) : 0;
               const cprSpike = Boolean(cprSpikePct >= 30);
 
-              if (silentStop) alerts.push({ level:'danger', code:'silent_stop', title:`🔇 توقف صامت: ${c.name}`, detail:'الحملة نشطة لكن صرفها اليوم = 0', text:`🔇 حملة "${c.name}" نشطة لكن صرفها اليوم 0 (توقف صامت)` });
+              if (silentStop) alerts.push({ level:'danger', code:'silent_stop', campId:String(c.id), title:`🔇 توقف صامت: ${c.name}`, detail:'الحملة نشطة لكن صرفها اليوم = 0 (بعد 11 صباحاً وبدون شحن حديث)', text:`🔇 حملة "${c.name}" نشطة لكن صرفها اليوم 0 (توقف صامت)` });
               if (zeroResultsBurn) alerts.push({ level:'warn', code:'zero_results', title:`🔥 صرف بدون نتائج: ${c.name}`, detail:`صرفت ${cToday.spend} ${currency} اليوم بدون أي ${cToday.resultLabel} (الحد: ${burnThreshold})`, text:`🔥 حملة "${c.name}" صرفت ${cToday.spend} ${currency} اليوم بدون ${cToday.resultLabel}` });
               if (adFatigue) alerts.push({ level:'warn', code:'ad_fatigue', title:`😵 إرهاق إعلاني (${fatigueFreq.toFixed(1)}): ${c.name}`, detail:`التكرار وصل ${fatigueFreq.toFixed(2)} — يفضّل تجديد الكرياتيف`, text:`😵 إرهاق إعلاني لحملة "${c.name}" (التكرار ${fatigueFreq.toFixed(1)} — غيّر الكرياتيف)` });
               if (cprSpike) alerts.push({ level:'warn', code:'cpr_spike', title:`📈 ارتفاع CPR (+${cprSpikePct}%): ${c.name}`, detail:`سعر النتيجة اليوم ${cToday.cpr} ${currency} مقابل متوسط 7 أيام ${c7d.cpr} ${currency}`, text:`📈 ارتفاع مفاجئ في سعر النتيجة (+${cprSpikePct}%) لحملة "${c.name}"` });
@@ -648,6 +664,7 @@
             if (sameCur && (curF - prevF) >= 50) {
               const diffAmt = Math.round((curF - prevF) * 100) / 100;
               pushAutoLog('topup', `شحن تلقائي مرصود في Meta Funds (+${diffAmt.toLocaleString()} ${currency}: ${prevF.toLocaleString()} ← ${curF.toLocaleString()})`);
+              nextMeta.lastRechargedAtMs = Date.now();
               out.autoTopups = (out.autoTopups || 0) + 1;
             }
           }
@@ -685,7 +702,28 @@
             totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
             periods: { today:pToday, last7d:p7d, thisMonth:pMonth },
             comparison, dailySeries,
-            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: nextMeta
+            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: (() => {
+              const ymNow = String(APP_DATA.today || '').slice(0, 7);
+              if (ymNow && pMonth) {
+                const snaps = Array.isArray(nextMeta.monthlySnapshots) ? nextMeta.monthlySnapshots.filter(x => x && x.ym !== ymNow) : [];
+                const monthRes = campaigns.reduce((sumR, cc) => sumR + Number((cc.thisMonth && cc.thisMonth.results) || 0), 0);
+                const salesArr = Array.isArray(nextMeta.salesLog) ? nextMeta.salesLog.filter(s => String(s.date || '').startsWith(ymNow)) : [];
+                const mSales = Math.round(salesArr.reduce((sumS, s) => sumS + (Number(s.amount) || 0), 0) * 100) / 100;
+                const mSpend = Number(pMonth.spend || 0);
+                snaps.push({
+                  ym: ymNow, currency, spend: mSpend, reach: Number(pMonth.reach || 0),
+                  results: monthRes, ctr: Number(pMonth.ctr || 0),
+                  cpr: monthRes > 0 ? Math.round((mSpend / monthRes) * 100) / 100 : 0,
+                  sales: mSales, roas: (mSpend > 0 && mSales > 0) ? Math.round((mSales / mSpend) * 100) / 100 : 0,
+                  fbFollowers: Number(patch.fb_followers || acc.fbFollowers || 0),
+                  igFollowers: Number(patch.ig_followers || acc.igFollowers || 0),
+                  updatedAt: APP_DATA.today
+                });
+                snaps.sort((x, y) => String(y.ym).localeCompare(String(x.ym)));
+                nextMeta.monthlySnapshots = snaps.slice(0, 12);
+              }
+              return nextMeta;
+            })()
           };
           if (fundsBalance !== null) { out.fundsFound = 1; out.fundsBalance = fundsBalance; out.fundsCurrency = currency; }
           out.alertsCount = alerts.length;

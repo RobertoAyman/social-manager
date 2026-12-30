@@ -107,7 +107,11 @@
       const adIssues = [];
       raw.forEach(al => {
         if (!al) return;
-        if (al.code === 'silent_stop' && blocked) return;
+        if (al.code === 'silent_stop') {
+          if (blocked) return;
+          if (typeof isBrandInRechargeGrace === 'function' && isBrandInRechargeGrace(a)) return;
+          if (typeof isSilentStopSnoozedToday === 'function' && isSilentStopSnoozedToday(a.id, al.campId || al.title)) return;
+        }
         if (al.code === 'funds_low' && al.level !== 'danger' && (fundsEmpty || blocked)) return;
         if (al.code === 'spend_cap' && al.level !== 'danger' && (capEmpty || blocked || fundsExist)) return;
         if (al.code === 'ad_issue') { adIssues.push(al); return; }
@@ -496,7 +500,7 @@
     }
 
     function hasAnyOpenModal() {
-      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','aiStudioModal','aiMagicTaskModal','voiceActionModal','timeRoiModal','passwordRecoveryModal','brandCommandRoomModal','batchingModal','seasonsRadarModal'];
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','aiStudioModal','aiMagicTaskModal','voiceActionModal','timeRoiModal','passwordRecoveryModal','brandCommandRoomModal','batchingModal','seasonsRadarModal','materialAuditModal','metaBreakdownsModal','salesRoasModal','adsSimulatorModal','morningRadioModal'];
       return ids.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -865,6 +869,8 @@
       const td = document.getElementById('tDate'); if (td && !td.value) td.value = APP_DATA.today;
       renderKPIs(); renderCriticalAlertsBanner(); renderAiDailyBriefCard(); renderRadarMatrix(); renderDailyReviewCard(); renderPriorityList(); renderHomeOpenTasks();
       if (typeof renderSeasonsRadarBanner === 'function') renderSeasonsRadarBanner();
+      if (typeof renderAiCopilotCard === 'function') renderAiCopilotCard();
+      if (typeof renderMaterialAuditNudge === 'function') renderMaterialAuditNudge();
       if (typeof refreshOpenPhase2Views === 'function') refreshOpenPhase2Views();
       renderContentHub(); renderAdsDashboard(); renderAccounts(); renderAllTasks();
       renderSideTasks();

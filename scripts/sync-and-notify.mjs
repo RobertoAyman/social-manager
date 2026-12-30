@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V12.5 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V13.2 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -456,7 +456,7 @@ function parseAccountSummaryInsight(row) {
 }
 
 function parseCampaignInsight(row, goalSpec) {
-  const empty = { spend:0, reach:0, impressions:0, frequency:0, ctr:0, results:0, resultLabel:goalSpec.resultLabel, cpr:0, perThousand:Boolean(goalSpec.perThousand), isAwareness:Boolean(goalSpec.isAwareness) };
+  const empty = { spend:0, reach:0, impressions:0, frequency:0, ctr:0, results:0, resultLabel:goalSpec.resultLabel, cpr:0, perThousand:Boolean(goalSpec.perThousand), isAwareness:Boolean(goalSpec.isAwareness), hookRate:0, holdRate:0, avgWatchSec:0 };
   if (!row) return empty;
   const spend = Math.round((Number(row.spend) || 0) * 100) / 100;
   const reach = Number(row.reach) || 0;
@@ -464,14 +464,20 @@ function parseCampaignInsight(row, goalSpec) {
   const frequency = Math.round((Number(row.frequency) || 0) * 100) / 100;
   const ctr = Math.round((Number(row.ctr) || 0) * 100) / 100;
   const cpm = Math.round((Number(row.cpm) || 0) * 100) / 100;
-  if (goalSpec.perThousand) {
-    const resCount = goalSpec.useImpressions ? impressions : reach;
-    const cpr = resCount > 0 ? (goalSpec.useImpressions && cpm > 0 ? cpm : Math.round(((spend / resCount) * 1000) * 100) / 100) : 0;
-    return { spend, reach, impressions, frequency, ctr, results:resCount, resultLabel:goalSpec.resultLabel, cpr, perThousand:true, isAwareness:true };
-  }
+  const sumActArr = (arr) => Array.isArray(arr) ? arr.reduce((accS, v) => accS + (Number(v && v.value) || 0), 0) : 0;
   const actMap = {}, cpaMap = {};
   if (Array.isArray(row.actions)) row.actions.forEach((a) => { actMap[a.action_type] = Number(a.value) || 0; });
   if (Array.isArray(row.cost_per_action_type)) row.cost_per_action_type.forEach((a) => { cpaMap[a.action_type] = Number(a.value) || 0; });
+  const views3s = Number(actMap['video_view'] || 0) || sumActArr(row.video_play_actions);
+  const thruPlays = sumActArr(row.video_thruplay_watched_actions) || sumActArr(row.video_p75_watched_actions) || sumActArr(row.video_p50_watched_actions);
+  const hookRate = (impressions >= 100 && views3s > 0) ? Math.min(100, Math.round((views3s / impressions) * 1000) / 10) : 0;
+  const holdRate = (views3s >= 30 && thruPlays > 0) ? Math.min(100, Math.round((thruPlays / views3s) * 1000) / 10) : 0;
+  const avgWatchSec = Math.round(sumActArr(row.video_avg_time_watched_actions) * 10) / 10;
+  if (goalSpec.perThousand) {
+    const resCount = goalSpec.useImpressions ? impressions : reach;
+    const cpr = resCount > 0 ? (goalSpec.useImpressions && cpm > 0 ? cpm : Math.round(((spend / resCount) * 1000) * 100) / 100) : 0;
+    return { spend, reach, impressions, frequency, ctr, results:resCount, resultLabel:goalSpec.resultLabel, cpr, perThousand:true, isAwareness:true, hookRate, holdRate, avgWatchSec };
+  }
 
   let results = 0, matchedKey = '', label = goalSpec.resultLabel;
   if (goalSpec.useThruplayField && Array.isArray(row.video_thruplay_watched_actions) && row.video_thruplay_watched_actions.length) {
@@ -493,7 +499,7 @@ function parseCampaignInsight(row, goalSpec) {
   let cpr = 0;
   if (matchedKey && cpaMap[matchedKey] > 0) cpr = Math.round(cpaMap[matchedKey] * 100) / 100;
   else if (results > 0) cpr = Math.round((spend / results) * 100) / 100;
-  return { spend, reach, impressions, frequency, ctr, results, resultLabel:label, cpr, perThousand:false, isAwareness:false };
+  return { spend, reach, impressions, frequency, ctr, results, resultLabel:label, cpr, perThousand:false, isAwareness:false, hookRate, holdRate, avgWatchSec };
 }
 
 function extractAdIssueReason(ad) {
@@ -672,7 +678,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
     const actId = adAccountId.startsWith('act_') ? adAccountId : ('act_' + adAccountId);
     const encAct = encodeURIComponent(actId);
     const encMaster = encodeURIComponent(masterToken);
-    const insFields = 'spend,reach,impressions,frequency,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions';
+    const insFields = 'spend,reach,impressions,frequency,ctr,cpm,actions,cost_per_action_type,video_thruplay_watched_actions,video_play_actions,video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,video_p95_watched_actions,video_avg_time_watched_actions';
     const campFields = encodeURIComponent(
       'id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time,' +
       'adsets.limit(20){id,effective_status,optimization_goal,destination_type,daily_budget,lifetime_budget,start_time,end_time,learning_stage_info}'
@@ -856,12 +862,22 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
 
           const startMs = c.start_time ? Date.parse(c.start_time) : 0;
           const alreadyStarted = !startMs || Number.isNaN(startMs) || startMs <= nowMs - 3600000;
+          const prevRepPre = (rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? rawAcc.fb_ads_report : {};
+          const prevMetaPre = (prevRepPre._meta && typeof prevRepPre._meta === 'object') ? prevRepPre._meta : {};
+          const prevFundsPre = (prevRepPre.fundsBalance !== null && prevRepPre.fundsBalance !== undefined) ? Number(prevRepPre.fundsBalance) : null;
+          const justRecharged = Boolean(fundsBalance !== null && prevFundsPre !== null && Number.isFinite(prevFundsPre) && (Number(fundsBalance) - prevFundsPre) >= 50);
+          const inRechargeGrace = justRecharged || Boolean(prevMetaPre.lastRechargedAtMs && (nowMs - Number(prevMetaPre.lastRechargedAtMs)) < 3 * 3600000);
+          const hasActiveAdSet = !adsets.length || adsets.some((as) => {
+            if (String(as.effective_status || '') !== 'ACTIVE') return false;
+            const aStart = as.start_time ? Date.parse(as.start_time) : 0;
+            return !aStart || Number.isNaN(aStart) || aStart <= nowMs - 1800000;
+          });
           const accountBlockedFromDelivery = Boolean(
             statusCode !== 1 ||
             (spendCapLeft !== null && spendCapLeft <= 0) ||
             (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= 20)
           );
-          const silentStop = Boolean(!accountBlockedFromDelivery && eff === 'ACTIVE' && alreadyStarted && cToday.spend === 0);
+          const silentStop = Boolean(!accountBlockedFromDelivery && !inRechargeGrace && cairo.hour >= 11 && eff === 'ACTIVE' && alreadyStarted && hasActiveAdSet && cToday.spend === 0);
           const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
           const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
           const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
@@ -978,6 +994,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         if (sameCur && (curF - prevF) >= 50) {
           const diffAmt = Math.round((curF - prevF) * 100) / 100;
           pushAutoLog('topup', `شحن تلقائي مرصود في Meta Funds (+${diffAmt.toLocaleString()} ${currency}: ${prevF.toLocaleString()} ← ${curF.toLocaleString()})`);
+          nextMeta.lastRechargedAtMs = Date.now();
         }
       }
       if (Array.isArray(prevRep.campaigns) && prevRep.campaigns.length > 0 && Array.isArray(campaigns)) {
@@ -1014,7 +1031,28 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         periods: { today: pToday, last7d: p7d, thisMonth: pMonth },
         comparison, dailySeries,
         campaigns, alerts, syncedAt: `${cairo.date} ${cairo.time}`,
-        _meta: nextMeta
+        _meta: (() => {
+          const ymNow = String(cairo.date || '').slice(0, 7);
+          if (ymNow && pMonth) {
+            const snaps = Array.isArray(nextMeta.monthlySnapshots) ? nextMeta.monthlySnapshots.filter((x) => x && x.ym !== ymNow) : [];
+            const monthRes = campaigns.reduce((sumR, cc) => sumR + Number((cc.thisMonth && cc.thisMonth.results) || 0), 0);
+            const salesArr = Array.isArray(nextMeta.salesLog) ? nextMeta.salesLog.filter((sl) => String(sl.date || '').startsWith(ymNow)) : [];
+            const mSales = Math.round(salesArr.reduce((sumS, sl) => sumS + (Number(sl.amount) || 0), 0) * 100) / 100;
+            const mSpend = Number(pMonth.spend || 0);
+            snaps.push({
+              ym: ymNow, currency, spend: mSpend, reach: Number(pMonth.reach || 0),
+              results: monthRes, ctr: Number(pMonth.ctr || 0),
+              cpr: monthRes > 0 ? Math.round((mSpend / monthRes) * 100) / 100 : 0,
+              sales: mSales, roas: (mSpend > 0 && mSales > 0) ? Math.round((mSales / mSpend) * 100) / 100 : 0,
+              fbFollowers: Number(patch.fb_followers || rawAcc.fb_followers || 0),
+              igFollowers: Number(patch.ig_followers || rawAcc.ig_followers || 0),
+              updatedAt: cairo.date
+            });
+            snaps.sort((x, y) => String(y.ym).localeCompare(String(x.ym)));
+            nextMeta.monthlySnapshots = snaps.slice(0, 12);
+          }
+          return nextMeta;
+        })()
       };
       out.adsSynced = 1;
     }
@@ -1335,7 +1373,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V12.5 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V13.2 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1374,10 +1412,18 @@ function buildMorningEmailContent(d) {
   return { subject, htmlContent, textContent: textLines.join('\n') };
 }
 
-async function sendBrevoEmail(toEmail, subject, htmlContent, textContent) {
+async function sendBrevoEmail(toEmail, subject, htmlContent, textContent, attachments) {
   if (!BREVO_API_KEY || !BREVO_SENDER_EMAIL) {
     return { ok: false, skipped: 'brevo_not_configured' };
   }
+  const bodyPayload = {
+    sender: { name: BREVO_SENDER_NAME, email: BREVO_SENDER_EMAIL },
+    to: [{ email: toEmail }],
+    subject,
+    htmlContent,
+    textContent
+  };
+  if (Array.isArray(attachments) && attachments.length) bodyPayload.attachment = attachments;
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
@@ -1385,13 +1431,7 @@ async function sendBrevoEmail(toEmail, subject, htmlContent, textContent) {
       'Content-Type': 'application/json',
       Accept: 'application/json'
     },
-    body: JSON.stringify({
-      sender: { name: BREVO_SENDER_NAME, email: BREVO_SENDER_EMAIL },
-      to: [{ email: toEmail }],
-      subject,
-      htmlContent,
-      textContent
-    })
+    body: JSON.stringify(bodyPayload)
   });
   const txt = await res.text();
   if (!res.ok) {
@@ -1456,7 +1496,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V12.5 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V13.2 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
@@ -1621,7 +1661,7 @@ async function main() {
           } catch (e) {}
         }
 
-        // V12.5: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
+        // V13.2: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
         if (bgAiEnabled && cairo.hour === 21 && (!alertMeta.ai_slow_decay || alertMeta.ai_slow_decay.date !== cairo.date)) {
           try {
             const accsDecay = await sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,track_ads,fb_ads_report`);
@@ -1659,6 +1699,42 @@ ${JSON.stringify(payload)}
               }
             }
           } catch (e) {}
+        }
+
+                // V13.2: Monthly Auto-Backup JSON via Brevo (runs once per month on/after the 1st)
+        const curYmBackup = String(cairo.date || '').slice(0, 7);
+        const dayOfMonth = Number(String(cairo.date || '').slice(8, 10)) || 1;
+        if (dayOfMonth <= 3 && curYmBackup && alertMeta.last_auto_backup_ym !== curYmBackup) {
+          try {
+            const targetEmail = String(u.morning_email_to || authUsersMap[uid] || '').trim();
+            if (targetEmail && BREVO_API_KEY && BREVO_SENDER_EMAIL) {
+              const [bkAccs, bkTasks, bkSide] = await Promise.all([
+                sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.asc`),
+                sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&select=*&order=task_date.desc&limit=500`),
+                sbReq(`/rest/v1/side_tasks?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc&limit=200`).catch(() => [])
+              ]);
+              const backupObj = {
+                version: 'V13.2',
+                exportedAt: `${cairo.date} ${cairo.time}`,
+                accounts: bkAccs || [],
+                tasks: bkTasks || [],
+                sideTasks: bkSide || []
+              };
+              const b64Json = Buffer.from(JSON.stringify(backupObj, null, 2), 'utf8').toString('base64');
+              const bRes = await sendBrevoEmail(
+                targetEmail,
+                `💾 نسخة احتياطية شهرية تلقائية — Social Manager (${curYmBackup})`,
+                `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:18px;background:#0b0c10;color:#f5f5f7;border-radius:14px;"><h2>💾 نسختك الاحتياطية الشهرية جاهزة (${curYmBackup})</h2><p>مرفق ملف JSON الكامل لكل حساباتك (${(bkAccs || []).length} حساب) والمهام وبيانات Brand Brain وسجل المبيعات واللقطات الشهرية.</p></div>`,
+                `النسخة الاحتياطية الشهرية لـ Social Manager (${curYmBackup}) مرفقة كملف JSON.`,
+                [{ name: `social-manager-backup-${curYmBackup}.json`, content: b64Json }]
+              );
+              if (bRes.ok) {
+                alertMeta.last_auto_backup_ym = curYmBackup;
+                alertsDirty = true;
+                console.log(`💾 Sent monthly auto-backup JSON to ${targetEmail} (${curYmBackup}).`);
+              }
+            }
+          } catch (e) { console.warn('⚠️ Auto-backup warning:', e.message); }
         }
 
                 if (u.morning_push_enabled !== false && cairo.hour === 22 && !sentSet.has('eod_recap')) {

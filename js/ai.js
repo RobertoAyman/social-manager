@@ -1025,6 +1025,7 @@ ${JSON.stringify(accList)}
             const amt = Number(act.amount);
             const after = Math.max(0, acc.currentAdBalance) + amt;
             const rep = buildUpdatedReportWithLog(acc, 'topup', `شحن بأمر صوتي +${amt.toLocaleString()} EGP`);
+            rep._meta.lastRechargedAtMs = Date.now();
             const { error } = await sb.from('accounts').update({ ad_balance: after, ad_balance_date: APP_DATA.today, fb_ads_report: rep }).eq('id', acc.id);
             if (!error) okCount++;
           } else if (act.action === 'material' && acc) {
@@ -1211,7 +1212,9 @@ ${JSON.stringify(seriesPayload)}
 
     // ====== Feature 3C: 100% Automatic Time vs Retainer ROI (V13.0) ======
     let AUTO_DWELL_SESSION = null;
+    let AUTO_DWELL_INTERVAL = null;
     const AUTO_DWELL_LOCAL_KEY = 'smm_auto_dwell_v1261';
+    const BRAND_OPENED_LOCAL_KEY = 'smm_brand_opened_v132';
 
     function loadLocalAutoDwellMap() {
       try {
@@ -1222,20 +1225,62 @@ ${JSON.stringify(seriesPayload)}
     function saveLocalAutoDwellMap(mapObj) {
       try { localStorage.setItem(AUTO_DWELL_LOCAL_KEY, JSON.stringify(mapObj)); } catch (e) {}
     }
+    function markBrandOpenedToday(accId) {
+      if (!accId) return;
+      try {
+        const map = JSON.parse(localStorage.getItem(BRAND_OPENED_LOCAL_KEY) || '{}');
+        map[String(accId)] = APP_DATA.today || getLocalToday();
+        localStorage.setItem(BRAND_OPENED_LOCAL_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+    function updateLiveDwellBadges() {
+      const b1 = document.getElementById('bcrLiveTimerBadge');
+      const b2 = document.getElementById('campLiveTimerBadge');
+      if (!AUTO_DWELL_SESSION) {
+        if (b1) b1.classList.add('hidden');
+        if (b2) b2.classList.add('hidden');
+        return;
+      }
+      const totalSec = Math.max(0, Math.floor((Date.now() - AUTO_DWELL_SESSION.totalStartedAt) / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const ss = String(totalSec % 60).padStart(2, '0');
+      const txt = `⏱ ${mm}:${ss}`;
+      if (b1) { b1.textContent = txt; b1.classList.remove('hidden'); }
+      if (b2) { b2.textContent = txt; b2.classList.remove('hidden'); }
+    }
 
     function startAutoDwellTracker(accId) {
       if (IS_READONLY || !accId) return;
-      if (AUTO_DWELL_SESSION && String(AUTO_DWELL_SESSION.accId) === String(accId)) return;
+      markBrandOpenedToday(accId);
+      if (AUTO_DWELL_SESSION && String(AUTO_DWELL_SESSION.accId) === String(accId)) {
+        updateLiveDwellBadges();
+        return;
+      }
       if (AUTO_DWELL_SESSION) stopAutoDwellTracker();
-      AUTO_DWELL_SESSION = { accId: String(accId), startedAt: Date.now() };
+      const now = Date.now();
+      AUTO_DWELL_SESSION = { accId: String(accId), totalStartedAt: now, lastFlushAt: now };
+      updateLiveDwellBadges();
+      if (AUTO_DWELL_INTERVAL) clearInterval(AUTO_DWELL_INTERVAL);
+      AUTO_DWELL_INTERVAL = setInterval(() => {
+        if (!AUTO_DWELL_SESSION) { clearInterval(AUTO_DWELL_INTERVAL); AUTO_DWELL_INTERVAL = null; return; }
+        updateLiveDwellBadges();
+        const sinceFlushSec = Math.floor((Date.now() - AUTO_DWELL_SESSION.lastFlushAt) / 1000);
+        if (sinceFlushSec >= 60) {
+          AUTO_DWELL_SESSION.lastFlushAt = Date.now();
+          const addM = Math.min(5, Math.round((sinceFlushSec / 60) * 10) / 10);
+          logAutoAccountMinutes(AUTO_DWELL_SESSION.accId, addM, '');
+        }
+      }, 1000);
     }
 
     function stopAutoDwellTracker() {
-      if (!AUTO_DWELL_SESSION || IS_READONLY) { AUTO_DWELL_SESSION = null; return; }
-      const { accId, startedAt } = AUTO_DWELL_SESSION;
+      if (AUTO_DWELL_INTERVAL) { clearInterval(AUTO_DWELL_INTERVAL); AUTO_DWELL_INTERVAL = null; }
+      if (!AUTO_DWELL_SESSION || IS_READONLY) { AUTO_DWELL_SESSION = null; updateLiveDwellBadges(); return; }
+      const { accId, lastFlushAt } = AUTO_DWELL_SESSION;
       AUTO_DWELL_SESSION = null;
-      const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
-      if (elapsedSec < 20) return; // Ignore quick accidental peeks (<20s)
+      updateLiveDwellBadges();
+      const elapsedSec = Math.floor((Date.now() - lastFlushAt) / 1000);
+      if (elapsedSec < 15) return;
       const mins = Math.min(45, Math.max(0.5, Math.round((elapsedSec / 60) * 2) / 2));
       logAutoAccountMinutes(accId, mins, '');
     }

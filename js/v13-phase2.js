@@ -102,9 +102,11 @@ function buildBrandCommandFlowOrder(startAccId) {
   return ids;
 }
 
-function openBrandCommandRoom(accId) {
+function openBrandCommandRoom(accId, customFlowIds) {
   closeAllPopovers();
-  BCR_FLOW_IDS = buildBrandCommandFlowOrder(accId);
+  BCR_FLOW_IDS = (Array.isArray(customFlowIds) && customFlowIds.length)
+    ? customFlowIds.map(String)
+    : buildBrandCommandFlowOrder(accId);
   if (!BCR_FLOW_IDS.length) {
     showToast('لا توجد حسابات نشطة حالياً.');
     return;
@@ -379,9 +381,13 @@ function renderBrandCommandRoom() {
           </div>
           ${als.length ? `<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;">${als.slice(0, 3).map(al => `<div class="${al.level === 'danger' ? 'alert-pill' : 'warn-pill'}" style="cursor:default; font-size:11.5px; padding:6px 9px;">${esc(al.title || al.text)}</div>`).join('')}</div>` : ''}
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-xs" onclick="openCampaignsModal('${acc.id}')">📊 الحملات المفصّلة</button>
-            ${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="runAiMediaBuyer('${acc.id}')">✨ تحليل AI</button>` : ''}
-            ${!IS_READONLY ? `<button type="button" class="btn btn-ok btn-xs" onclick="promptRecharge('${acc.id}')">💳 شحن رصيد</button>` : ''}
+            <button type="button" class="btn btn-primary btn-xs" onclick="openCampaignsModal('${acc.id}')">📊 الحملات</button>
+            ${!IS_READONLY ? `<button type="button" class="btn btn-ok btn-xs" onclick="openSalesRoasModal('${acc.id}','sales')">💰 المبيعات/ROAS</button>` : ''}
+            <button type="button" class="btn btn-purple btn-xs" onclick="openAdsSimulatorModal('${acc.id}')">🧮 المحاكي</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openSalesRoasModal('${acc.id}','competitors')">🕵️ المنافسين</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="exportInteractiveClientDeck('${acc.id}')">🎬 عرض للعميل</button>
+            ${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="runAiMediaBuyer('${acc.id}')">✨ AI</button>` : ''}
+            ${!IS_READONLY ? `<button type="button" class="btn btn-secondary btn-xs" onclick="promptRecharge('${acc.id}')">💳 شحن</button>` : ''}
           </div>
         ` : `<div style="font-size:12px; color:var(--muted);">متابعة الإعلانات غير مفعّلة لهذا الحساب.</div>`}
       </div>
