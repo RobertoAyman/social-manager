@@ -154,36 +154,97 @@
       const reviewed = accs.filter(a => a.reviewedToday).length;
       const unreviewed = Math.max(0, total - reviewed);
       const adAlerts = accs.filter(a => isTrackAds(a) && (alertCount(a) > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2))).length;
+      const trackedAdsTotal = accs.filter(a => isTrackAds(a)).length;
+      const safeAdsCnt = Math.max(0, trackedAdsTotal - adAlerts);
       const storiesNeed = accs.filter(a => isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a) || isStorySoon(a))).length;
       const pubDue = accs.filter(a => isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة')).length;
       const contentNeed = accs.filter(a => (isTrackPosts(a) && (a.status === 'متأخر - انشر فوراً' || a.status === 'مطلوب النهاردة')) || (isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a) || isStorySoon(a)))).length;
       const openTasksCount = (APP_DATA.tasks || []).filter(t => t.status !== 'تم').length;
+      const doneTasksCount = (APP_DATA.tasks || []).filter(t => t.status === 'تم').length;
 
       updateNavBadges(unreviewed, contentNeed, adAlerts, openTasksCount);
       const tBadge = document.getElementById('todayTasksBadge');
       const openSideCnt = IS_READONLY ? 0 : (APP_DATA.sideTasks || []).filter(s => !s.isDone).length;
       if (tBadge) tBadge.textContent = String(openTasksCount + openSideCnt);
 
-      document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi clickable ${reviewed === total && total > 0 ? 'ok' : 'accent'}" onclick="setTodaySubTab('check')">
-          <div class="kpi-label"><span class="status-dot ${reviewed === total && total > 0 ? 'ok' : 'muted'}"></span> Daily Check</div>
-          <div class="kpi-val">${reviewed} / ${total}</div>
-          <div class="kpi-sub">${unreviewed > 0 ? 'متبقي ' + unreviewed + ' حساب' : (total > 0 ? 'مكتمل اليوم' : 'لا توجد حسابات')}</div>
+      // Compute 3 Apple Activity Ring percentages
+      const pctCheck = total > 0 ? Math.round((reviewed / total) * 100) : 0;
+      const pctAdsSafe = trackedAdsTotal > 0 ? Math.round((safeAdsCnt / trackedAdsTotal) * 100) : 100;
+      const totContentPool = Math.max(1, total);
+      const pctContent = Math.max(0, Math.min(100, Math.round(((totContentPool - contentNeed) / totContentPool) * 100)));
+
+      const ringDash = (r, pct) => {
+        const c = 2 * Math.PI * r;
+        const off = c * (1 - Math.max(0.03, Math.min(1, pct / 100)));
+        return `stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"`;
+      };
+
+      // Aggregate Today Spend & 7-Day Sparkline across all active brands
+      let totalSpendToday = 0;
+      const dayTotals = {};
+      accs.forEach(a => {
+        if (!isTrackAds(a)) return;
+        const rep = a.fbAdsReport || {};
+        const pT = rep.periods && rep.periods.today;
+        totalSpendToday += Number((pT && pT.spend !== undefined) ? pT.spend : (a.fbAdSpendToday || 0));
+        if (Array.isArray(rep.dailySeries)) {
+          rep.dailySeries.slice(-7).forEach(d => {
+            if (d && d.date) dayTotals[d.date] = (dayTotals[d.date] || 0) + (Number(d.spend) || 0);
+          });
+        }
+      });
+      const sparkKeys = Object.keys(dayTotals).sort().slice(-7);
+      const sparkVals = sparkKeys.map(k => dayTotals[k]);
+      const sparkSvg = typeof buildMiniSparklineSvg === 'function' ? buildMiniSparklineSvg(sparkVals) : '';
+
+      const kpiEl = document.getElementById('kpiGrid');
+      if (!kpiEl) return;
+      kpiEl.className = 'bento-grid';
+      kpiEl.innerHTML = `
+        <div class="bento-card bento-rings clickable" onclick="setTodaySubTab('check')">
+          <div class="bento-rings-svg">
+            <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" class="ring-track"/>
+              <circle cx="50" cy="50" r="32" class="ring-track"/>
+              <circle cx="50" cy="50" r="22" class="ring-track"/>
+              <circle cx="50" cy="50" r="42" class="ring-fill ring-blue" ${ringDash(42, pctCheck)}/>
+              <circle cx="50" cy="50" r="32" class="ring-fill ring-green" ${ringDash(32, pctAdsSafe)}/>
+              <circle cx="50" cy="50" r="22" class="ring-fill ring-amber" ${ringDash(22, pctContent)}/>
+            </svg>
+          </div>
+          <div class="bento-rings-info">
+            <div class="bento-eyebrow">إنجاز اليوم</div>
+            <div class="bento-ring-row"><span class="ring-dot blue"></span><span>المراجعة</span><strong>${reviewed}/${total}</strong></div>
+            <div class="bento-ring-row"><span class="ring-dot green"></span><span>إعلانات آمنة</span><strong>${pctAdsSafe}%</strong></div>
+            <div class="bento-ring-row"><span class="ring-dot amber"></span><span>محتوى مؤمّن</span><strong>${pctContent}%</strong></div>
+          </div>
         </div>
-        <div class="kpi clickable ${adAlerts > 0 ? 'danger' : 'ok'}" onclick="switchTab('ads')">
-          <div class="kpi-label"><span class="status-dot ${adAlerts > 0 ? 'danger' : 'ok'}"></span> Ads Alerts</div>
-          <div class="kpi-val">${adAlerts}</div>
-          <div class="kpi-sub">${adAlerts > 0 ? 'تحتاج متابعة أو شحن' : 'جميع الحملات مستقرة'}</div>
+
+        <div class="bento-card bento-spend clickable" onclick="switchTab('ads')">
+          <div class="bento-top-row">
+            <span class="bento-eyebrow">صرف اليوم</span>
+            <span class="bento-chip">${total} براند</span>
+          </div>
+          <div class="bento-big-num">${Math.round(totalSpendToday).toLocaleString()} <span class="bento-cur">EGP</span></div>
+          <div class="bento-spark-wrap">${sparkSvg}</div>
         </div>
-        <div class="kpi clickable ${storiesNeed > 0 ? 'purple' : 'ok'}" onclick="switchTab('content')">
-          <div class="kpi-label"><span class="status-dot ${storiesNeed > 0 ? 'warn' : 'ok'}"></span> Stories</div>
-          <div class="kpi-val">${storiesNeed}</div>
-          <div class="kpi-sub">${storiesNeed > 0 ? 'تحتاج تحديث أو جدولة' : 'القصص مؤمّنة'}</div>
+
+        <div class="bento-card bento-mini clickable ${adAlerts > 0 ? 'is-danger' : 'is-ok'}" onclick="switchTab('ads')">
+          <div class="bento-top-row">
+            <span class="bento-eyebrow">تنبيهات الإعلانات</span>
+            <span class="status-dot ${adAlerts > 0 ? 'danger' : 'ok'}"></span>
+          </div>
+          <div class="bento-mini-val">${adAlerts}</div>
+          <div class="bento-mini-sub">${adAlerts > 0 ? 'تحتاج مراجعة أو شحن' : 'الحملات مستقرة'}</div>
         </div>
-        <div class="kpi clickable ${pubDue > 0 ? 'warn' : 'ok'}" onclick="switchTab('content')">
-          <div class="kpi-label"><span class="status-dot ${pubDue > 0 ? 'warn' : 'ok'}"></span> Publishing</div>
-          <div class="kpi-val">${pubDue}</div>
-          <div class="kpi-sub">${pubDue > 0 ? 'متأخر أو مستحق اليوم' : 'جدول النشر منتظم'}</div>
+
+        <div class="bento-card bento-mini clickable ${(storiesNeed + pubDue) > 0 ? 'is-warn' : 'is-ok'}" onclick="switchTab('content')">
+          <div class="bento-top-row">
+            <span class="bento-eyebrow">النشر والستوري</span>
+            <span class="status-dot ${(storiesNeed + pubDue) > 0 ? 'warn' : 'ok'}"></span>
+          </div>
+          <div class="bento-mini-val">${contentNeed}</div>
+          <div class="bento-mini-sub">${pubDue} نشر • ${storiesNeed} ستوري</div>
         </div>`;
     }
 
@@ -1157,34 +1218,10 @@
 
       let chartHtml = '';
       if (series.length) {
-        const maxSpend = Math.max(1, ...series.map(d => Number(d.spend) || 0));
         const abList = (rep && rep._meta && Array.isArray(rep._meta.abMarkers)) ? rep._meta.abMarkers : [];
-        const abByDate = {};
-        abList.forEach(mk => {
-          if (!mk || !mk.date) return;
-          if (!abByDate[mk.date]) abByDate[mk.date] = [];
-          abByDate[mk.date].push(mk);
-        });
-        const shownMarkers = [];
-        const cols = series.map(d => {
-          const sp = Number(d.spend) || 0;
-          const pct = Math.max(4, Math.round((sp / maxSpend) * 100));
-          const dtLbl = d.date ? d.date.slice(5).split('-').reverse().join('/') : '';
-          const isToday = d.date === APP_DATA.today;
-          const dayMks = abByDate[d.date] || [];
-          if (dayMks.length) dayMks.forEach(x => shownMarkers.push(x));
-          const mkTip = dayMks.length ? (' | 🏷️ تعديلات: ' + dayMks.map(x => x.label).join(' + ')) : '';
-          const pinHtml = dayMks.length ? `<span class="ab-pin-dot" title="${esc(dayMks.map(x => x.label).join(' • '))}">★</span>` : '';
-          return `<div class="daily-col ${isToday ? 'is-today' : ''}" title="${esc(d.date)}: صرف ${sp.toLocaleString()} ${esc(cur)} | وصول ${fmtNum(d.reach || 0)} | CTR ${Number(d.ctr || 0).toFixed(2)}%${esc(mkTip)}">
-            ${pinHtml}
-            <div class="daily-val">${sp > 0 ? fmtNum(sp) : '0'}</div>
-            <div class="daily-bar-wrap"><div class="daily-bar" style="height:${sp > 0 ? pct : 3}%;"></div></div>
-            <div class="daily-date">${isToday ? 'اليوم' : esc(dtLbl)}</div>
-          </div>`;
-        }).join('');
-        const abLegend = shownMarkers.length ? `<div class="ab-legend-row">${shownMarkers.slice(0, 6).map(mk => `<span class="ab-legend-chip">★ ${esc(mk.date.slice(5))}: ${esc(mk.label)}</span>`).join('')}</div>` : '';
-        chartHtml = `<div style="font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:6px;">📊 الصرف اليومي (آخر ${series.length} أيام — ${esc(cur)})${shownMarkers.length ? ' • ★ علامات تعديل A/B' : ''}</div>
-        <div class="daily-chart">${cols}</div>${abLegend}`;
+        if (typeof buildAppleStocksAreaChart === 'function') {
+          chartHtml = buildAppleStocksAreaChart(series, cur, abList, 'campStock_' + String(ACTIVE_CAMP_ID || 'x'));
+        }
       }
 
       if (!deltaHtml && !chartHtml) return '';
@@ -1320,7 +1357,7 @@
         ? `<div style="display:flex; flex-direction:column; gap:6px;">` + als.map((al, idx) => `<div class="${al.level === 'danger' ? 'alert-pill' : 'warn-pill'}" style="cursor:default; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>${esc(al.text)}</span>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${(!IS_READONLY && al.code === 'silent_stop') ? `<button type="button" class="btn btn-secondary btn-xs" onclick="snoozeSilentStopToday('${a.id}', '${esc(al.campId || al.title)}')">🔕 تجاهل لليوم</button>` : ''}
+              ${(!IS_READONLY && al.code === 'silent_stop') ? `<button type="button" class="btn btn-secondary btn-xs" onclick="snoozeSilentStopToday('${a.id}', '${esc(String(al.campId || idx)).replace(/'/g, '')}')">🔕 تجاهل لليوم</button>` : ''}
               ${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="runAiRootCause('${a.id}', ${idx})">✨ شخّص السبب</button>` : ''}
             </div>
           </div>`).join('') + `</div>`
@@ -2348,7 +2385,7 @@
         return;
       }
       setLoading(true);
-      try { const { error } = await sb.from('tasks').update({ status: 'تم' }).eq('id', taskId); if (error) throw error; await loadAllData(); showToast('✔ تم'); }
+      try { const { error } = await sb.from('tasks').update({ status: 'تم' }).eq('id', taskId); if (error) throw error; if (typeof triggerHaptic === 'function') triggerHaptic(12); await loadAllData(); showToast('✔ تم'); }
       catch (err) {
         setLoading(false);
         if (typeof isOfflineNetworkError === 'function' && isOfflineNetworkError(err) && typeof enqueueOfflineAction === 'function') {

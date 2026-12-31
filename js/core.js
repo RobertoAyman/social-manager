@@ -500,7 +500,7 @@
     }
 
     function hasAnyOpenModal() {
-      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','aiStudioModal','aiMagicTaskModal','voiceActionModal','timeRoiModal','passwordRecoveryModal','brandCommandRoomModal','batchingModal','seasonsRadarModal','materialAuditModal','metaBreakdownsModal','salesRoasModal','adsSimulatorModal','morningRadioModal'];
+      const ids = ['campaignsModal','accountModal','wheelModal','archiveModal','storyModal','timerModal','timerDoneModal','waBuilderModal','jsonImportModal','morningSummaryModal','metaScannerModal','commandPaletteModal','workSessionModal','weeklyDigestModal','eodRecapModal','aiStudioModal','aiMagicTaskModal','voiceActionModal','timeRoiModal','passwordRecoveryModal','brandCommandRoomModal','batchingModal','seasonsRadarModal','materialAuditModal','metaBreakdownsModal','salesRoasModal','adsSimulatorModal','morningRadioModal','appleActionSheet'];
       return ids.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -633,7 +633,9 @@
 
     // ====== Load Data ======
     async function loadAllData(silent) {
-      if (!silent) setLoading(true);
+      const useSkeleton = !silent && (!APP_DATA.accounts || !APP_DATA.accounts.length) && typeof showBootSkeleton === 'function';
+      if (useSkeleton) showBootSkeleton();
+      else if (!silent) setLoading(true);
       try {
         APP_DATA.today = getLocalToday();
         if (!IS_READONLY && navigator.onLine && typeof flushOfflineQueue === 'function') {
@@ -759,6 +761,7 @@
       if (ACTIVE_CAMP_ID === accId && !document.getElementById('campaignsModal').classList.contains('hidden')) {
         document.getElementById('campModalReviewWrap').innerHTML = reviewBtnHTML(acc, false);
       }
+      if (typeof triggerHaptic === 'function') triggerHaptic(nextState ? [10, 30, 14] : 8);
       showToast(nextState ? `✅ تمت مراجعة "${acc.name}" اليوم` : `↩️ تم إلغاء مراجعة "${acc.name}"`);
       if (nextState) {
         scheduleAutoWheelAfterReview();
@@ -871,6 +874,7 @@
       if (typeof renderSeasonsRadarBanner === 'function') renderSeasonsRadarBanner();
       if (typeof renderAiCopilotCard === 'function') renderAiCopilotCard();
       if (typeof renderMaterialAuditNudge === 'function') renderMaterialAuditNudge();
+      if (typeof updateDynamicIsland === 'function') updateDynamicIsland();
       if (typeof refreshOpenPhase2Views === 'function') refreshOpenPhase2Views();
       renderContentHub(); renderAdsDashboard(); renderAccounts(); renderAllTasks();
       renderSideTasks();

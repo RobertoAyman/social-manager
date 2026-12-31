@@ -7,14 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V13.2</title>
+  <title>Social Manager — V14.0</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" href="css/app.css?v=13.2" />
+  <link rel="stylesheet" href="css/app.css?v=14.0" />
 </head>
 <body>
 
@@ -73,20 +73,30 @@
 
   <!-- SCREEN 2: التطبيق الرئيسي -->
   <div id="appShell" class="hidden">
-    <!-- V13.2: Pull-to-Refresh Indicator -->
+    <!-- V14.0: Pull-to-Refresh Indicator -->
     <div id="ptrIndicator" class="ptr-indicator" aria-hidden="true">
       <span class="ptr-spinner"></span>
       <span id="ptrText">↓ اسحب للتحديث</span>
     </div>
+    <!-- V14.0: Apple Dynamic Island Unified Live Status Pill -->
+    <button type="button" id="dynamicIslandPill" class="dynamic-island hidden" onclick="handleDynamicIslandClick()" aria-label="الحالة المباشرة">
+      <span class="di-dot" id="diDot"></span>
+      <span class="di-label" id="diLabel">—</span>
+      <span class="di-metric" id="diMetric"></span>
+    </button>
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V13.2</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span> <button type="button" id="offlineQueuePill" class="offline-pill hidden" onclick="handleOfflinePillClick()" title="حالة الاتصال وطابور الأوفلاين">📡 أوفلاين</button></h1>
+        <h1>Social Manager <span class="v10-pill">V14.0</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span> <button type="button" id="offlineQueuePill" class="offline-pill hidden" onclick="handleOfflinePillClick()" title="حالة الاتصال وطابور الأوفلاين">📡 أوفلاين</button></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
         <button type="button" id="wsTopbarBtn" class="ws-top-btn edit-only" onclick="openWorkSessionModal()" title="مساحة بداية شغل (حتى 3 تايمرات سوا)">
           <span class="ws-top-dot"></span>
-          <span id="wsTopbarLabel">▶ بداية شغل</span>
+          <span id="wsTopbarLabel">بداية شغل</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="apple-icon-btn" onclick="toggleAppTheme()" title="تبديل المظهر الفاتح / الداكن" aria-label="تبديل المظهر">
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
         <button type="button" class="apple-icon-btn edit-only" onclick="openVoiceActionModal()" title="أمر صوتي ذكي (Voice-to-Action)" aria-label="أمر صوتي">
           <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -103,11 +113,11 @@
       </div>
     </div>
 
-    <!-- V13.2: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V14.0: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">التقارير والأدوات</div>
       <button type="button" class="apple-pop-item is-accent edit-only" onclick="closeAllPopovers(); openMorningRadioModal();">
-        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M5 3l-2 2M19 3l2 2"/></svg><span>🎙️ البودكاست الصباحي</span></span>
+        <span class="apple-pop-item-left"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M5 3l-2 2M19 3l2 2"/></svg><span>البودكاست الصباحي</span></span>
         <span class="apple-pop-sub">نشرة صوتية 60ث</span>
       </button>
             <button type="button" class="apple-pop-item" onclick="closeAllPopovers(); openMorningSummaryModal();">
@@ -141,7 +151,7 @@
       </button>
     </div>
 
-    <!-- V13.2: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V14.0: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -159,17 +169,17 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V13.2: High-Visibility Critical Alerts Center -->
+        <!-- V14.0: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
-        <!-- V13.2: AI Executive Daily Brief (Background + On-Demand) -->
+        <!-- V14.0: AI Executive Daily Brief (Background + On-Demand) -->
         <div id="aiDailyBriefCard" class="ai-brief-card hidden"></div>
-        <!-- V13.2: Proactive AI Co-Pilot & Slip Detector -->
+        <!-- V14.0: Proactive AI Co-Pilot & Slip Detector -->
         <div id="aiCopilotCard" class="copilot-card hidden"></div>
 
-        <!-- V13.2: Egyptian Seasons Radar Alert Banner (auto-shows when season <= 10 days) -->
+        <!-- V14.0: Egyptian Seasons Radar Alert Banner (auto-shows when season <= 10 days) -->
         <div id="seasonsRadarBanner" class="seasons-banner hidden"></div>
 
-        <!-- V13.2: Clean Segmented Switch for Today Workspace -->
+        <!-- V14.0: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <div class="seg-tabs" id="todaySubTabs">
             <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
@@ -177,10 +187,10 @@
             <button type="button" class="seg-btn" data-tsub="check" onclick="setTodaySubTab('check')">Check</button>
             <button type="button" class="seg-btn" data-tsub="tasks" onclick="setTodaySubTab('tasks')">المهام <span class="seg-badge blue" id="todayTasksBadge">0</span></button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button type="button" class="btn btn-ai btn-xs edit-only" onclick="openMorningRadioModal()" title="نشرة صوتية 60 ثانية بالمصري">🎙️ بودكاست</button>
-            <button type="button" class="btn btn-secondary btn-xs edit-only" onclick="openBatchingModal('stories')" title="تجميع الشغل المتشابه لكل الحسابات ورا بعض">⚡ التجميع</button>
-            <button type="button" class="btn btn-secondary btn-xs" onclick="openSeasonsRadarModal()" title="رادار المواسم والمناسبات المصرية">🗓️ المواسم</button>
+          <div class="apple-mini-toolbar">
+            <button type="button" class="btn btn-ai btn-xs sf-btn edit-only" onclick="openMorningRadioModal()" title="نشرة صوتية 60 ثانية بالمصري"><svg class="sf-svg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>بودكاست</span></button>
+            <button type="button" class="btn btn-secondary btn-xs sf-btn edit-only" onclick="openBatchingModal('stories')" title="تجميع الشغل المتشابه لكل الحسابات ورا بعض"><svg class="sf-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>التجميع</span></button>
+            <button type="button" class="btn btn-secondary btn-xs sf-btn" onclick="openSeasonsRadarModal()" title="رادار المواسم والمناسبات المصرية"><svg class="sf-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>المواسم</span></button>
           </div>
         </div>
 
@@ -338,7 +348,7 @@
           <div class="card-header" style="margin-bottom:10px;">
             <h2 class="card-title">Content & Stories</h2>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <button type="button" id="btnMaterialAudit" class="btn btn-primary btn-xs edit-only" onclick="openMaterialAuditModal()">📦 جرد الماتريال</button>
+              <button type="button" id="btnMaterialAudit" class="btn btn-primary btn-xs sf-btn edit-only" onclick="openMaterialAuditModal()"><svg class="sf-svg" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>جرد الماتريال</span></button>
             </div>
           </div>
           <div id="materialAuditNudge" class="warn-pill hidden edit-only" style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;" onclick="openMaterialAuditModal()"></div>
@@ -440,9 +450,15 @@
             <h2 class="card-title">Account & App</h2>
             <span class="badge badge-ok" id="userEmailBadge">—</span>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btnInstallSettings" class="btn btn-ok btn-sm hidden" onclick="triggerInstall()">📲 تثبيت التطبيق على الموبايل/الكمبيوتر</button>
-            <button class="btn btn-danger btn-sm" onclick="logout()">🚪 تسجيل الخروج</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <div class="seg-tabs" id="themeModeSeg">
+              <button type="button" class="seg-btn active" data-theme-opt="dark" onclick="setAppTheme('dark')">OLED Dark</button>
+              <button type="button" class="seg-btn" data-theme-opt="light" onclick="setAppTheme('light')">Apple Light</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnInstallSettings" class="btn btn-ok btn-sm sf-btn hidden" onclick="triggerInstall()"><svg class="sf-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>تثبيت التطبيق</span></button>
+              <button class="btn btn-danger btn-sm sf-btn" onclick="logout()"><svg class="sf-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>تسجيل الخروج</span></button>
+            </div>
           </div>
 
           <div class="sec-pw-box edit-only">
@@ -572,10 +588,11 @@
             <div class="field">
               <label>موديل Gemini</label>
               <select id="sGeminiModel">
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (موصى به — الأسرع والأحدث)</option>
-                <option value="gemini-3.5-flash">gemini-3.5-flash (متوازن)</option>
-                <option value="gemini-3.5-pro">gemini-3.5-pro (تحليل أعمق)</option>
-                <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (موصى به — سريع ومستقر)</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (خفيف وسريع جداً)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (تحليل أعمق)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
               </select>
             </div>
             <div class="field" style="justify-content:flex-end;">
@@ -616,7 +633,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V13.2</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V14.0</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -643,7 +660,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V13.2</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V14.0</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -704,23 +721,19 @@
         </div>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;"><div style="font-size:12px; color:var(--muted);" id="campModalSyncedAt"></div><div id="campModalQuickLinks"></div></div>
-      <div class="ai-toolbar edit-only">
-        <span class="ai-spark-pill">✨ Gemini AI</span>
-        <button type="button" class="btn btn-ai btn-xs" onclick="runAiMediaBuyer(ACTIVE_CAMP_ID)">تحليل واتخاذ قرار</button>
-        <button type="button" class="btn btn-ai btn-xs" onclick="openAiBudgetAllocator(ACTIVE_CAMP_ID)">توزيع الميزانية</button>
-        <button type="button" class="btn btn-ai btn-xs" onclick="runAiPatternDetector(ACTIVE_CAMP_ID)">أنماط الـ 14 يوم</button>
-        <button type="button" class="btn btn-ai btn-xs" onclick="openAiClientReport(ACTIVE_CAMP_ID, CAMP_MODAL_PERIOD)">تقرير للعميل</button>
-        <button type="button" class="btn btn-ai btn-xs" onclick="runAiCreativeRefresh(ACTIVE_CAMP_ID, '')">أفكار كرياتيف</button>
-      </div>
-      <div class="pro-meta-bar">
-        <button type="button" class="btn btn-secondary btn-xs" onclick="openMetaBreakdownsModal(ACTIVE_CAMP_ID, 'hourly')">📊 تفصيلات الأداء</button>
-        <button type="button" class="btn btn-secondary btn-xs" onclick="openMetaBreakdownsModal(ACTIVE_CAMP_ID, 'audit')">📜 سجل ميتا</button>
-        <button type="button" class="btn btn-ok btn-xs edit-only" onclick="openSalesRoasModal(ACTIVE_CAMP_ID, 'sales')">💰 المبيعات والـ ROAS</button>
-        <button type="button" class="btn btn-secondary btn-xs edit-only" onclick="openSalesRoasModal(ACTIVE_CAMP_ID, 'ab')">🏷️ تعديل A/B</button>
-        <button type="button" class="btn btn-secondary btn-xs" onclick="openSalesRoasModal(ACTIVE_CAMP_ID, 'months')">📅 مقارنة الشهور</button>
-        <button type="button" class="btn btn-secondary btn-xs" onclick="openSalesRoasModal(ACTIVE_CAMP_ID, 'competitors')">🕵️ المنافسين</button>
-        <button type="button" class="btn btn-purple btn-xs" onclick="openAdsSimulatorModal(ACTIVE_CAMP_ID)">🧮 المحاكي والحاسبة</button>
-        <button type="button" class="btn btn-primary btn-xs" onclick="exportInteractiveClientDeck(ACTIVE_CAMP_ID)">🎬 عرض تقديمي للعميل</button>
+      <div class="apple-camp-actions">
+        <button type="button" class="btn btn-ai btn-sm sf-btn edit-only" style="flex:1;" onclick="openCampaignAiActionSheet(ACTIVE_CAMP_ID)">
+          <svg class="sf-svg" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+          <span>أدوات AI</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm sf-btn" style="flex:1;" onclick="openCampaignToolsActionSheet(ACTIVE_CAMP_ID)">
+          <svg class="sf-svg" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>تحليل وROAS والمحاكي</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm sf-btn" onclick="exportInteractiveClientDeck(ACTIVE_CAMP_ID)">
+          <svg class="sf-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>عرض العميل</span>
+        </button>
       </div>
       <div id="campModalBgDiagWrap"></div>
 
@@ -1147,7 +1160,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V13.2) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V14.0) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -1164,7 +1177,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V13.2) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V14.0) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -1198,7 +1211,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V13.2) ================= -->
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V14.0) ================= -->
   <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeCommandPalette()">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
@@ -1212,10 +1225,10 @@
     </div>
   </div>
 
-  <!-- ================= FLOATING MULTI-TIMER BAR (V13.2) ================= -->
+  <!-- ================= FLOATING MULTI-TIMER BAR (V14.0) ================= -->
   <div id="workSessionBar" class="ws-float-bar hidden edit-only" onclick="openWorkSessionModal()" title="اضغط لفتح مساحة بداية شغل"></div>
 
-  <!-- ================= MODAL 13: Work Session — بداية شغل (V13.2) ================= -->
+  <!-- ================= MODAL 13: Work Session — بداية شغل (V14.0) ================= -->
   <div id="workSessionModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeWorkSessionModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1291,7 +1304,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 14: Weekly Digest — ملخص الأسبوع (V13.2) ================= -->
+  <!-- ================= MODAL 14: Weekly Digest — ملخص الأسبوع (V14.0) ================= -->
   <div id="weeklyDigestModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeWeeklyDigestModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1308,7 +1321,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 15: End-of-Day Recap — ملخص نهاية اليوم (V13.2) ================= -->
+  <!-- ================= MODAL 15: End-of-Day Recap — ملخص نهاية اليوم (V14.0) ================= -->
   <div id="eodRecapModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeEodRecapModal()">
     <div class="modal" style="max-width:600px;">
       <div class="modal-head">
@@ -1325,7 +1338,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 16: Gemini AI Studio (V13.2) ================= -->
+  <!-- ================= MODAL 16: Gemini AI Studio (V14.0) ================= -->
   <div id="aiStudioModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeAiStudioModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1344,7 +1357,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 17: AI Magic Task Parser (V13.2) ================= -->
+  <!-- ================= MODAL 17: AI Magic Task Parser (V14.0) ================= -->
   <div id="aiMagicTaskModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeAiMagicTaskModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1365,7 +1378,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 18: Voice-to-Action (Zero-Typing — V13.2) ================= -->
+  <!-- ================= MODAL 18: Voice-to-Action (Zero-Typing — V14.0) ================= -->
   <div id="voiceActionModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeVoiceActionModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1394,7 +1407,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 19: Time vs Retainer ROI (V13.2) ================= -->
+  <!-- ================= MODAL 19: Time vs Retainer ROI (V14.0) ================= -->
   <div id="timeRoiModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeTimeRetainerRoiModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1411,7 +1424,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 20: تعيين كلمة مرور جديدة (Password Recovery — V13.2) ================= -->
+  <!-- ================= MODAL 20: تعيين كلمة مرور جديدة (Password Recovery — V14.0) ================= -->
   <div id="passwordRecoveryModal" class="modal-backdrop top-layer hidden">
     <div class="modal" style="max-width:440px;">
       <div class="modal-head">
@@ -1442,7 +1455,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 21: غرفة عمليات البراند (Brand Command Room — V13.2) ================= -->
+  <!-- ================= MODAL 21: غرفة عمليات البراند (Brand Command Room — V14.0) ================= -->
   <div id="brandCommandRoomModal" class="modal-backdrop top-layer bcr-backdrop hidden">
     <div class="bcr-shell">
       <div class="bcr-header">
@@ -1474,7 +1487,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 22: وضع التجميع حسب نوع المهمة (Batching Mode — V13.2) ================= -->
+  <!-- ================= MODAL 22: وضع التجميع حسب نوع المهمة (Batching Mode — V14.0) ================= -->
   <div id="batchingModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeBatchingModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1493,7 +1506,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 23: رادار المواسم والمناسبات المصرية (Seasons Radar — V13.2) ================= -->
+  <!-- ================= MODAL 23: رادار المواسم والمناسبات المصرية (Seasons Radar — V14.0) ================= -->
   <div id="seasonsRadarModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeSeasonsRadarModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1511,7 +1524,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 24: جرد الماتريال الأسبوعي (Weekly Material Audit — V13.2) ================= -->
+  <!-- ================= MODAL 24: جرد الماتريال الأسبوعي (Weekly Material Audit — V14.0) ================= -->
   <div id="materialAuditModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMaterialAuditModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1530,7 +1543,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 25: تفصيلات الأداء الخفية + سجل تغييرات ميتا (V13.2) ================= -->
+  <!-- ================= MODAL 25: تفصيلات الأداء الخفية + سجل تغييرات ميتا (V14.0) ================= -->
   <div id="metaBreakdownsModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMetaBreakdownsModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1558,7 +1571,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 26: المبيعات والـ ROAS + A/B Markers + مقارنة الشهور + المنافسين (V13.2) ================= -->
+  <!-- ================= MODAL 26: المبيعات والـ ROAS + A/B Markers + مقارنة الشهور + المنافسين (V14.0) ================= -->
   <div id="salesRoasModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeSalesRoasModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1578,7 +1591,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 27: محاكي القرارات (What-If) وحاسبة الميديا بايينج (V13.2) ================= -->
+  <!-- ================= MODAL 27: محاكي القرارات (What-If) وحاسبة الميديا بايينج (V14.0) ================= -->
   <div id="adsSimulatorModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeAdsSimulatorModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1592,7 +1605,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 28: البودكاست الصباحي الخاص بيك (AI Morning Radio — V13.2) ================= -->
+  <!-- ================= MODAL 28: البودكاست الصباحي الخاص بيك (AI Morning Radio — V14.0) ================= -->
   <div id="morningRadioModal" class="modal-backdrop top-layer hidden" onclick="if(event.target===this) closeMorningRadioModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1622,6 +1635,20 @@
     </div>
   </div>
 
+  <!-- ================= V14.0: iOS Frosted Action Sheet ================= -->
+  <div id="appleActionSheet" class="modal-backdrop top-layer ios-as-backdrop hidden" onclick="if(event.target===this) closeAppleActionSheet()">
+    <div class="ios-as-wrap">
+      <div class="ios-as-group">
+        <div class="ios-as-head">
+          <div class="ios-as-title" id="iosAsTitle">—</div>
+          <div class="ios-as-sub" id="iosAsSub"></div>
+        </div>
+        <div id="iosAsList" class="ios-as-list"></div>
+      </div>
+      <button type="button" class="ios-as-cancel" onclick="closeAppleActionSheet()">إلغاء</button>
+    </div>
+  </div>
+
   <div id="loader" class="loader-overlay hidden" role="status" aria-live="polite">
     <div class="loader-card">
       <div class="loader-orbit" aria-hidden="true">
@@ -1635,15 +1662,16 @@
   </div>
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/core.js?v=13.2"></script>
-  <script src="js/v13-ux.js?v=13.2"></script>
-  <script src="js/ui.js?v=13.2"></script>
-  <script src="js/meta.js?v=13.2"></script>
-  <script src="js/focus.js?v=13.2"></script>
-  <script src="js/ai.js?v=13.2"></script>
-  <script src="js/v13-phase2.js?v=13.2"></script>
-  <script src="js/v13-phase3.js?v=13.2"></script>
-  <script src="js/v13-phase4.js?v=13.2"></script>
+  <script src="js/core.js?v=14.0"></script>
+  <script src="js/v13-ux.js?v=14.0"></script>
+  <script src="js/ui.js?v=14.0"></script>
+  <script src="js/meta.js?v=14.0"></script>
+  <script src="js/focus.js?v=14.0"></script>
+  <script src="js/ai.js?v=14.0"></script>
+  <script src="js/v13-phase2.js?v=14.0"></script>
+  <script src="js/v13-phase3.js?v=14.0"></script>
+  <script src="js/v13-phase4.js?v=14.0"></script>
+  <script src="js/v14-apple.js?v=14.0"></script>
 
 </body>
 </html>

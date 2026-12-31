@@ -1815,8 +1815,9 @@
       const cnt = WS_STATE.active.length;
       if (topBtn && topLbl) {
         topBtn.classList.toggle('is-running', cnt > 0);
-        topLbl.textContent = cnt > 0 ? `شغال (${cnt})` : '▶ بداية شغل';
+        topLbl.textContent = cnt > 0 ? `شغال (${cnt})` : 'بداية شغل';
       }
+      if (typeof updateDynamicIsland === 'function') updateDynamicIsland();
       if (!bar) return;
       const modalOpen = document.getElementById('workSessionModal') && !document.getElementById('workSessionModal').classList.contains('hidden');
       if (!cnt || modalOpen) {

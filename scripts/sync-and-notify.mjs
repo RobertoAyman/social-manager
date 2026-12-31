@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V13.2 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V14.0 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import webpush from 'web-push';
@@ -10,11 +10,11 @@ const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$
 const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const BREVO_API_KEY = String(process.env.BREVO_API_KEY || '').trim();
 const ENV_GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
-const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_FALLBACK_CHAIN = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
 function normalizeGeminiModel(m) {
   const clean = String(m || '').trim().replace(/^models\//i, '');
-  if (!clean || /^gemini-2\.(0|5)-/i.test(clean)) return DEFAULT_GEMINI_MODEL;
-  return clean;
+  return clean || DEFAULT_GEMINI_MODEL;
 }
 const ENV_GEMINI_MODEL = normalizeGeminiModel(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
 
@@ -46,9 +46,11 @@ async function callGeminiBackground(promptText, apiKey, modelName, maxTokens = 4
     const first = await tryCall(model);
     if (first.ok) return first.text;
     const sugM = String(first.msg || '').match(/models\/(gemini-[a-z0-9.\-]+)/i);
-    const fbModel = (sugM && sugM[1] && sugM[1] !== model) ? sugM[1] : (model !== DEFAULT_GEMINI_MODEL ? DEFAULT_GEMINI_MODEL : '');
-    if (fbModel) {
-      const retry = await tryCall(fbModel);
+    const cands = [];
+    if (sugM && sugM[1] && sugM[1] !== model) cands.push(sugM[1]);
+    for (const m of GEMINI_FALLBACK_CHAIN) { if (m !== model && !cands.includes(m)) cands.push(m); }
+    for (const fb of cands) {
+      const retry = await tryCall(fb);
       if (retry.ok) return retry.text;
     }
     console.warn('⚠️ Background Gemini warning:', first.msg);
@@ -1373,7 +1375,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V13.2 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.0 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1496,7 +1498,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V13.2 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V14.0 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
@@ -1661,7 +1663,7 @@ async function main() {
           } catch (e) {}
         }
 
-        // V13.2: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
+        // V14.0: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
         if (bgAiEnabled && cairo.hour === 21 && (!alertMeta.ai_slow_decay || alertMeta.ai_slow_decay.date !== cairo.date)) {
           try {
             const accsDecay = await sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,track_ads,fb_ads_report`);
@@ -1701,7 +1703,7 @@ ${JSON.stringify(payload)}
           } catch (e) {}
         }
 
-                // V13.2: Monthly Auto-Backup JSON via Brevo (runs once per month on/after the 1st)
+                // V14.0: Monthly Auto-Backup JSON via Brevo (runs once per month on/after the 1st)
         const curYmBackup = String(cairo.date || '').slice(0, 7);
         const dayOfMonth = Number(String(cairo.date || '').slice(8, 10)) || 1;
         if (dayOfMonth <= 3 && curYmBackup && alertMeta.last_auto_backup_ym !== curYmBackup) {
@@ -1714,7 +1716,7 @@ ${JSON.stringify(payload)}
                 sbReq(`/rest/v1/side_tasks?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc&limit=200`).catch(() => [])
               ]);
               const backupObj = {
-                version: 'V13.2',
+                version: 'V14.0',
                 exportedAt: `${cairo.date} ${cairo.time}`,
                 accounts: bkAccs || [],
                 tasks: bkTasks || [],
@@ -1740,12 +1742,12 @@ ${JSON.stringify(payload)}
                 if (u.morning_push_enabled !== false && cairo.hour === 22 && !sentSet.has('eod_recap')) {
           try {
             const [accsEod, tasksEod] = await Promise.all([
-              sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,last_reviewed_date,fb_ad_spend_today`),
+              sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,last_review_at,fb_ad_spend_today`),
               sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&select=id,status,task_date`)
             ]);
             const accArr = Array.isArray(accsEod) ? accsEod : [];
             const taskArr = Array.isArray(tasksEod) ? tasksEod : [];
-            const revCnt = accArr.filter((a) => String(a.last_reviewed_date || '').slice(0, 10) === cairo.date).length;
+            const revCnt = accArr.filter((a) => String(a.last_review_at || '').slice(0, 10) === cairo.date).length;
             const totSpend = Math.round(accArr.reduce((sum, a) => sum + (Number(a.fb_ad_spend_today) || 0), 0));
             const doneToday = taskArr.filter((t) => t.status === 'تم' && String(t.task_date || '').slice(0, 10) === cairo.date).length;
             const openDue = taskArr.filter((t) => t.status !== 'تم' && String(t.task_date || '').slice(0, 10) <= cairo.date).length;

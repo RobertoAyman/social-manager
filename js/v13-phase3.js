@@ -338,10 +338,11 @@ function startCopilotTop3Triage() {
 async function generateCopilotFollowupMsg(accId, noteText) {
   const acc = (APP_DATA.accounts || []).find(a => String(a.id) === String(accId));
   if (!acc) return;
+  const resolvedNote = String(noteText || (acc.fbAdsReport && acc.fbAdsReport._meta && acc.fbAdsReport._meta.scratchpad) || '').trim();
   openAiStudioShell(`💬 رسالة متابعة شيك — ${acc.name}`, 'جاهزة للنسخ والإرسال على واتساب', '', () => generateCopilotFollowupMsg(accId, noteText));
   try {
     const prompt = `اكتب رسالة واتساب قصيرة وشيك بالمصري اللطيف لصاحب براند "${acc.name}" تذكّره فيها بالموضوع التالي بدون إحراج أو إلحاح:
-"${noteText || 'متابعة آخر التفاصيل والماتريال'}"
+"${resolvedNote || 'متابعة آخر التفاصيل والماتريال'}"
 ${getBrandBrainText(acc)}
 اكتب الرسالة مباشرة جاهزة للنسخ (3 سطور بالكتير).`;
     const txt = await callGeminiRaw(prompt, { maxTokens: 280, temperature: 0.65 });
@@ -394,7 +395,7 @@ function renderAiCopilotCard() {
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         ${s.kind === 'audit' ? `<button type="button" class="btn btn-primary btn-xs" onclick="openMaterialAuditModal()">📦 افتح الجرد</button>` : ''}
         ${s.accId ? `<button type="button" class="btn btn-secondary btn-xs" onclick="openBrandCommandRoom('${s.accId}')">🎯 افتح</button>` : ''}
-        ${s.kind === 'scratchpad' ? `<button type="button" class="btn btn-ai btn-xs" onclick="generateCopilotFollowupMsg('${s.accId}', '${esc(s.noteText).replace(/'/g, '')}')">💬 رسالة تذكير</button>` : ''}
+        ${s.kind === 'scratchpad' ? `<button type="button" class="btn btn-ai btn-xs" onclick="generateCopilotFollowupMsg('${s.accId}')">💬 رسالة تذكير</button>` : ''}
         ${s.kind === 'retainer' ? `<button type="button" class="btn btn-primary btn-xs" onclick="exportInteractiveClientDeck('${s.accId}')">🎬 عرض للعميل</button>` : ''}
         <button type="button" class="btn btn-secondary btn-xs" onclick="dismissCopilotSlip('${esc(s.key)}')" title="إخفاء لليوم">✓</button>
       </div>

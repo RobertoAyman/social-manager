@@ -78,6 +78,7 @@ function renderOfflinePill() {
     pill.classList.add('is-syncing');
     pill.textContent = `☁️ رفع ${q.length} عمليات`;
   }
+  if (typeof updateDynamicIsland === 'function') updateDynamicIsland();
 }
 
 function enqueueOfflineAction(action) {
@@ -292,9 +293,11 @@ function initTaskSwipeGestures() {
     row.classList.remove('is-swiping', 'swipe-done-hint', 'swipe-postpone-hint');
     row.style.transform = '';
     if (dx >= THRESHOLD && id) {
+      if (typeof triggerHaptic === 'function') triggerHaptic([10, 25, 12]);
       if (kind === 'task') finishTask(id);
       else if (kind === 'side') toggleSideDone(id);
     } else if (dx <= -THRESHOLD && id) {
+      if (typeof triggerHaptic === 'function') triggerHaptic(10);
       if (kind === 'task') postponeTaskToTomorrow(id);
       else if (kind === 'side') postponeSideTaskToTomorrow(id);
     }
@@ -396,10 +399,13 @@ function initPullToRefresh() {
   document.addEventListener('touchcancel', endPtr, { passive: true });
 }
 
+let MODAL_Z_COUNTER = 80;
+
 function updateSlidingPill(container) {
   if (!container || !container.offsetParent) return;
   const activeBtn = container.querySelector('.seg-btn.active, .seg-btn.active-blue');
   if (!activeBtn) return;
+  // Skip multi-row wrapped seg-tabs
   if (container.offsetHeight > activeBtn.offsetHeight * 1.65) {
     container.classList.remove('has-slider');
     const oldP = container.querySelector(':scope > .seg-slider-pill');
@@ -414,38 +420,155 @@ function updateSlidingPill(container) {
   }
   container.classList.add('has-slider');
   pill.classList.toggle('is-blue', activeBtn.classList.contains('active-blue'));
-  pill.style.width = `${activeBtn.offsetWidth}px`;
-  pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+  // RTL & horizontal-scroll safe positioning via BoundingClientRect
+  const cRect = container.getBoundingClientRect();
+  const bRect = activeBtn.getBoundingClientRect();
+  const relLeft = (bRect.left - cRect.left) + container.scrollLeft;
+  pill.style.width = `${Math.round(bRect.width)}px`;
+  pill.style.transform = `translate3d(${Math.round(relLeft)}px, 0, 0)`;
 }
 
 function refreshAllSlidingPills() {
   document.querySelectorAll('.seg-tabs').forEach(updateSlidingPill);
 }
 
+function bringModalToFront(modalEl) {
+  if (!modalEl) return;
+  MODAL_Z_COUNTER += 2;
+  modalEl.style.zIndex = String(MODAL_Z_COUNTER);
+}
+
 function syncModalBodyScrollLock() {
   const open = (typeof hasAnyOpenModal === 'function') && hasAnyOpenModal();
   document.body.classList.toggle('modal-open', Boolean(open));
+  if (!open) MODAL_Z_COUNTER = 80;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   initTaskSwipeGestures();
   initPullToRefresh();
   renderOfflinePill();
-  setTimeout(refreshAllSlidingPills, 120);
+  setTimeout(refreshAllSlidingPills, 140);
   window.addEventListener('resize', () => requestAnimationFrame(refreshAllSlidingPills));
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('.seg-btn')) {
+    const segBtn = e.target.closest('.seg-btn');
+    if (segBtn) {
+      try { segBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (_) {}
       requestAnimationFrame(refreshAllSlidingPills);
     }
     setTimeout(syncModalBodyScrollLock, 30);
   });
 
-  const modalObserver = new MutationObserver(() => {
+  // Dynamic Z-Index Stacking + Body Scroll Lock whenever ANY modal opens/closes
+  const modalObserver = new MutationObserver((mutations) => {
+    mutations.forEach(mut => {
+      const el = mut.target;
+      if (!el || !el.classList) return;
+      const isHidden = el.classList.contains('hidden');
+      if (!isHidden) {
+        bringModalToFront(el);
+      } else {
+        el.style.zIndex = '';
+      }
+    });
     syncModalBodyScrollLock();
-    requestAnimationFrame(refreshAllSlidingPills);
+    setTimeout(() => requestAnimationFrame(refreshAllSlidingPills), 40);
   });
   document.querySelectorAll('.modal-backdrop').forEach(m => {
     modalObserver.observe(m, { attributes: true, attributeFilter: ['class'] });
   });
+});
+
+
+// ============================================================================
+// V14.0 — Interactive Drag-to-Dismiss Bottom Sheets on Mobile (< 768px)
+// ============================================================================
+function initSheetDragToDismiss() {
+  let dragSheet = null, dragBackdrop = null;
+  let startY = 0, startTime = 0, curDy = 0, dragging = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (window.innerWidth > 767 || !e.touches || e.touches.length !== 1) return;
+    const sheet = e.target.closest('.modal, .ios-as-wrap');
+    if (!sheet) return;
+    const backdrop = sheet.closest('.modal-backdrop');
+    if (!backdrop || backdrop.classList.contains('hidden') || backdrop.classList.contains('bcr-backdrop')) return;
+    if (e.target.closest('input, textarea, select, [data-stock-scrub]')) return;
+    // Allow drag if scrolled to very top OR grabbing the top 64px header handle zone
+    const rect = sheet.getBoundingClientRect();
+    const relY = e.touches[0].clientY - rect.top;
+    if (sheet.scrollTop > 2 && relY > 68) return;
+    dragSheet = sheet;
+    dragBackdrop = backdrop;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+    curDy = 0;
+    dragging = false;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!dragSheet || !e.touches || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    if (!dragging) {
+      if (dy < 10) {
+        if (dy < -8) { dragSheet = null; dragBackdrop = null; }
+        return;
+      }
+      if (dragSheet.scrollTop > 2) { dragSheet = null; dragBackdrop = null; return; }
+      dragging = true;
+      dragSheet.style.transition = 'none';
+      dragBackdrop.style.transition = 'none';
+    }
+    curDy = Math.max(0, dy);
+    dragSheet.style.transform = `translate3d(0, ${curDy}px, 0)`;
+    const fade = Math.max(0.25, 1 - (curDy / 420));
+    dragBackdrop.style.opacity = String(fade);
+  }, { passive: true });
+
+  const endDrag = () => {
+    if (!dragSheet) return;
+    const sheet = dragSheet;
+    const backdrop = dragBackdrop;
+    const wasDragging = dragging;
+    const dy = curDy;
+    const dt = Math.max(1, Date.now() - startTime);
+    const vel = dy / dt;
+    dragSheet = null; dragBackdrop = null; dragging = false; curDy = 0;
+
+    if (!wasDragging) return;
+    const shouldClose = dy > 95 || (dy > 45 && vel > 0.55);
+    if (shouldClose) {
+      if (typeof triggerHaptic === 'function') triggerHaptic(8);
+      sheet.style.transition = 'transform 200ms cubic-bezier(0.32, 0.72, 0, 1)';
+      backdrop.style.transition = 'opacity 200ms ease';
+      sheet.style.transform = 'translate3d(0, 100%, 0)';
+      backdrop.style.opacity = '0';
+      setTimeout(() => {
+        sheet.style.transition = '';
+        sheet.style.transform = '';
+        backdrop.style.transition = '';
+        backdrop.style.opacity = '';
+        // Trigger backdrop click handler cleanly so each modal runs its own close cleanup
+        if (backdrop.id === 'appleActionSheet' && typeof closeAppleActionSheet === 'function') closeAppleActionSheet();
+        else if (typeof backdrop.onclick === 'function') backdrop.onclick({ target: backdrop });
+        else backdrop.classList.add('hidden');
+      }, 190);
+    } else {
+      sheet.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+      backdrop.style.transition = 'opacity 220ms ease';
+      sheet.style.transform = '';
+      backdrop.style.opacity = '';
+      setTimeout(() => {
+        sheet.style.transition = '';
+        backdrop.style.transition = '';
+      }, 270);
+    }
+  };
+  document.addEventListener('touchend', endDrag, { passive: true });
+  document.addEventListener('touchcancel', endDrag, { passive: true });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSheetDragToDismiss();
 });

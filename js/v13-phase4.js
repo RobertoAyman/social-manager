@@ -157,33 +157,10 @@ function setSalesRoasTab(tab) {
 }
 
 function buildRoasDualSvg(daysList, cur) {
-  if (!daysList.length) return '';
-  const W = 560, H = 150, padL = 12, padR = 12, padT = 18, padB = 26;
-  const maxVal = Math.max(10, ...daysList.map(d => Math.max(d.spend, d.sales)));
-  const stepX = (W - padL - padR) / Math.max(1, daysList.length);
-  const bars = daysList.map((d, i) => {
-    const x = padL + i * stepX + 3;
-    const bw = Math.max(6, (stepX - 10) / 2);
-    const hSp = Math.max(2, Math.round((d.spend / maxVal) * (H - padT - padB)));
-    const hSl = Math.max(2, Math.round((d.sales / maxVal) * (H - padT - padB)));
-    const ySp = H - padB - hSp;
-    const ySl = H - padB - hSl;
-    const lbl = d.date.slice(5);
-    return `<g>
-      <rect x="${x.toFixed(1)}" y="${ySp}" width="${bw.toFixed(1)}" height="${hSp}" rx="3" fill="#0A84FF" opacity="0.85"><title>${d.date} صرف: ${d.spend} ${cur}</title></rect>
-      <rect x="${(x + bw + 2).toFixed(1)}" y="${ySl}" width="${bw.toFixed(1)}" height="${hSl}" rx="3" fill="#30D158" opacity="0.9"><title>${d.date} مبيعات: ${d.sales} ${cur}</title></rect>
-      <text x="${(x + bw).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#8E8E93" font-size="9">${lbl}</text>
-    </g>`;
-  }).join('');
-  return `<div style="overflow-x:auto; margin:10px 0;">
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:340px; height:150px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:14px;">
-      ${bars}
-    </svg>
-    <div style="display:flex; gap:12px; justify-content:center; font-size:11px; color:var(--muted); margin-top:4px;">
-      <span><strong style="color:#0A84FF;">■</strong> صرف ميتا</span>
-      <span><strong style="color:#30D158;">■</strong> المبيعات الفعلية</span>
-    </div>
-  </div>`;
+  if (typeof buildAppleRoasCurveChart === 'function') {
+    return buildAppleRoasCurveChart(daysList, cur);
+  }
+  return '';
 }
 
 function renderSalesRoasBody() {
@@ -385,37 +362,162 @@ function getSimBaseline(acc) {
   const rep = (acc && acc.fbAdsReport) || {};
   const cur = rep.currency || 'EGP';
   const p7 = (rep.periods && rep.periods.last7d) || {};
+  const pM = (rep.periods && rep.periods.thisMonth) || {};
+  const pT = (rep.periods && rep.periods.today) || {};
   const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
-  const res7 = camps.reduce((s, c) => s + Number((c.last7d && c.last7d.results) || 0), 0);
-  const spend7 = Number(p7.spend || 0);
-  const baseDaily = Math.max(100, Math.round((Number(rep.totalDailyBudget) || (spend7 / 7) || Number(acc && acc.dailyAdSpend) || 300) / 10) * 10);
-  const baseCpr = (res7 > 0 && spend7 > 0) ? (spend7 / res7) : 25;
+
+  // Separate conversion/messages campaigns from Awareness (reach/perThousand) campaigns!
+  const sumPeriod = (periodKey, awarenessOnly) => {
+    let sp = 0, res = 0, label = '';
+    camps.forEach(c => {
+      const m = c && c[periodKey];
+      if (!m) return;
+      const isAw = Boolean(m.isAwareness || m.perThousand);
+      if (awarenessOnly !== isAw) return;
+      const cSp = Number(m.spend) || 0;
+      const cRes = Number(m.results) || 0;
+      if (cSp > 0 || cRes > 0) {
+        sp += cSp;
+        res += cRes;
+        if (!label && m.resultLabel) label = m.resultLabel;
+      }
+    });
+    return { sp, res, label };
+  };
+
+  let mode = 'results';
+  let resultLabel = 'نتيجة';
+  let sourceLabel = 'تقديري';
+  let baseUnitCost = 25; // EGP per result (or per 1,000 reach if awareness-only)
+
+  // Priority cascade: last7d -> thisMonth -> today (non-awareness first)
+  const tryOrder = [
+    { key: 'last7d', tag: 'آخر 7 أيام' },
+    { key: 'thisMonth', tag: 'الشهر الحالي' },
+    { key: 'today', tag: 'النهاردة' }
+  ];
+  let foundReal = false;
+  for (const pr of tryOrder) {
+    const s = sumPeriod(pr.key, false);
+    if (s.sp > 0 && s.res > 0) {
+      baseUnitCost = s.sp / s.res;
+      resultLabel = s.label || 'نتيجة';
+      sourceLabel = pr.tag;
+      foundReal = true;
+      break;
+    }
+  }
+  if (!foundReal) {
+    // Check awareness campaigns (cost per 1,000 reach/impressions)
+    for (const pr of tryOrder) {
+      const s = sumPeriod(pr.key, true);
+      if (s.sp > 0 && s.res > 0) {
+        mode = 'awareness';
+        baseUnitCost = (s.sp / s.res) * 1000;
+        resultLabel = s.label || 'ألف وصول';
+        sourceLabel = pr.tag + ' (وعي/وصول)';
+        foundReal = true;
+        break;
+      }
+    }
+  }
+
+  const dayOfMonth = Math.max(1, Number(String(APP_DATA.today || '').slice(8, 10)) || 1);
+  const rawDaily = Number(rep.totalDailyBudget) || (Number(p7.spend || 0) / 7) || (Number(pM.spend || 0) / dayOfMonth) || Number(pT.spend || 0) || Number(acc && acc.dailyAdSpend) || 300;
+  const baseDaily = Math.max(50, Math.round(rawDaily / 10) * 10);
   const eb = acc ? getEffectiveBalanceInfo(acc) : { balance: 0 };
-  return { cur, baseDaily, baseCpr: Math.round(baseCpr * 100) / 100, curBal: Math.max(0, Number(eb.balance) || 0) };
+  const curBal = Math.max(0, Math.round(Number(eb.balance) || 0));
+
+  return {
+    cur, mode, resultLabel, sourceLabel, foundReal,
+    baseDaily,
+    baseUnitCost: Math.max(0.5, Math.round(baseUnitCost * 100) / 100),
+    curBal
+  };
+}
+
+function setSimScalePreset(mult) {
+  const acc = (APP_DATA.accounts || []).find(a => String(a.id) === String(SIM_ACTIVE_ACC_ID));
+  const base = getSimBaseline(acc);
+  const target = Math.max(50, Math.round((base.baseDaily * Number(mult)) / 50) * 50);
+  const slider = document.getElementById('simDailySlider');
+  const numInp = document.getElementById('simDailyNum');
+  if (slider) {
+    if (target > Number(slider.max)) slider.max = String(Math.ceil(target * 1.25 / 100) * 100);
+    slider.value = String(target);
+  }
+  if (numInp) numInp.value = String(target);
+  recalcAdsSimulator();
+}
+
+function onSimDailyNumInput() {
+  const numInp = document.getElementById('simDailyNum');
+  const slider = document.getElementById('simDailySlider');
+  if (!numInp) return;
+  const v = Math.max(50, Math.round(Number(numInp.value) || 50));
+  if (slider) {
+    if (v > Number(slider.max)) slider.max = String(Math.ceil(v * 1.25 / 100) * 100);
+    slider.value = String(v);
+  }
+  recalcAdsSimulator();
+}
+
+function onSimDailySliderInput() {
+  const slider = document.getElementById('simDailySlider');
+  const numInp = document.getElementById('simDailyNum');
+  if (slider && numInp) numInp.value = slider.value;
+  recalcAdsSimulator();
 }
 
 function renderAdsSimulatorModal() {
   const accs = getActiveAccounts();
   const acc = accs.find(a => String(a.id) === String(SIM_ACTIVE_ACC_ID)) || accs[0];
+  if (acc) SIM_ACTIVE_ACC_ID = String(acc.id);
   const base = getSimBaseline(acc);
   const body = document.getElementById('simBody');
   if (!body) return;
+  const maxDaily = Math.max(4000, Math.round((base.baseDaily * 5) / 100) * 100);
+  const costLbl = base.mode === 'awareness' ? 'CPM المرجعي' : 'CPR المرجعي';
   body.innerHTML = `
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
       <label style="font-size:12px; color:var(--muted); font-weight:700;">البراند:</label>
       <select id="simAccSel" style="flex:1; min-width:170px;" onchange="SIM_ACTIVE_ACC_ID=this.value; renderAdsSimulatorModal();">
         ${accs.map(a => `<option value="${esc(a.id)}" ${acc && String(a.id) === String(acc.id) ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
       </select>
-      <span class="badge badge-blue">CPR المرجعي: ${base.baseCpr} ${esc(base.cur)}</span>
+      <span class="badge ${base.foundReal ? 'badge-blue' : 'badge-warn'}">${costLbl}: ${base.baseUnitCost} ${esc(base.cur)} (${esc(base.sourceLabel)})</span>
     </div>
 
     <div class="sim-slider-box">
-      <div style="font-size:13px; font-weight:800; color:#64B5FF; margin-bottom:8px;">🎛️ محاكي القرارات (What-If Simulator)</div>
-      <div style="display:flex; justify-content:space-between; font-size:12px;"><span>الميزانية اليومية المقترحة:</span><strong id="simDailyVal">${base.baseDaily} ${esc(base.cur)}/يوم</strong></div>
-      <input type="range" id="simDailySlider" min="50" max="${Math.max(3000, base.baseDaily * 4)}" step="50" value="${base.baseDaily}" oninput="recalcAdsSimulator()" />
-      <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;"><span>مبلغ الشحن الإضافي:</span><strong id="simTopupVal">2,000 ${esc(base.cur)}</strong></div>
-      <input type="range" id="simTopupSlider" min="0" max="30000" step="250" value="2000" oninput="recalcAdsSimulator()" />
-      <div class="digest-kpi-grid" style="margin-top:10px; margin-bottom:0;" id="simOutputGrid"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:800; color:#64B5FF;">🎛️ محاكي الـ Scaling ومضاعفة الميزانية</span>
+        <span style="font-size:11px; color:var(--muted);">الميزانية الحالية: <strong style="color:var(--text);">${base.baseDaily.toLocaleString()} ${esc(base.cur)}/يوم</strong></span>
+      </div>
+
+      <div class="chips" style="margin-bottom:10px;">
+        <button type="button" class="chip" onclick="setSimScalePreset(1)">الحالي (1x)</button>
+        <button type="button" class="chip" onclick="setSimScalePreset(1.25)">+25% (آمن)</button>
+        <button type="button" class="chip" onclick="setSimScalePreset(1.5)">+50% (1.5x)</button>
+        <button type="button" class="chip active" onclick="setSimScalePreset(2)">×2 (الضعف)</button>
+        <button type="button" class="chip" onclick="setSimScalePreset(3)">×3 (توسّع قوي)</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px;">
+        <span>الميزانية اليومية المستهدفة:</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="number" id="simDailyNum" min="50" step="50" value="${base.baseDaily}" style="width:104px; padding:5px 8px; text-align:center; font-weight:800;" oninput="onSimDailyNumInput()" />
+          <strong style="color:#64B5FF;" id="simScaleMultBadge">1.0x</strong>
+        </div>
+      </div>
+      <input type="range" class="apple-range" id="simDailySlider" min="50" max="${maxDaily}" step="50" value="${base.baseDaily}" oninput="onSimDailySliderInput()" />
+
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-top:8px;">
+        <span>شحن إضافي (مع رصيدك الحالي ${base.curBal.toLocaleString()} ${esc(base.cur)}):</span>
+        <strong id="simTopupVal">2,000 ${esc(base.cur)}</strong>
+      </div>
+      <input type="range" class="apple-range" id="simTopupSlider" min="0" max="50000" step="250" value="2000" oninput="recalcAdsSimulator()" />
+
+      <div class="digest-kpi-grid" style="margin-top:12px; margin-bottom:6px;" id="simOutputGrid"></div>
+      <div id="simVerdictHint" style="font-size:11.5px; color:var(--muted); line-height:1.6;"></div>
     </div>
 
     <div class="sim-slider-box" style="border-color:rgba(48,209,88,0.28);">
@@ -434,26 +536,48 @@ function renderAdsSimulatorModal() {
 function recalcAdsSimulator() {
   const acc = (APP_DATA.accounts || []).find(a => String(a.id) === String(SIM_ACTIVE_ACC_ID));
   const base = getSimBaseline(acc);
-  const daily = Number((document.getElementById('simDailySlider') || {}).value) || base.baseDaily;
-  const topup = Number((document.getElementById('simTopupSlider') || {}).value) || 0;
-  const elD = document.getElementById('simDailyVal'); if (elD) elD.textContent = `${daily.toLocaleString()} ${base.cur}/يوم`;
-  const elT = document.getElementById('simTopupVal'); if (elT) elT.textContent = `${topup.toLocaleString()} ${base.cur}`;
+  const sliderEl = document.getElementById('simDailySlider');
+  const numEl = document.getElementById('simDailyNum');
+  const daily = Math.max(50, Number((numEl && numEl.value) || (sliderEl && sliderEl.value) || base.baseDaily));
+  const topup = Math.max(0, Number((document.getElementById('simTopupSlider') || {}).value) || 0);
 
   const scaleRatio = daily / Math.max(50, base.baseDaily);
-  const satPenalty = scaleRatio > 1 ? (1 + 0.14 * Math.log2(scaleRatio)) : (1 - Math.min(0.08, (1 - scaleRatio) * 0.1));
-  const projCpr = Math.max(1, Math.round(base.baseCpr * satPenalty * 100) / 100);
-  const dailyRes = Math.max(1, Math.round(daily / projCpr));
+  const multBadge = document.getElementById('simScaleMultBadge');
+  if (multBadge) multBadge.textContent = `${scaleRatio.toFixed(2).replace(/\.00$/, '')}x`;
+  const elT = document.getElementById('simTopupVal');
+  if (elT) elT.textContent = `${topup.toLocaleString()} ${base.cur}`;
+
+  // Realistic diminishing-returns saturation curve for Meta Ads scaling
+  const satPenalty = scaleRatio > 1 ? (1 + 0.15 * Math.log2(scaleRatio)) : (1 - Math.min(0.08, (1 - scaleRatio) * 0.1));
+  const projUnitCost = Math.max(0.5, Math.round(base.baseUnitCost * satPenalty * 100) / 100);
+  const curDailyOut = base.mode === 'awareness'
+    ? Math.round((base.baseDaily / base.baseUnitCost) * 1000)
+    : Math.max(1, Math.round(base.baseDaily / base.baseUnitCost));
+  const projDailyOut = base.mode === 'awareness'
+    ? Math.round((daily / projUnitCost) * 1000)
+    : Math.max(1, Math.round(daily / projUnitCost));
+  const deltaOut = projDailyOut - curDailyOut;
   const totalBal = base.curBal + topup;
   const daysRun = daily > 0 ? Math.floor(totalBal / daily) : 0;
   const endDate = daysRun > 0 ? addDaysClient(APP_DATA.today, daysRun) : APP_DATA.today;
+  const monthProjSpend = Math.round(daily * 30);
 
   const grid = document.getElementById('simOutputGrid');
   if (grid) {
+    const outLabel = base.mode === 'awareness' ? 'وصول متوقع/يوم' : `${base.resultLabel} متوقعة/يوم`;
+    const costTitle = base.mode === 'awareness' ? 'CPM متوقع' : 'CPR متوقع';
     grid.innerHTML = `
-      <div class="digest-kpi"><div class="lbl">نتائج متوقعة/يوم</div><div class="val" style="color:#5CE07B;">~${dailyRes.toLocaleString()}</div></div>
-      <div class="digest-kpi"><div class="lbl">CPR متوقع (بالتشبّع)</div><div class="val" style="color:#FFB84D;">${projCpr}</div></div>
-      <div class="digest-kpi"><div class="lbl">الرصيد يكفي</div><div class="val" style="color:#64B5FF;">${daysRun} يوم</div></div>
-      <div class="digest-kpi"><div class="lbl">تاريخ النفاد</div><div class="val" style="font-size:13px;">${esc(endDate)}</div></div>`;
+      <div class="digest-kpi"><div class="lbl">${esc(outLabel)}</div><div class="val" style="color:#5CE07B;">~${fmtNum(projDailyOut)}</div><div style="font-size:10px; color:${deltaOut >= 0 ? '#5CE07B' : '#FFB84D'}; margin-top:2px;">${deltaOut >= 0 ? '+' : ''}${fmtNum(deltaOut)} عن الحالي</div></div>
+      <div class="digest-kpi"><div class="lbl">${costTitle} (بالتشبّع)</div><div class="val" style="color:#FFB84D;">${projUnitCost} ${esc(base.cur)}</div><div style="font-size:10px; color:var(--muted); margin-top:2px;">المرجعي: ${base.baseUnitCost}</div></div>
+      <div class="digest-kpi"><div class="lbl">الرصيد يكفي</div><div class="val" style="color:#64B5FF;">${daysRun} يوم</div><div style="font-size:10px; color:var(--muted); margin-top:2px;">إجمالي: ${totalBal.toLocaleString()}</div></div>
+      <div class="digest-kpi"><div class="lbl">تاريخ النفاد</div><div class="val" style="font-size:13px;">${esc(endDate)}</div><div style="font-size:10px; color:var(--muted); margin-top:2px;">شهرياً: ${fmtNum(monthProjSpend)}</div></div>`;
+  }
+  const hint = document.getElementById('simVerdictHint');
+  if (hint) {
+    const advice = scaleRatio >= 1.8
+      ? '⚠️ مضاعفة الميزانية مرة واحدة بترفع الـ CPR وتدخل الحملة Learning تاني — الأفضل ترفع 25% كل 48 ساعة أو تعمل Duplicate للـ Ad Set.'
+      : (scaleRatio >= 1.2 ? '✅ نسبة Scaling صحية وآمنة — ميتا هتحافظ على ثبات سعر النتيجة.' : 'ℹ️ ميزانية محافظة — مناسبة للاستقرار أو اختبار كرياتيف جديد.');
+    hint.textContent = advice;
   }
 }
 

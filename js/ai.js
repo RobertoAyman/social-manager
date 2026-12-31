@@ -17,11 +17,11 @@
       if (meta.gemini_api_key) return String(meta.gemini_api_key).trim();
       try { return String(localStorage.getItem('smm_gemini_api_key') || '').trim(); } catch (e) { return ''; }
     }
-    const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+    const GEMINI_FALLBACK_CHAIN = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
     function normalizeGeminiModelName(m) {
       const clean = String(m || '').trim().replace(/^models\//i, '');
-      if (!clean || /^gemini-2\.(0|5)-/i.test(clean)) return DEFAULT_GEMINI_MODEL;
-      return clean;
+      return clean || DEFAULT_GEMINI_MODEL;
     }
     function getGeminiModel() {
       const meta = getAiMetaFromSettings();
@@ -187,26 +187,26 @@
         const msg = String((err && err.message) || '');
         const isModelErr = /no longer available|not found|is not supported|deprecated/i.test(msg) || err.status === 404;
         if (!isModelErr) throw err;
-        // Extract suggested replacement model if API mentions one, otherwise fallback to DEFAULT_GEMINI_MODEL
         const sugM = msg.match(/models\/(gemini-[a-z0-9.\-]+)/i);
-        const fallbackModel = (sugM && sugM[1] && sugM[1] !== initialModel)
-          ? sugM[1]
-          : (initialModel !== DEFAULT_GEMINI_MODEL ? DEFAULT_GEMINI_MODEL : '');
-        if (fallbackModel) {
-          const out = await tryOnce(fallbackModel);
-          try { localStorage.setItem('smm_gemini_model', fallbackModel); } catch (e) {}
-          const modSel = document.getElementById('sGeminiModel');
-          if (modSel) {
-            if (!Array.from(modSel.options).some(opt => opt.value === fallbackModel)) {
-              const opt = document.createElement('option');
-              opt.value = fallbackModel; opt.textContent = fallbackModel;
-              modSel.appendChild(opt);
+        const candidates = [];
+        if (sugM && sugM[1] && sugM[1] !== initialModel) candidates.push(sugM[1]);
+        GEMINI_FALLBACK_CHAIN.forEach(m => { if (m !== initialModel && !candidates.includes(m)) candidates.push(m); });
+        let lastErr = err;
+        for (const fb of candidates) {
+          try {
+            const out = await tryOnce(fb);
+            try { localStorage.setItem('smm_gemini_model', fb); } catch (e) {}
+            const modSel = document.getElementById('sGeminiModel');
+            if (modSel) {
+              if (!Array.from(modSel.options).some(opt => opt.value === fb)) {
+                const opt = document.createElement('option'); opt.value = fb; opt.textContent = fb; modSel.appendChild(opt);
+              }
+              modSel.value = fb;
             }
-            modSel.value = fallbackModel;
-          }
-          return out;
+            return out;
+          } catch (e2) { lastErr = e2; }
         }
-        throw err;
+        throw lastErr;
       }
     }
 
@@ -848,12 +848,16 @@ ${JSON.stringify(snapshot)}
         return await tryOnce(initialModel);
       } catch (err) {
         const msg = String((err && err.message) || '');
+        if (!(/no longer available|not found|is not supported|deprecated/i.test(msg) || err.status === 404)) throw err;
         const sugM = msg.match(/models\/(gemini-[a-z0-9.\-]+)/i);
-        const fb = (sugM && sugM[1] && sugM[1] !== initialModel) ? sugM[1] : (initialModel !== DEFAULT_GEMINI_MODEL ? DEFAULT_GEMINI_MODEL : '');
-        if (fb && (/no longer available|not found|is not supported|deprecated/i.test(msg) || err.status === 404)) {
-          return tryOnce(fb);
+        const candidates = [];
+        if (sugM && sugM[1] && sugM[1] !== initialModel) candidates.push(sugM[1]);
+        GEMINI_FALLBACK_CHAIN.forEach(m => { if (m !== initialModel && !candidates.includes(m)) candidates.push(m); });
+        let lastErr = err;
+        for (const fb of candidates) {
+          try { return await tryOnce(fb); } catch (e2) { lastErr = e2; }
         }
-        throw err;
+        throw lastErr;
       }
     }
 
@@ -1247,6 +1251,7 @@ ${JSON.stringify(seriesPayload)}
       const txt = `⏱ ${mm}:${ss}`;
       if (b1) { b1.textContent = txt; b1.classList.remove('hidden'); }
       if (b2) { b2.textContent = txt; b2.classList.remove('hidden'); }
+      if (typeof updateDynamicIsland === 'function') updateDynamicIsland();
     }
 
     function startAutoDwellTracker(accId) {
