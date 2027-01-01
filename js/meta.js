@@ -120,7 +120,7 @@
       });
       return { ms: maxMs, date: maxDate, items };
     }
-    // Material accounting (V14.3.1):
+    // Material accounting (V14.3.0):
     // - seenPostIds contains ONLY paid/baseline/historical ids. Unpaid ids live in
     //   _meta.pendingMaterialPostIds (+ pendingMaterialDeduction count) so a refill
     //   deducts the remainder exactly once, even if the post left the limit window.

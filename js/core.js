@@ -922,7 +922,7 @@
       }
     }
 
-    // ====== Restored in V14.3.1 (deleted in V14.2.1, still referenced by UI) ======
+    // ====== Restored in V14.3.0 (deleted in V14.2.1, still referenced by UI) ======
     function showAppError(title, errObj) {
       const msg = (errObj && errObj.stack) ? (errObj.message + '\n' + String(errObj.stack).split('\n').slice(0, 3).join('\n'))
         : (errObj && errObj.message ? errObj.message : String(errObj || 'Unknown error'));

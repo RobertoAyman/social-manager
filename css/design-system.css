@@ -1,4 +1,4 @@
-/* Social Manager V14.3.1 — Design System Polish
+/* Social Manager V14.3.0 — Design System Polish
    Same screens, tabs, data and workflows. This layer only clarifies hierarchy,
    color, spacing, type, icons and the floating Liquid Glass surfaces. */
 :root{
@@ -53,10 +53,9 @@ strong,b,.kpi-val,.stat-val{font-weight:700}
 .kpi.danger .kpi-val{color:var(--ds-danger)} .kpi.warn .kpi-val{color:var(--ds-warning)} .kpi.ok .kpi-val{color:var(--ds-success)}
 .kpi.purple .kpi-val{color:var(--ds-text-primary)}
 section[id^="tab-"]>.card:first-of-type,section[id^="tab-"]>.kpi-grid:first-of-type{margin-top:var(--ds-space-1)}
-.btn,.review-btn,.chip,.seg-btn,.icon-btn,.apple-icon-btn,button:not(.pw-toggle-btn):not(.offline-pill):not(.radar-dot-btn),input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]),select{min-height:44px}
-input[type="checkbox"],input[type="radio"],input[type="range"],.pw-toggle-btn,.offline-pill,.radar-dot-btn{min-height:0}
+.btn,.review-btn,.chip,.seg-btn,.icon-btn,.apple-icon-btn,button,input,select{min-height:44px}
 .btn{border-radius:12px;padding:8px 16px;gap:var(--ds-space-1);box-shadow:none!important;background-image:none!important;font-weight:700}
-.btn-primary,.apple-icon-btn.is-primary,.chip.active,.seg-tabs:not(.has-slider) .seg-btn.active,.seg-tabs:not(.has-slider) .seg-btn.active-blue{
+.btn-primary,.apple-icon-btn.is-primary,.chip.active,.seg-btn.active,.seg-btn.active-blue{
   background:var(--ds-accent)!important;background-image:none!important;color:var(--ds-on-accent)!important;border:1px solid var(--ds-accent)!important;box-shadow:none!important}
 .btn-blue,.btn-purple{background:var(--ds-surface-muted)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border)!important}
 .btn-secondary{background:var(--ds-surface-raised)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border)!important}
@@ -86,13 +85,11 @@ details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
   background:var(--ds-glass)!important;background-image:none!important;border-color:var(--ds-glass-border)!important;
   box-shadow:var(--ds-glass-edge)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
 .topbar{padding:8px var(--ds-screen-margin);border-bottom:1px solid var(--ds-glass-border)}
-@media(max-width:979px){.nav-bar{left:8px;right:8px;bottom:8px;border:1px solid var(--ds-glass-border);border-radius:24px;padding:8px}}
-@media(min-width:980px){.nav-bar,.nav-bar.cols-4{top:0;right:0;bottom:0;left:auto;width:244px;border:0;border-left:1px solid var(--ds-glass-border);border-radius:0;padding:20px 12px}}
+.nav-bar{left:8px;right:8px;bottom:8px;border:1px solid var(--ds-glass-border);border-radius:24px;padding:8px}
 .modal{border-radius:var(--ds-radius-lg)!important;padding:var(--ds-space-3)!important}
 .apple-popover,.ios-as-group,.ios-as-cancel{border-radius:var(--ds-radius-lg)!important}
 .seg-tabs{background:var(--ds-glass)!important;border:1px solid var(--ds-glass-border);border-radius:16px;padding:4px;gap:4px;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);box-shadow:var(--ds-glass-edge)}
 .seg-btn{padding:8px 16px;border-radius:12px;color:var(--ds-text-secondary)}
-.seg-tabs.has-slider .seg-btn.active,.seg-tabs.has-slider .seg-btn.active-blue{background:transparent!important;background-image:none!important;border-color:transparent!important;color:var(--ds-on-accent)!important;box-shadow:none!important}
 .toast{background:var(--ds-surface-muted)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border);box-shadow:none!important;border-radius:16px;padding:8px 16px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .topbar,.nav-bar,.apple-popover,.dynamic-island,.modal,.ios-as-group,.ios-as-cancel,.cmd-modal,.apple-mini-toolbar,.acc-toolbar-row,.seg-tabs{background:var(--ds-surface)!important}

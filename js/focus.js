@@ -465,11 +465,11 @@
         const payload = {
           format: 'SMM_FULL_BACKUP',
           schemaVersion: 1421,
-          appVersion: 'V14.3.1',
+          appVersion: 'V14.3.0',
           source: 'github_pwa',
           manifest: {
             createdAt: new Date().toISOString(),
-            formatVersion: '14.3.1',
+            formatVersion: '14.3.0',
             truncated: Boolean(accRes.truncated || taskRes.truncated || archRes.truncated || sideRes.truncated),
             counts: { accounts: accounts.length, tasks: tasks.length, archivedTasks: archivedTasks.length, sideTasks: sideTasks.length },
             sha256Checksum

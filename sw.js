@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'smm-pwa-';
-const CACHE_NAME = 'smm-pwa-v14-3-1';
+const CACHE_NAME = 'smm-pwa-v14-3-0';
 const ASSETS = [
   './',
   './index.html',
@@ -9,19 +9,19 @@ const ASSETS = [
   './icon-512.png',
   './icon-maskable-192.png',
   './icon-maskable-512.png',
-  './css/app.css?v=14.3.1',
-  './css/design-system.css?v=14.3.1',
-  './js/design-system.js?v=14.3.1',
-  './js/core.js?v=14.3.1',
-  './js/v13-ux.js?v=14.3.1',
-  './js/ui.js?v=14.3.1',
-  './js/meta.js?v=14.3.1',
-  './js/focus.js?v=14.3.1',
-  './js/ai.js?v=14.3.1',
-  './js/v13-phase2.js?v=14.3.1',
-  './js/v13-phase3.js?v=14.3.1',
-  './js/v13-phase4.js?v=14.3.1',
-  './js/v14-apple.js?v=14.3.1'
+  './css/app.css?v=14.3.0',
+  './css/design-system.css?v=14.3.0',
+  './js/design-system.js?v=14.3.0',
+  './js/core.js?v=14.3.0',
+  './js/v13-ux.js?v=14.3.0',
+  './js/ui.js?v=14.3.0',
+  './js/meta.js?v=14.3.0',
+  './js/focus.js?v=14.3.0',
+  './js/ai.js?v=14.3.0',
+  './js/v13-phase2.js?v=14.3.0',
+  './js/v13-phase3.js?v=14.3.0',
+  './js/v13-phase4.js?v=14.3.0',
+  './js/v14-apple.js?v=14.3.0'
 ];
 
 function fetchWithTimeout(request, ms) {
