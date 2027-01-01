@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V14.3.2 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V14.3.3 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import crypto from 'node:crypto';
@@ -473,9 +473,14 @@ function normalizeFundsDigits(s) {
 }
 
 function parseFundsNumberToken(tok) {
-  let raw = String(tok || '').trim().replace(/[\u2212\u2013\u2014]/g, '-');
+  let raw = String(tok || '')
+.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF]/g, '')
+.replace(/\u00A0/g, ' ')
+.trim()
+.replace(/\u2212/g, '-');
   if (!raw) return null;
-  const isNeg = /^-|^\(\s*(?:[A-Za-z$£€\u0600-\u06FF.\s]*)\d/.test(raw);
+  // Only explicit leading minus sign is negative (NEVER parentheses, since Meta wraps positive balances in "(EGP 1,500.00)")
+  const isNeg = /^-\s*\d/.test(raw);
   let t = raw.replace(/[^\d.,\s]/g, '').replace(/\s+/g, ' ').trim();
   t = t.replace(/^[.,\s]+|[.,\s]+$/g, '');
   if (!t || !/\d/.test(t)) return null;
@@ -520,7 +525,11 @@ return res;
   }
   if (!raw) return res;
 
-  const norm = normalizeFundsDigits(raw).replace(/[\u2212\u2013\u2014]/g, '-');
+  // Strip invisible RTL/LTR BiDi marks, normalize NBSP, convert ONLY Unicode minus (\u2212) to '-'
+  const norm = normalizeFundsDigits(raw)
+.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF]/g, '')
+.replace(/\u00A0/g, ' ')
+.replace(/\u2212/g, '-');
   const low = norm.toLowerCase();
   const balRe = /(available\s*(?:balance|funds)?|balance|prepaid\s*(?:funds|balance)|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق\s*الدفع|محفظة|أموال|بقيمة)/i;
   const cardLimitRe = /\b(?:card\s*limit|credit\s*limit|spending\s*limit|account\s*limit|threshold)\b|(?:حد\s*البطاقة|حد\s*الصرف|الحد\s*الائتماني)/i;
@@ -558,30 +567,30 @@ if (/\d/.test(strippedSec)) cleaned = strippedSec;
   }
 
   const numPat = '(-?\\d[\\d.,\\s]*\\d|-?\\d)';
-  const extractSigned = (m, isBefore) => {
+  // Currency before number: "-EGP 500" or "(-EGP 500)" -> negative; "(EGP 500)" or " - EGP 500" -> POSITIVE!
+  const matchCurBefore = (pat) => {
+const m = cleaned.match(new RegExp('(?:^|[\\s:(])(-)?' + pat + '\\s*' + numPat, 'i'));
 if (!m) return null;
-if (isBefore) {
-  const sign = (m[1] === '-' || m[1] === '(') ? '-' : '';
-  const tok = (sign && !String(m[2]).startsWith('-')) ? (sign + m[2]) : m[2];
-  return parseFundsNumberToken(tok);
-}
-return parseFundsNumberToken(m[1]);
+const sign = m[1] === '-' ? '-' : '';
+const tok = (sign && !String(m[2]).startsWith('-')) ? (sign + m[2]) : m[2];
+return parseFundsNumberToken(tok);
+  };
+  // Number before currency: "(-50 EGP)" or "-50 ج.م" -> negative; "(500 EGP)" or " - 500 ج.م" -> POSITIVE!
+  const matchCurAfter = (pat) => {
+const m = cleaned.match(new RegExp('(?:^|[\\s:(])' + numPat + '\\s*' + pat, 'i'));
+return m ? parseFundsNumberToken(m[1]) : null;
   };
 
   if (acctCurPat) {
-const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + acctCurPat + '\\s*' + numPat, 'i'));
-const v1 = extractSigned(mB, true);
+const v1 = matchCurBefore(acctCurPat);
 if (v1 !== null) { res.fundsBalance = v1; res.confidence = 'exact_currency'; return res; }
-const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + acctCurPat, 'i'));
-const v2 = extractSigned(mA, false);
+const v2 = matchCurAfter(acctCurPat);
 if (v2 !== null) { res.fundsBalance = v2; res.confidence = 'exact_currency'; return res; }
   }
   if (!curCode) {
-const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + allCurPat + '\\s*' + numPat, 'i'));
-const v3 = extractSigned(mB, true);
+const v3 = matchCurBefore(allCurPat);
 if (v3 !== null) { res.fundsBalance = v3; res.confidence = 'currency'; return res; }
-const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + allCurPat, 'i'));
-const v4 = extractSigned(mA, false);
+const v4 = matchCurAfter(allCurPat);
 if (v4 !== null) { res.fundsBalance = v4; res.confidence = 'currency'; return res; }
   }
   const parenMatches = cleaned.match(/\(([^)]+)\)/g) || [];
@@ -659,7 +668,7 @@ function pickLatestPostDate(resp, nowMs, opts = {}) {
   });
   return { ms: maxMs, date: maxDate, items };
 }
-// Material accounting (V14.3.2):
+// Material accounting (V14.3.3):
 // - seenPostIds contains ONLY paid/baseline/historical ids. Unpaid ids live in
 //   _meta.pendingMaterialPostIds (+ pendingMaterialDeduction count) so a refill
 //   deducts the remainder exactly once, even if the post left the limit window.
@@ -1908,7 +1917,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.3.2 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.3.3 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -2033,7 +2042,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V14.3.2 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V14.3.3 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !isMorningWindowEligible(MODE, cairo.hour, FORCE_MORNING)) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour} (outside 9..13 recovery window).`);
@@ -2380,12 +2389,12 @@ ${JSON.stringify(payload)}
                 const backupObj = {
                   format: 'SMM_FULL_BACKUP',
                   schemaVersion: 1421,
-                  appVersion: 'V14.3.2',
+                  appVersion: 'V14.3.3',
                   source: 'github_actions_auto_backup',
                   exportedAt: `${cairo.date} ${cairo.time}`,
                   manifest: {
                     createdAt: new Date().toISOString(),
-                    formatVersion: '14.3.2',
+                    formatVersion: '14.3.3',
                     truncated: false,
                     counts: {
                       accounts: bkAccs.rows.length,

@@ -7,14 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مدير السوشيال" />
-  <title>Social Manager — V14.3.2</title>
+  <title>Social Manager — V14.3.3</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" href="css/app.css?v=14.3.2" />
+  <link rel="stylesheet" href="css/app.css?v=14.3.3" />
 </head>
 <body>
 
@@ -73,12 +73,12 @@
 
   <!-- SCREEN 2: التطبيق الرئيسي -->
   <div id="appShell" class="hidden">
-    <!-- V14.3.2: Pull-to-Refresh Indicator -->
+    <!-- V14.3.3: Pull-to-Refresh Indicator -->
     <div id="ptrIndicator" class="ptr-indicator" aria-hidden="true">
       <span class="ptr-spinner"></span>
       <span id="ptrText">↓ اسحب للتحديث</span>
     </div>
-    <!-- V14.3.2: Apple Dynamic Island Unified Live Status Pill -->
+    <!-- V14.3.3: Apple Dynamic Island Unified Live Status Pill -->
     <button type="button" id="dynamicIslandPill" class="dynamic-island hidden" onclick="handleDynamicIslandClick()" aria-label="الحالة المباشرة">
       <span class="di-dot" id="diDot"></span>
       <span class="di-label" id="diLabel">—</span>
@@ -86,7 +86,7 @@
     </button>
     <div class="topbar">
       <div class="topbar-brand-wrap">
-        <h1>Social Manager <span class="v10-pill">V14.3.2</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span> <button type="button" id="offlineQueuePill" class="offline-pill hidden" onclick="handleOfflinePillClick()" title="حالة الاتصال وطابور الأوفلاين">📡 أوفلاين</button></h1>
+        <h1>Social Manager <span class="v10-pill">V14.3.3</span> <span id="readOnlyBadge" class="badge badge-purple hidden">View Only</span> <span id="topTokenExpiredPill" class="token-top-warn hidden edit-only" onclick="switchTab('settings')">Token Expired</span> <button type="button" id="offlineQueuePill" class="offline-pill hidden" onclick="handleOfflinePillClick()" title="حالة الاتصال وطابور الأوفلاين">📡 أوفلاين</button></h1>
         <div class="sub" id="todayLabel">جاري التحديث...</div>
       </div>
       <div class="topbar-apple-actions">
@@ -113,7 +113,7 @@
       </div>
     </div>
 
-    <!-- V14.3.2: Apple Frosted Glass Quick Menu Popover -->
+    <!-- V14.3.3: Apple Frosted Glass Quick Menu Popover -->
     <div id="topbarPopover" class="apple-popover hidden">
       <div class="apple-pop-section">التقارير والأدوات</div>
       <button type="button" class="apple-pop-item is-accent edit-only" onclick="closeAllPopovers(); openMorningRadioModal();">
@@ -151,7 +151,7 @@
       </button>
     </div>
 
-    <!-- V14.3.2: Dynamic Per-Account Frosted Action Popover -->
+    <!-- V14.3.3: Dynamic Per-Account Frosted Action Popover -->
     <div id="accActionPopover" class="apple-popover hidden"></div>
 
     <div class="container">
@@ -169,17 +169,17 @@
       <section id="tab-today">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- V14.3.2: High-Visibility Critical Alerts Center -->
+        <!-- V14.3.3: High-Visibility Critical Alerts Center -->
         <div id="criticalAlertsBanner" class="alert-center-card hidden"></div>
-        <!-- V14.3.2: AI Executive Daily Brief (Background + On-Demand) -->
+        <!-- V14.3.3: AI Executive Daily Brief (Background + On-Demand) -->
         <div id="aiDailyBriefCard" class="ai-brief-card hidden"></div>
-        <!-- V14.3.2: Proactive AI Co-Pilot & Slip Detector -->
+        <!-- V14.3.3: Proactive AI Co-Pilot & Slip Detector -->
         <div id="aiCopilotCard" class="copilot-card hidden"></div>
 
-        <!-- V14.3.2: Egyptian Seasons Radar Alert Banner (auto-shows when season <= 10 days) -->
+        <!-- V14.3.3: Egyptian Seasons Radar Alert Banner (auto-shows when season <= 10 days) -->
         <div id="seasonsRadarBanner" class="seasons-banner hidden"></div>
 
-        <!-- V14.3.2: Clean Segmented Switch for Today Workspace -->
+        <!-- V14.3.3: Clean Segmented Switch for Today Workspace -->
         <div class="today-switch-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <div class="seg-tabs" id="todaySubTabs">
             <button type="button" class="seg-btn active" data-tsub="radar" onclick="setTodaySubTab('radar')">الرادار</button>
@@ -632,7 +632,7 @@
             <span class="badge badge-ok">موصى به</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V14.3.2</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
+            ارفع ملف <strong>JSON</strong> المصدّر من نسخة <strong>جوجل شيت V14.3.3</strong> عشان تنقل كل الأكونتات + المهام + الأرشيف + المهام الجانبية + اختيارات المتابعة + تقارير الإعلانات و<strong>رصيد Funds</strong> زي ما هي بالظبط من غير أي مشاكل ترميز أو تكرار CSV.
           </p>
           <label class="checkbox-row" style="margin-bottom:10px;">
             <input type="checkbox" id="chkExportIncludeToken" />
@@ -659,7 +659,7 @@
     <!-- Bottom Navigation -->
     <nav class="nav-bar" id="mainNavBar">
     <div class="nav-sidebar-head">
-      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V14.3.2</span></div>
+      <div class="nav-sidebar-brand">Social Manager <span class="v10-pill">V14.3.3</span></div>
       <div class="nav-sidebar-sub">Workspace Control</div>
     </div>
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
@@ -1163,7 +1163,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 10: ملخص صباحك اليوم (V14.3.2) ================= -->
+  <!-- ================= MODAL 10: ملخص صباحك اليوم (V14.3.3) ================= -->
   <div id="morningSummaryModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeMorningSummaryModal()">
     <div class="modal" style="max-width:680px;">
       <div class="card-header" style="margin-bottom:10px;">
@@ -1180,7 +1180,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 11: Meta Asset Scanner (V14.3.2) ================= -->
+  <!-- ================= MODAL 11: Meta Asset Scanner (V14.3.3) ================= -->
   <div id="metaScannerModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeMetaScannerModal()">
     <div class="modal" style="max-width:740px;">
       <div class="card-header" style="margin-bottom:8px;">
@@ -1214,7 +1214,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V14.3.2) ================= -->
+  <!-- ================= MODAL 12: Command Palette (Ctrl+K — V14.3.3) ================= -->
   <div id="commandPaletteModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCommandPalette()">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
@@ -1228,10 +1228,10 @@
     </div>
   </div>
 
-  <!-- ================= FLOATING MULTI-TIMER BAR (V14.3.2) ================= -->
+  <!-- ================= FLOATING MULTI-TIMER BAR (V14.3.3) ================= -->
   <div id="workSessionBar" class="ws-float-bar hidden edit-only" onclick="openWorkSessionModal()" title="اضغط لفتح مساحة بداية شغل"></div>
 
-  <!-- ================= MODAL 13: Work Session — بداية شغل (V14.3.2) ================= -->
+  <!-- ================= MODAL 13: Work Session — بداية شغل (V14.3.3) ================= -->
   <div id="workSessionModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeWorkSessionModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1307,7 +1307,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 14: Weekly Digest — ملخص الأسبوع (V14.3.2) ================= -->
+  <!-- ================= MODAL 14: Weekly Digest — ملخص الأسبوع (V14.3.3) ================= -->
   <div id="weeklyDigestModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeWeeklyDigestModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1324,7 +1324,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 15: End-of-Day Recap — ملخص نهاية اليوم (V14.3.2) ================= -->
+  <!-- ================= MODAL 15: End-of-Day Recap — ملخص نهاية اليوم (V14.3.3) ================= -->
   <div id="eodRecapModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeEodRecapModal()">
     <div class="modal" style="max-width:600px;">
       <div class="modal-head">
@@ -1341,7 +1341,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 16: Gemini AI Studio (V14.3.2) ================= -->
+  <!-- ================= MODAL 16: Gemini AI Studio (V14.3.3) ================= -->
   <div id="aiStudioModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAiStudioModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1360,7 +1360,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 17: AI Magic Task Parser (V14.3.2) ================= -->
+  <!-- ================= MODAL 17: AI Magic Task Parser (V14.3.3) ================= -->
   <div id="aiMagicTaskModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAiMagicTaskModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1381,7 +1381,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 18: Voice-to-Action (Zero-Typing — V14.3.2) ================= -->
+  <!-- ================= MODAL 18: Voice-to-Action (Zero-Typing — V14.3.3) ================= -->
   <div id="voiceActionModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeVoiceActionModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1410,7 +1410,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 19: Time vs Retainer ROI (V14.3.2) ================= -->
+  <!-- ================= MODAL 19: Time vs Retainer ROI (V14.3.3) ================= -->
   <div id="timeRoiModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeTimeRetainerRoiModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1427,7 +1427,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 20: تعيين كلمة مرور جديدة (Password Recovery — V14.3.2) ================= -->
+  <!-- ================= MODAL 20: تعيين كلمة مرور جديدة (Password Recovery — V14.3.3) ================= -->
   <div id="passwordRecoveryModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true">
     <div class="modal" style="max-width:440px;">
       <div class="modal-head">
@@ -1458,7 +1458,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 21: غرفة عمليات البراند (Brand Command Room — V14.3.2) ================= -->
+  <!-- ================= MODAL 21: غرفة عمليات البراند (Brand Command Room — V14.3.3) ================= -->
   <div id="brandCommandRoomModal" class="modal-backdrop top-layer bcr-backdrop hidden" role="dialog" aria-modal="true">
     <div class="bcr-shell">
       <div class="bcr-header">
@@ -1490,7 +1490,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 22: وضع التجميع حسب نوع المهمة (Batching Mode — V14.3.2) ================= -->
+  <!-- ================= MODAL 22: وضع التجميع حسب نوع المهمة (Batching Mode — V14.3.3) ================= -->
   <div id="batchingModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeBatchingModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1509,7 +1509,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 23: رادار المواسم والمناسبات المصرية (Seasons Radar — V14.3.2) ================= -->
+  <!-- ================= MODAL 23: رادار المواسم والمناسبات المصرية (Seasons Radar — V14.3.3) ================= -->
   <div id="seasonsRadarModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeSeasonsRadarModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1527,7 +1527,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 24: جرد الماتريال الأسبوعي (Weekly Material Audit — V14.3.2) ================= -->
+  <!-- ================= MODAL 24: جرد الماتريال الأسبوعي (Weekly Material Audit — V14.3.3) ================= -->
   <div id="materialAuditModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeMaterialAuditModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1546,7 +1546,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 25: تفصيلات الأداء الخفية + سجل تغييرات ميتا (V14.3.2) ================= -->
+  <!-- ================= MODAL 25: تفصيلات الأداء الخفية + سجل تغييرات ميتا (V14.3.3) ================= -->
   <div id="metaBreakdownsModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeMetaBreakdownsModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1574,7 +1574,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 26: المبيعات والـ ROAS + A/B Markers + مقارنة الشهور + المنافسين (V14.3.2) ================= -->
+  <!-- ================= MODAL 26: المبيعات والـ ROAS + A/B Markers + مقارنة الشهور + المنافسين (V14.3.3) ================= -->
   <div id="salesRoasModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeSalesRoasModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1594,7 +1594,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 27: محاكي القرارات (What-If) وحاسبة الميديا بايينج (V14.3.2) ================= -->
+  <!-- ================= MODAL 27: محاكي القرارات (What-If) وحاسبة الميديا بايينج (V14.3.3) ================= -->
   <div id="adsSimulatorModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAdsSimulatorModal()">
     <div class="modal ws-modal">
       <div class="modal-head">
@@ -1608,7 +1608,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 28: البودكاست الصباحي الخاص بيك (AI Morning Radio — V14.3.2) ================= -->
+  <!-- ================= MODAL 28: البودكاست الصباحي الخاص بيك (AI Morning Radio — V14.3.3) ================= -->
   <div id="morningRadioModal" class="modal-backdrop top-layer hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeMorningRadioModal()">
     <div class="modal ai-modal">
       <div class="modal-head">
@@ -1638,7 +1638,7 @@
     </div>
   </div>
 
-  <!-- ================= V14.3.2: iOS Frosted Action Sheet ================= -->
+  <!-- ================= V14.3.3: iOS Frosted Action Sheet ================= -->
   <div id="appleActionSheet" class="modal-backdrop top-layer ios-as-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAppleActionSheet()">
     <div class="ios-as-wrap">
       <div class="ios-as-group">
@@ -1665,16 +1665,16 @@
   </div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/core.js?v=14.3.2"></script>
-  <script src="js/v13-ux.js?v=14.3.2"></script>
-  <script src="js/ui.js?v=14.3.2"></script>
-  <script src="js/meta.js?v=14.3.2"></script>
-  <script src="js/focus.js?v=14.3.2"></script>
-  <script src="js/ai.js?v=14.3.2"></script>
-  <script src="js/v13-phase2.js?v=14.3.2"></script>
-  <script src="js/v13-phase3.js?v=14.3.2"></script>
-  <script src="js/v13-phase4.js?v=14.3.2"></script>
-  <script src="js/v14-apple.js?v=14.3.2"></script>
+  <script src="js/core.js?v=14.3.3"></script>
+  <script src="js/v13-ux.js?v=14.3.3"></script>
+  <script src="js/ui.js?v=14.3.3"></script>
+  <script src="js/meta.js?v=14.3.3"></script>
+  <script src="js/focus.js?v=14.3.3"></script>
+  <script src="js/ai.js?v=14.3.3"></script>
+  <script src="js/v13-phase2.js?v=14.3.3"></script>
+  <script src="js/v13-phase3.js?v=14.3.3"></script>
+  <script src="js/v13-phase4.js?v=14.3.3"></script>
+  <script src="js/v14-apple.js?v=14.3.3"></script>
 
 </body>
 </html>

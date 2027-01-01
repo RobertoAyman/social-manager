@@ -321,9 +321,14 @@
     }
 
     function parseFundsNumberToken(tok) {
-      let raw = String(tok || '').trim().replace(/[\u2212\u2013\u2014]/g, '-');
+      let raw = String(tok || '')
+        .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF]/g, '')
+        .replace(/\u00A0/g, ' ')
+        .trim()
+        .replace(/\u2212/g, '-');
       if (!raw) return null;
-      const isNeg = /^-|^\(\s*(?:[A-Za-z$£€\u0600-\u06FF.\s]*)\d/.test(raw);
+      // Only explicit leading minus sign is negative (NEVER parentheses, since Meta wraps positive balances in "(EGP 1,500.00)")
+      const isNeg = /^-\s*\d/.test(raw);
       let t = raw.replace(/[^\d.,\s]/g, '').replace(/\s+/g, ' ').trim();
       t = t.replace(/^[.,\s]+|[.,\s]+$/g, '');
       if (!t || !/\d/.test(t)) return null;
@@ -368,7 +373,11 @@
       }
       if (!raw) return res;
 
-      const norm = normalizeFundsDigits(raw).replace(/[\u2212\u2013\u2014]/g, '-');
+      // Strip invisible RTL/LTR BiDi marks, normalize NBSP, convert ONLY Unicode minus (\u2212) to '-'
+      const norm = normalizeFundsDigits(raw)
+        .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF]/g, '')
+        .replace(/\u00A0/g, ' ')
+        .replace(/\u2212/g, '-');
       const low = norm.toLowerCase();
       const balRe = /(available\s*(?:balance|funds)?|balance|prepaid\s*(?:funds|balance)|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق\s*الدفع|محفظة|أموال|بقيمة)/i;
       const cardLimitRe = /\b(?:card\s*limit|credit\s*limit|spending\s*limit|account\s*limit|threshold)\b|(?:حد\s*البطاقة|حد\s*الصرف|الحد\s*الائتماني)/i;
@@ -406,30 +415,30 @@
       }
 
       const numPat = '(-?\\d[\\d.,\\s]*\\d|-?\\d)';
-      const extractSigned = (m, isBefore) => {
+      // Currency before number: "-EGP 500" or "(-EGP 500)" -> negative; "(EGP 500)" or " - EGP 500" -> POSITIVE!
+      const matchCurBefore = (pat) => {
+        const m = cleaned.match(new RegExp('(?:^|[\\s:(])(-)?' + pat + '\\s*' + numPat, 'i'));
         if (!m) return null;
-        if (isBefore) {
-          const sign = (m[1] === '-' || m[1] === '(') ? '-' : '';
-          const tok = (sign && !String(m[2]).startsWith('-')) ? (sign + m[2]) : m[2];
-          return parseFundsNumberToken(tok);
-        }
-        return parseFundsNumberToken(m[1]);
+        const sign = m[1] === '-' ? '-' : '';
+        const tok = (sign && !String(m[2]).startsWith('-')) ? (sign + m[2]) : m[2];
+        return parseFundsNumberToken(tok);
+      };
+      // Number before currency: "(-50 EGP)" or "-50 ج.م" -> negative; "(500 EGP)" or " - 500 ج.م" -> POSITIVE!
+      const matchCurAfter = (pat) => {
+        const m = cleaned.match(new RegExp('(?:^|[\\s:(])' + numPat + '\\s*' + pat, 'i'));
+        return m ? parseFundsNumberToken(m[1]) : null;
       };
 
       if (acctCurPat) {
-        const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + acctCurPat + '\\s*' + numPat, 'i'));
-        const v1 = extractSigned(mB, true);
+        const v1 = matchCurBefore(acctCurPat);
         if (v1 !== null) { res.fundsBalance = v1; res.confidence = 'exact_currency'; return res; }
-        const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + acctCurPat, 'i'));
-        const v2 = extractSigned(mA, false);
+        const v2 = matchCurAfter(acctCurPat);
         if (v2 !== null) { res.fundsBalance = v2; res.confidence = 'exact_currency'; return res; }
       }
       if (!curCode) {
-        const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + allCurPat + '\\s*' + numPat, 'i'));
-        const v3 = extractSigned(mB, true);
+        const v3 = matchCurBefore(allCurPat);
         if (v3 !== null) { res.fundsBalance = v3; res.confidence = 'currency'; return res; }
-        const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + allCurPat, 'i'));
-        const v4 = extractSigned(mA, false);
+        const v4 = matchCurAfter(allCurPat);
         if (v4 !== null) { res.fundsBalance = v4; res.confidence = 'currency'; return res; }
       }
       const parenMatches = cleaned.match(/\(([^)]+)\)/g) || [];
@@ -455,8 +464,20 @@
       let obj = raw;
       if (typeof raw === 'string' && raw.trim()) { try { obj = JSON.parse(raw); } catch (e) { obj = {}; } }
       if (!obj || typeof obj !== 'object') obj = {};
+      const normCur = obj.currency ? sanitizeCurrency(obj.currency) : '';
+      let normFunds = (obj.fundsBalance === null || obj.fundsBalance === undefined || obj.fundsBalance === '' || !isFinite(Number(obj.fundsBalance))) ? null : Number(obj.fundsBalance);
+      let normAlerts = Array.isArray(obj.alerts) ? obj.alerts : [];
+      if (normFunds !== null && normFunds < 0 && obj.fundingDisplayString) {
+        const healed = parseFundingSourceFunds({ display_string: String(obj.fundingDisplayString) }, obj.isPrepayAccount === true, normCur || 'EGP');
+        if (healed && healed.fundsBalance !== null && healed.fundsBalance >= 0) {
+          normFunds = healed.fundsBalance;
+          if (normFunds > getFundsEmptyThreshold(normCur || 'EGP')) {
+            normAlerts = normAlerts.filter(al => !(al && al.code === 'funds_low' && al.level === 'danger'));
+          }
+        }
+      }
       return Object.assign({}, obj, {
-        currency: obj.currency ? sanitizeCurrency(obj.currency) : '',
+        currency: normCur,
         accountStatusCode: Number(obj.accountStatusCode) || 0,
         accountStatusAr: obj.accountStatusAr ? String(obj.accountStatusAr) : '',
         disableReasonAr: obj.disableReasonAr ? String(obj.disableReasonAr) : '',
@@ -465,7 +486,7 @@
         spendCap: Number(obj.spendCap) || 0,
         spendCapLeft: (obj.spendCapLeft === null || obj.spendCapLeft === undefined) ? null : Number(obj.spendCapLeft),
         isPrepayAccount: (obj.isPrepayAccount === true || obj.isPrepayAccount === false) ? obj.isPrepayAccount : null,
-        fundsBalance: (obj.fundsBalance === null || obj.fundsBalance === undefined || obj.fundsBalance === '' || !isFinite(Number(obj.fundsBalance))) ? null : Number(obj.fundsBalance),
+        fundsBalance: normFunds,
         hasRealFunds: (obj.hasRealFunds === true || obj.hasRealFunds === false) ? obj.hasRealFunds : null,
         fundingDisplayString: obj.fundingDisplayString ? String(obj.fundingDisplayString) : '',
         fundingType: Number(obj.fundingType) || 0,
@@ -476,7 +497,7 @@
         dailySeries: Array.isArray(obj.dailySeries) ? obj.dailySeries : [],
         pausedSpentCount: Number(obj.pausedSpentCount) || 0,
         campaigns: Array.isArray(obj.campaigns) ? obj.campaigns : [],
-        alerts: Array.isArray(obj.alerts) ? obj.alerts : [],
+        alerts: normAlerts,
         syncStatus: obj.syncStatus || 'complete',
         sectionErrors: Array.isArray(obj.sectionErrors) ? obj.sectionErrors : [],
         syncedAt: obj.syncedAt || '',
