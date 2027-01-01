@@ -1,5 +1,5 @@
 // ============================================================
-// مدير السوشيال ميديا V14.2.2 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V14.3.2 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
 import crypto from 'node:crypto';
@@ -659,7 +659,7 @@ function pickLatestPostDate(resp, nowMs, opts = {}) {
   });
   return { ms: maxMs, date: maxDate, items };
 }
-// Material accounting (V14.2.2):
+// Material accounting (V14.3.2):
 // - seenPostIds contains ONLY paid/baseline/historical ids. Unpaid ids live in
 //   _meta.pendingMaterialPostIds (+ pendingMaterialDeduction count) so a refill
 //   deducts the remainder exactly once, even if the post left the limit window.
@@ -1908,7 +1908,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.2.2 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.3.2 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -2033,7 +2033,7 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V14.2.2 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V14.3.2 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
   if (MODE === 'morning' && !isMorningWindowEligible(MODE, cairo.hour, FORCE_MORNING)) {
     console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour} (outside 9..13 recovery window).`);
@@ -2380,12 +2380,12 @@ ${JSON.stringify(payload)}
                 const backupObj = {
                   format: 'SMM_FULL_BACKUP',
                   schemaVersion: 1421,
-                  appVersion: 'V14.2.2',
+                  appVersion: 'V14.3.2',
                   source: 'github_actions_auto_backup',
                   exportedAt: `${cairo.date} ${cairo.time}`,
                   manifest: {
                     createdAt: new Date().toISOString(),
-                    formatVersion: '14.2.2',
+                    formatVersion: '14.3.2',
                     truncated: false,
                     counts: {
                       accounts: bkAccs.rows.length,
