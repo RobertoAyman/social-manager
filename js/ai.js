@@ -88,7 +88,15 @@
       if (!key) { showToast('أضف Gemini API Key أولاً'); return; }
       setLoading(true, 'جاري جلب الموديلات المتاحة لمفتاحك...');
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tOut = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+        let res;
+        try {
+          res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+            headers: { 'x-goog-api-key': key },
+            signal: ctrl ? ctrl.signal : undefined
+          });
+        } finally { if (tOut) clearTimeout(tOut); }
         const data = await res.json();
         if (!res.ok || data.error) throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
         const list = (Array.isArray(data.models) ? data.models : [])
@@ -125,6 +133,19 @@
       }
     }
 
+    function pruneExpiredAiCache() {
+      try {
+        const now = Date.now();
+        for (let k = localStorage.length - 1; k >= 0; k--) {
+          const key = localStorage.key(k);
+          if (!key || !key.startsWith(AI_CACHE_PREFIX)) continue;
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+            if (!parsed || !parsed.ts || (now - parsed.ts) > 24 * 3600000) localStorage.removeItem(key);
+          } catch (_) { localStorage.removeItem(key); }
+        }
+      } catch (e) {}
+    }
     function clearAiCache() {
       try {
         Object.keys(localStorage).forEach(k => { if (k.startsWith(AI_CACHE_PREFIX)) localStorage.removeItem(k); });
@@ -140,7 +161,23 @@
       return null;
     }
     function setAiCache(cacheKey, data) {
-      try { localStorage.setItem(AI_CACHE_PREFIX + cacheKey, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+      try {
+        const entries = [];
+        for (let k = 0; k < localStorage.length; k++) {
+          const key = localStorage.key(k);
+          if (key && key.startsWith(AI_CACHE_PREFIX)) {
+            try {
+              const obj = JSON.parse(localStorage.getItem(key) || 'null');
+              entries.push({ key, ts: (obj && obj.ts) || 0 });
+            } catch (_) { entries.push({ key, ts: 0 }); }
+          }
+        }
+        if (entries.length >= 30) {
+          entries.sort((a, b) => a.ts - b.ts);
+          entries.slice(0, entries.length - 29).forEach(e => localStorage.removeItem(e.key));
+        }
+        localStorage.setItem(AI_CACHE_PREFIX + cacheKey, JSON.stringify({ ts: Date.now(), data }));
+      } catch (e) {}
     }
 
     async function callGeminiRaw(promptText, opts) {
@@ -153,7 +190,19 @@
       }
       const initialModel = normalizeGeminiModelName(o.model || getGeminiModel() || DEFAULT_GEMINI_MODEL);
       const tryOnce = async (mdl) => {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const rawProxy = String((window.APP_CONFIG && window.APP_CONFIG.EDGE_PROXY_URL) || '').trim();
+        let edgeProxy = '';
+        if (rawProxy) {
+          try {
+            const pu = new URL(rawProxy);
+            if (pu.protocol === 'https:' && (/^[a-z0-9-]+\.supabase\.co$/i.test(pu.hostname) || /^[a-z0-9-]+\.supabase\.in$/i.test(pu.hostname)) && pu.pathname.startsWith('/functions/v1/')) {
+              edgeProxy = pu.origin + pu.pathname.replace(/\/+$/, '');
+            }
+          } catch (_) {}
+        }
+        const url = edgeProxy
+          ? `${edgeProxy}?service=gemini&model=${encodeURIComponent(mdl)}`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
         const body = {
           contents: [{ role: 'user', parts: [{ text: promptText }] }],
           generationConfig: {
@@ -162,11 +211,20 @@
           }
         };
         if (o.jsonMode) body.generationConfig.responseMimeType = 'application/json';
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (o.signal && ctrl) { if (o.signal.aborted) ctrl.abort(); else o.signal.addEventListener('abort', () => ctrl.abort(), { once: true }); }
+        const tOut = ctrl ? setTimeout(() => ctrl.abort(), 28000) : null;
+        let res;
+        try {
+          const hdrs = { 'Content-Type': 'application/json' };
+          if (edgeProxy && sb) {
+            const { data: sess } = await sb.auth.getSession();
+            if (sess && sess.session && sess.session.access_token) hdrs['Authorization'] = 'Bearer ' + sess.session.access_token;
+          } else {
+            hdrs['x-goog-api-key'] = apiKey;
+          }
+          res = await fetch(url, { method: 'POST', headers: hdrs, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+        } finally { if (tOut) clearTimeout(tOut); }
         const data = await res.json();
         if (!res.ok || data.error) {
           const errMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
@@ -818,7 +876,7 @@ ${JSON.stringify(snapshot)}
       }
       const initialModel = normalizeGeminiModelName(o.model || getGeminiModel() || DEFAULT_GEMINI_MODEL);
       const tryOnce = async (mdl) => {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`;
         const body = {
           contents: [{ role: 'user', parts: partsArray }],
           generationConfig: {
@@ -827,11 +885,18 @@ ${JSON.stringify(snapshot)}
           }
         };
         if (o.jsonMode) body.generationConfig.responseMimeType = 'application/json';
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (o.signal && ctrl) { if (o.signal.aborted) ctrl.abort(); else o.signal.addEventListener('abort', () => ctrl.abort(), { once: true }); }
+        const tOut = ctrl ? setTimeout(() => ctrl.abort(), 35000) : null;
+        let res;
+        try {
+          res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify(body),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+        } finally { if (tOut) clearTimeout(tOut); }
         const data = await res.json();
         if (!res.ok || data.error) {
           const err = new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
@@ -862,8 +927,26 @@ ${JSON.stringify(snapshot)}
     }
 
     // ====== Feature 2A: Voice-to-Action ======
+    let VOICE_CANCELLED = false;
+    let VOICE_GEN_ID = 0;
+    let VOICE_FETCH_CTRL = null;
+    let VOICE_MAX_TIMER = null;
+    function isCurrentVoiceGen(gen) {
+      return !VOICE_CANCELLED && gen === VOICE_GEN_ID;
+    }
+    function cancelVoiceSession() {
+      // Invalidate every callback captured by the previous session first,
+      // then abort its fetch and stop its recorder/stream. A late onstop
+      // from that session will see a stale generation and do nothing.
+      VOICE_CANCELLED = true;
+      VOICE_GEN_ID++;
+      try { if (VOICE_FETCH_CTRL) VOICE_FETCH_CTRL.abort(); } catch (_) {}
+      VOICE_FETCH_CTRL = null;
+      stopVoiceStreamQuietly();
+    }
     function openVoiceActionModal() {
       if (IS_READONLY) return;
+      cancelVoiceSession();
       closeAllPopovers();
       VOICE_PARSED_ACTIONS = [];
       const st = document.getElementById('voiceRecStatus');
@@ -874,17 +957,24 @@ ${JSON.stringify(snapshot)}
       if (pv) pv.innerHTML = '';
       if (ex) ex.classList.add('hidden');
       if (tf) tf.value = '';
+      VOICE_CANCELLED = false;
+      VOICE_GEN_ID++;
       document.getElementById('voiceActionModal').classList.remove('hidden');
     }
     function closeVoiceActionModal() {
-      stopVoiceStreamQuietly();
+      cancelVoiceSession();
       const m = document.getElementById('voiceActionModal');
       if (m) m.classList.add('hidden');
     }
     function stopVoiceStreamQuietly() {
-      try { if (VOICE_RECORDER && VOICE_RECORDER.state === 'recording') VOICE_RECORDER.stop(); } catch (e) {}
-      try { if (VOICE_STREAM) VOICE_STREAM.getTracks().forEach(t => t.stop()); } catch (e) {}
+      if (VOICE_MAX_TIMER) { clearTimeout(VOICE_MAX_TIMER); VOICE_MAX_TIMER = null; }
+      const recorder = VOICE_RECORDER;
+      const stream = VOICE_STREAM;
+      VOICE_RECORDER = null;
       VOICE_STREAM = null;
+      VOICE_CHUNKS = [];
+      try { if (recorder && recorder.state === 'recording') recorder.stop(); } catch (e) {}
+      try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (e) {}
       const btn = document.getElementById('btnVoiceMic');
       if (btn) btn.classList.remove('is-recording');
     }
@@ -893,7 +983,8 @@ ${JSON.stringify(snapshot)}
       const btn = document.getElementById('btnVoiceMic');
       const st = document.getElementById('voiceRecStatus');
       if (VOICE_RECORDER && VOICE_RECORDER.state === 'recording') {
-        VOICE_RECORDER.stop();
+        const recorder = VOICE_RECORDER;
+        recorder.stop();
         if (btn) btn.classList.remove('is-recording');
         if (st) st.textContent = '⏳ جاري إرسال التسجيل لـ Gemini AI وفهم الأوامر...';
         return;
@@ -902,27 +993,58 @@ ${JSON.stringify(snapshot)}
         showToast('المتصفح لا يدعم تسجيل المايك — استخدم خانة الكتابة أو مايك الكيبورد بالأسفل');
         return;
       }
+      const myVoiceGen = ++VOICE_GEN_ID;
+      VOICE_CANCELLED = false;
       try {
-        VOICE_STREAM = await navigator.mediaDevices.getUserMedia({ audio: true });
-        VOICE_CHUNKS = [];
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!isCurrentVoiceGen(myVoiceGen)) {
+          try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+          return;
+        }
+        // Session-local recorder/stream/chunks: callbacks below close over
+        // these (and myVoiceGen), never over the mutable globals, so a
+        // reopened modal can never receive the previous session's audio.
+        const chunks = [];
         const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
-        VOICE_RECORDER = mime ? new MediaRecorder(VOICE_STREAM, { mimeType: mime }) : new MediaRecorder(VOICE_STREAM);
-        VOICE_RECORDER.ondataavailable = (e) => { if (e.data && e.data.size > 0) VOICE_CHUNKS.push(e.data); };
-        VOICE_RECORDER.onstop = async () => {
-          try { if (VOICE_STREAM) VOICE_STREAM.getTracks().forEach(t => t.stop()); } catch (e) {}
-          VOICE_STREAM = null;
-          const blob = new Blob(VOICE_CHUNKS, { type: VOICE_RECORDER.mimeType || 'audio/webm' });
+        const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        VOICE_STREAM = stream;
+        VOICE_CHUNKS = chunks;
+        VOICE_RECORDER = recorder;
+        recorder.ondataavailable = (e) => {
+          if (!isCurrentVoiceGen(myVoiceGen)) return;
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = async () => {
+          try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+          if (!isCurrentVoiceGen(myVoiceGen)) return;
+          if (VOICE_MAX_TIMER) { clearTimeout(VOICE_MAX_TIMER); VOICE_MAX_TIMER = null; }
+          if (VOICE_RECORDER === recorder) VOICE_RECORDER = null;
+          if (VOICE_STREAM === stream) VOICE_STREAM = null;
+          if (VOICE_CHUNKS === chunks) VOICE_CHUNKS = [];
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
           if (blob.size < 300) {
             if (st) st.textContent = 'التسجيل قصير جداً — جرّب مرة تانية';
             return;
           }
-          await processVoiceBlobWithGemini(blob);
+          if (blob.size > 5 * 1024 * 1024) {
+            if (st) st.textContent = '⚠️ حجم التسجيل أكبر من 5 ميجا — سجّل رسالة أقصر';
+            return;
+          }
+          await processVoiceBlobWithGemini(blob, myVoiceGen);
         };
-        VOICE_RECORDER.start();
+        recorder.start();
+        const maxTimer = setTimeout(() => {
+          if (!isCurrentVoiceGen(myVoiceGen)) return;
+          if (recorder.state === 'recording') {
+            recorder.stop();
+            showToast('⏱ وصل التسجيل للحد الأقصى (60 ثانية) — جاري التحليل...');
+          }
+        }, 60000);
+        VOICE_MAX_TIMER = maxTimer;
         if (btn) btn.classList.add('is-recording');
         if (st) st.textContent = '🔴 جاري التسجيل... اضغط تاني للإيقاف والتنفيذ';
       } catch (err) {
-        showToast('لم يتم السماح بالمايك: ' + err.message);
+        if (isCurrentVoiceGen(myVoiceGen)) showToast('لم يتم السماح بالمايك: ' + err.message);
       }
     }
 
@@ -945,7 +1067,9 @@ ${JSON.stringify(accList)}
 {"transcript":"ملخص الكلام اللي اتقال","actions":[{"action":"topup|material|publish|story|task|retainer","accId":"id أو فارغ","accountName":"اسم الحساب أو عام","summary":"وصف واضح بالعربي للأمر","amount":0,"value":0,"mode":"add","days":7,"taskType":"متابعة","details":"","date":"${APP_DATA.today}","priority":"متوسط"}]}`;
     }
 
-    async function processVoiceBlobWithGemini(blob) {
+    async function processVoiceBlobWithGemini(blob, gen) {
+      const myGen = (typeof gen === 'number') ? gen : VOICE_GEN_ID;
+      if (!isCurrentVoiceGen(myGen)) return;
       const pv = document.getElementById('voiceActionPreview');
       const st = document.getElementById('voiceRecStatus');
       const ex = document.getElementById('btnExecVoiceActions');
@@ -958,14 +1082,20 @@ ${JSON.stringify(accList)}
           reader.onerror = reject;
           reader.readAsDataURL(blob);
         });
+        if (!isCurrentVoiceGen(myGen)) return;
         const cleanMime = String(blob.type || 'audio/webm').split(';')[0];
+        try { if (VOICE_FETCH_CTRL) VOICE_FETCH_CTRL.abort(); } catch (_) {}
+        const fetchCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        VOICE_FETCH_CTRL = fetchCtrl;
         const raw = await callGeminiMultimodal([
           { text: buildVoiceActionSystemPrompt() },
           { inlineData: { mimeType: cleanMime, data: b64 } }
-        ], { jsonMode: true, maxTokens: 1200, temperature: 0.2 });
-        renderVoiceParsedResult(parseJsonLoose(raw));
+        ], { jsonMode: true, maxTokens: 1200, temperature: 0.2, signal: fetchCtrl ? fetchCtrl.signal : undefined });
+        if (!isCurrentVoiceGen(myGen)) return;
+        renderVoiceParsedResult(parseJsonLoose(raw), myGen);
         if (st) st.textContent = '✅ تم فهم التسجيل — راجع الأوامر واضغط تنفيذ';
       } catch (err) {
+        if (!isCurrentVoiceGen(myGen)) return;
         if (st) st.textContent = 'اضغط على المايك للتجربة مرة أخرى';
         if (pv) pv.innerHTML = `<div class="ai-output-box">❌ ${esc(err.message)}</div>`;
       }
@@ -978,21 +1108,30 @@ ${JSON.stringify(accList)}
       const ex = document.getElementById('btnExecVoiceActions');
       if (ex) ex.classList.add('hidden');
       if (pv) pv.innerHTML = `<div class="ai-output-box" style="text-align:center; color:var(--muted);"><span class="ai-spinner-inline"></span> جاري تحليل الأوامر...</div>`;
+      // A new analysis supersedes any in-flight voice/text session.
+      const myGen = ++VOICE_GEN_ID;
+      VOICE_CANCELLED = false;
       try {
-        const raw = await callGeminiRaw(buildVoiceActionSystemPrompt() + `\n\nالنص:\n"${txt}"`, { jsonMode: true, maxTokens: 1100, temperature: 0.2 });
-        renderVoiceParsedResult(parseJsonLoose(raw));
+        try { if (VOICE_FETCH_CTRL) VOICE_FETCH_CTRL.abort(); } catch (_) {}
+        const fetchCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        VOICE_FETCH_CTRL = fetchCtrl;
+        const raw = await callGeminiRaw(buildVoiceActionSystemPrompt() + `\n\nالنص:\n"${txt}"`, { jsonMode: true, maxTokens: 1100, temperature: 0.2, signal: fetchCtrl ? fetchCtrl.signal : undefined });
+        if (!isCurrentVoiceGen(myGen)) return;
+        renderVoiceParsedResult(parseJsonLoose(raw), myGen);
       } catch (err) {
+        if (!isCurrentVoiceGen(myGen)) return;
         if (pv) pv.innerHTML = `<div class="ai-output-box">❌ ${esc(err.message)}</div>`;
       }
     }
 
-    function renderVoiceParsedResult(obj) {
+    function renderVoiceParsedResult(obj, gen) {
+      if (typeof gen === 'number' && !isCurrentVoiceGen(gen)) return;
       const pv = document.getElementById('voiceActionPreview');
       const ex = document.getElementById('btnExecVoiceActions');
       const acts = (obj && Array.isArray(obj.actions)) ? obj.actions : [];
       VOICE_PARSED_ACTIONS = acts;
       if (!acts.length) {
-        if (pv) pv.innerHTML = `<div class="ai-output-box">لم يتم استخراج أوامر واضحة.${obj && obj.transcript ? '\nالنص المفهوم: ' + obj.transcript : ''}</div>`;
+        if (pv) pv.innerHTML = `<div class="ai-output-box">لم يتم استخراج أوامر واضحة.${obj && obj.transcript ? '\nالنص المفهوم: ' + esc(obj.transcript) : ''}</div>`;
         return;
       }
       const typeLabel = { topup: '💳 شحن رصيد', material: '🎬 ماتريال', publish: '📝 نشر اليوم', story: '📱 جدولة ستوري', task: '📌 مهمة جديدة', retainer: '💼 باقة شهرية' };
@@ -1012,6 +1151,7 @@ ${JSON.stringify(accList)}
     }
 
     async function executeParsedVoiceActions() {
+      const execGen = VOICE_GEN_ID;
       const chosen = VOICE_PARSED_ACTIONS.filter((_, i) => {
         const c = document.getElementById('vActChk_' + i);
         return !c || c.checked;
@@ -1067,7 +1207,9 @@ ${JSON.stringify(accList)}
             if (!error) okCount++;
           }
         }
-        closeVoiceActionModal();
+        // Only close if this is still the same modal session; a reopened
+        // modal belongs to a newer generation and must stay open.
+        if (execGen === VOICE_GEN_ID) closeVoiceActionModal();
         await loadAllData();
         showToast(`✅ تم تنفيذ ${okCount} من ${chosen.length} أمر صوتي بنجاح!`);
       } catch (err) {

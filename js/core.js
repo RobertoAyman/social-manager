@@ -44,7 +44,16 @@
     }
 
     // ====== Helpers ======
+    const BUSINESS_TIMEZONE = 'Africa/Cairo';
     function getLocalToday() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: BUSINESS_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(new Date());
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        if (map.year && map.month && map.day) return `${map.year}-${map.month}-${map.day}`;
+      } catch (e) {}
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
@@ -83,16 +92,46 @@
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function fmtNum(n) { const v = Number(n) || 0; if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'; return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : v.toLocaleString(); }
     function safeDays(v) { return (v !== null && v !== undefined) ? v : 9999; }
-    function formatDaysAr(d) { if (d === null || d === undefined) return '—'; if (d <= 0) return 'نفد الرصيد'; if (d === 1) return 'يوم واحد'; if (d === 2) return 'يومين'; return d + ' يوم'; }
-    function expectedEndDate(todayStr, daysLeft) { if (!todayStr || daysLeft === null || daysLeft === undefined) return '—'; return daysLeft <= 0 ? 'نفد الرصيد' : addDaysClient(todayStr, Math.floor(daysLeft)); }
+    function formatDaysAr(d) { if (d === null || d === undefined) return '—'; if (d <= 0) return 'نفد الرصيد'; if (d < 1) return 'أقل من يوم'; if (d === 1) return 'يوم واحد'; if (d === 2) return 'يومين'; return d + ' يوم'; }
+    function expectedEndDate(todayStr, daysLeft) { if (!todayStr || daysLeft === null || daysLeft === undefined) return '—'; if (daysLeft <= 0) return 'نفد الرصيد'; if (daysLeft < 1) return 'اليوم (أقل من يوم)'; return addDaysClient(todayStr, Math.floor(daysLeft)); }
     function isStoryUrgent(a) { return a.storyAutoStatus === 'فاضي - جدول فوراً' || a.storyAutoStatus === 'غير مجدول'; }
     function isStorySoon(a) { return a.storyAutoStatus === 'آخر يوم النهاردة' || a.storyAutoStatus === 'فاضل يوم واحد'; }
     const FUNDS_EMPTY_THRESHOLD = 20;
+    function getFundsEmptyThreshold(currency) {
+      const c = sanitizeCurrency(currency);
+      if (c === 'USD' || c === 'EUR' || c === 'GBP' || c === 'KWD' || c === 'BHD' || c === 'OMR' || c === 'JOD') return 1;
+      if (c === 'SAR' || c === 'AED' || c === 'QAR') return 5;
+      return FUNDS_EMPTY_THRESHOLD;
+    }
+    function sanitizeCurrency(cur) {
+      const s = String(cur || '').trim().toUpperCase();
+      return /^[A-Z]{3}$/.test(s) ? s : 'EGP';
+    }
+    function sanitizeExternalUrl(rawUrl, opts) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      try {
+        const u = new URL(s);
+        if (u.protocol !== 'https:') return '';
+        if (opts && opts.driveOnly) {
+          const host = u.hostname.toLowerCase();
+          const okHost = host === 'drive.google.com' || host === 'docs.google.com' || host.endsWith('.google.com') || host === '1drv.ms' || host === 'dropbox.com' || host.endsWith('.dropbox.com');
+          if (!okHost) return '';
+        }
+        return u.href;
+      } catch (e) { return ''; }
+    }
+    function isSafeMetaGraphUrl(urlStr) {
+      try {
+        const u = new URL(String(urlStr || ''));
+        return u.protocol === 'https:' && (u.hostname === 'graph.facebook.com' || u.hostname.endsWith('.facebook.com'));
+      } catch (e) { return false; }
+    }
     function isAccountBlockedFromDelivery(rep) {
       if (!rep || typeof rep !== 'object') return false;
       const st = Number(rep.accountStatusCode || 1);
       const capEmpty = rep.spendCapLeft !== null && rep.spendCapLeft !== undefined && Number(rep.spendCapLeft) <= 0;
-      const fundsEmpty = hasFundsBalance(rep) && Number(rep.fundsBalance) <= FUNDS_EMPTY_THRESHOLD;
+      const fundsEmpty = hasFundsBalance(rep) && (rep.hasRealFunds !== false) && Number(rep.fundsBalance) <= getFundsEmptyThreshold(rep.currency);
       return Boolean(st !== 1 || capEmpty || fundsEmpty);
     }
     function getAlerts(a) {
@@ -101,7 +140,7 @@
       if (!raw.length) return [];
       const blocked = isAccountBlockedFromDelivery(rep);
       const fundsExist = hasFundsBalance(rep);
-      const fundsEmpty = fundsExist && Number(rep.fundsBalance) <= FUNDS_EMPTY_THRESHOLD;
+      const fundsEmpty = fundsExist && (rep.hasRealFunds !== false) && Number(rep.fundsBalance) <= getFundsEmptyThreshold(rep.currency);
       const capEmpty = rep.spendCapLeft !== null && rep.spendCapLeft !== undefined && Number(rep.spendCapLeft) <= 0;
       const out = [];
       const adIssues = [];
@@ -156,7 +195,7 @@
     function avatarHTML(acc, size) {
       const cls = size === 'sm' ? 'avatar-sm' : (size === 'lg' ? 'avatar-lg' : '');
       const ch = esc((acc && acc.name ? acc.name.trim().charAt(0) : '?').toUpperCase());
-      if (acc && acc.profilePic) return `<img class="avatar ${cls}" src="${esc(acc.profilePic)}" onerror="this.outerHTML='<span class=\\'avatar-fallback ${cls}\\'>${ch}</span>'" />`;
+      if (acc && acc.profilePic && /^https:\/\//i.test(String(acc.profilePic))) return `<img class="avatar ${cls}" src="${esc(acc.profilePic)}" alt="${esc(acc.name || 'Account')}" onerror="this.outerHTML='<span class=\\'avatar-fallback ${cls}\\'>${ch}</span>'" />`;
       return `<span class="avatar-fallback ${cls}">${ch}</span>`;
     }
     function pubStatusDisplay(st) {
@@ -282,8 +321,13 @@
     }
 
     function parseFundsNumberToken(tok) {
-      let t = String(tok || '').replace(/[^\d.,]/g, '');
+      let raw = String(tok || '').trim().replace(/[\u2212\u2013\u2014]/g, '-');
+      if (!raw) return null;
+      const isNeg = /^-|^\(\s*(?:[A-Za-z$£€\u0600-\u06FF.\s]*)\d/.test(raw);
+      let t = raw.replace(/[^\d.,\s]/g, '').replace(/\s+/g, ' ').trim();
+      t = t.replace(/^[.,\s]+|[.,\s]+$/g, '');
       if (!t || !/\d/.test(t)) return null;
+      t = t.replace(/(?<=\d)\s+(?=\d{3}(?:\D|$))/g, '').replace(/\s+/g, '');
       const lastC = t.lastIndexOf(',');
       const lastD = t.lastIndexOf('.');
       if (lastC >= 0 && lastD >= 0) {
@@ -297,54 +341,112 @@
         t = t.replace(/\./g, '');
       }
       const num = parseFloat(t);
-      if (!isFinite(num) || num < 0) return null;
-      return Math.round(num * 100) / 100;
+      if (!isFinite(num)) return null;
+      const signed = isNeg ? -Math.abs(num) : num;
+      return Math.round(signed * 100) / 100;
     }
 
     function parseFundingSourceFunds(fundingDetails, isPrepay, currency) {
-      const res = { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false };
+      const res = { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false, confidence: 'none' };
       if (!fundingDetails || typeof fundingDetails !== 'object') return res;
       const raw = String(fundingDetails.display_string || '').trim();
       res.fundingType = Number(fundingDetails.type) || 0;
       res.fundingDisplayString = raw.slice(0, 140);
+
+      const isValidDirect = (v) => (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v.trim())));
+      if (isValidDirect(fundingDetails.available_balance)) {
+        res.fundsBalance = Math.round(Number(fundingDetails.available_balance) * 100) / 100;
+        res.hasBalanceKeyword = true;
+        res.confidence = 'direct';
+        return res;
+      }
+      if (isPrepay === true && isValidDirect(fundingDetails.balance)) {
+        res.fundsBalance = Math.round(Number(fundingDetails.balance) * 100) / 100;
+        res.hasBalanceKeyword = true;
+        res.confidence = 'direct_prepay';
+        return res;
+      }
       if (!raw) return res;
 
-      const norm = normalizeFundsDigits(raw);
+      const norm = normalizeFundsDigits(raw).replace(/[\u2212\u2013\u2014]/g, '-');
       const low = norm.toLowerCase();
-      const balRe = /(available|balance|prepaid|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق|مدفوع|محفظة|أموال|بقيمة)/i;
+      const balRe = /(available\s*(?:balance|funds)?|balance|prepaid\s*(?:funds|balance)|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق\s*الدفع|محفظة|أموال|بقيمة)/i;
+      const cardLimitRe = /\b(?:card\s*limit|credit\s*limit|spending\s*limit|account\s*limit|threshold)\b|(?:حد\s*البطاقة|حد\s*الصرف|الحد\s*الائتماني)/i;
       const cardRe = /(\*{1,}|•{2,}|·{2,}|xxxx|\bvisa\b|\bmaster\s*card\b|\bamex\b|\bdiscover\b|\bpaypal\b|\bending\b|فيزا|ماستر|بطاقة|تنتهي)/i;
+      const allCurPat = '(?:egp|usd|sar|aed|eur|gbp|kwd|qar|bhd|omr|jod|lyd|mad|dzd|tnd|try|ج\\.م|جنيه|ر\\.س|د\\.إ|د\\.ك|[$£€])';
       const hasBal = balRe.test(low);
       res.hasBalanceKeyword = hasBal;
+
+      if (cardLimitRe.test(low) && !hasBal) return res;
+
+      const curCode = currency ? sanitizeCurrency(currency).toLowerCase() : '';
+      const curAliasMap = { egp: ['egp', 'ج.م', 'جنيه'], usd: ['usd', '$'], eur: ['eur', '€'], gbp: ['gbp', '£'], sar: ['sar', 'ر.س'], aed: ['aed', 'د.إ'], kwd: ['kwd', 'د.ك'] };
+      const curAliases = curCode ? (curAliasMap[curCode] || [curCode]) : [];
+      const curAliasEsc = curAliases.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const acctCurPat = curAliasEsc.length ? '(?:' + curAliasEsc.join('|') + ')' : '';
+      const hasAcctCur = acctCurPat ? new RegExp(acctCurPat, 'i').test(low) : false;
+      const hasAnyCur = new RegExp(allCurPat, 'i').test(low);
+
+      if (curCode && hasAnyCur && !hasAcctCur) return res;
+
       const hasCard = cardRe.test(low);
-      const curCode = String(currency || '').trim().toLowerCase();
-      const hasCur = Boolean(
-        (curCode && low.indexOf(curCode) >= 0) ||
-        /(\b(?:egp|usd|sar|aed|eur|gbp|kwd|qar|bhd|omr|jod|lyd|mad|dzd|tnd|try)\b|ج\.م|ر\.س|د\.إ|د\.ك|[$£€])/i.test(low)
-      );
-
       if (hasCard && !hasBal) return res;
-      if (!hasBal && !(isPrepay && hasCur)) return res;
+      if (!hasBal && !(isPrepay && (hasAcctCur || (!curCode && hasAnyCur)))) return res;
 
-      const cleaned = norm
+      let cleaned = norm
         .replace(/(?:\*+|•+|·+|xxxx)\s*\d+/gi, ' ')
+        .replace(/(?:ending\s*(?:in)?|تنتهي\s*(?:بـ|ب)?)\s*[\d*•]+/gi, ' ')
         .replace(/\b\d{1,2}\s*\/\s*\d{2,4}\b/g, ' ');
+      if (hasBal) {
+        const strippedSec = cleaned
+          .replace(/\([^)]*(?:coupon|voucher|promo|threshold|card\s*limit|credit\s*limit|spending\s*limit|كوبون|قسيمة|حد\s*الصرف)[^)]*\)/gi, ' ')
+          .replace(/(?:,|;|\|)\s*(?:coupon|voucher|promo|threshold|card\s*limit|credit\s*limit|spending\s*limit|كوبون|قسيمة|حد\s*الصرف)[^,;|)]*/gi, ' ')
+          .replace(/\b(?:coupon|voucher|promo|threshold|card\s*limit|credit\s*limit|spending\s*limit)\b[^,;|)]*/gi, ' ');
+        if (/\d/.test(strippedSec)) cleaned = strippedSec;
+      }
 
+      const numPat = '(-?\\d[\\d.,\\s]*\\d|-?\\d)';
+      const extractSigned = (m, isBefore) => {
+        if (!m) return null;
+        if (isBefore) {
+          const sign = (m[1] === '-' || m[1] === '(') ? '-' : '';
+          const tok = (sign && !String(m[2]).startsWith('-')) ? (sign + m[2]) : m[2];
+          return parseFundsNumberToken(tok);
+        }
+        return parseFundsNumberToken(m[1]);
+      };
+
+      if (acctCurPat) {
+        const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + acctCurPat + '\\s*' + numPat, 'i'));
+        const v1 = extractSigned(mB, true);
+        if (v1 !== null) { res.fundsBalance = v1; res.confidence = 'exact_currency'; return res; }
+        const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + acctCurPat, 'i'));
+        const v2 = extractSigned(mA, false);
+        if (v2 !== null) { res.fundsBalance = v2; res.confidence = 'exact_currency'; return res; }
+      }
+      if (!curCode) {
+        const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + allCurPat + '\\s*' + numPat, 'i'));
+        const v3 = extractSigned(mB, true);
+        if (v3 !== null) { res.fundsBalance = v3; res.confidence = 'currency'; return res; }
+        const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + allCurPat, 'i'));
+        const v4 = extractSigned(mA, false);
+        if (v4 !== null) { res.fundsBalance = v4; res.confidence = 'currency'; return res; }
+      }
       const parenMatches = cleaned.match(/\(([^)]+)\)/g) || [];
       for (let pi = 0; pi < parenMatches.length; pi++) {
-        const numM = parenMatches[pi].match(/\d[\d.,]*/);
-        if (numM) {
-          const val = parseFundsNumberToken(numM[0]);
-          if (val !== null) {
-            res.fundsBalance = val;
-            return res;
+        const pStr = parenMatches[pi];
+        if (new RegExp(allCurPat, 'i').test(pStr) || balRe.test(pStr)) {
+          const numM = pStr.match(new RegExp(numPat));
+          if (numM) {
+            const val = parseFundsNumberToken(numM[0]);
+            if (val !== null) { res.fundsBalance = val; res.confidence = 'paren'; return res; }
           }
         }
       }
-
-      const fallbackM = cleaned.match(/\d[\d.,]*/);
-      if (fallbackM) {
-        const val = parseFundsNumberToken(fallbackM[0]);
-        if (val !== null) res.fundsBalance = val;
+      const allNums = cleaned.match(new RegExp(numPat, 'g')) || [];
+      for (let ni = allNums.length - 1; ni >= 0; ni--) {
+        const val = parseFundsNumberToken(allNums[ni]);
+        if (val !== null) { res.fundsBalance = val; res.confidence = 'fallback'; return res; }
       }
       return res;
     }
@@ -353,17 +455,18 @@
       let obj = raw;
       if (typeof raw === 'string' && raw.trim()) { try { obj = JSON.parse(raw); } catch (e) { obj = {}; } }
       if (!obj || typeof obj !== 'object') obj = {};
-      return {
-        currency: obj.currency || '',
-        accountStatusCode: obj.accountStatusCode || 0,
-        accountStatusAr: obj.accountStatusAr || '',
-        disableReasonAr: obj.disableReasonAr || '',
+      return Object.assign({}, obj, {
+        currency: obj.currency ? sanitizeCurrency(obj.currency) : '',
+        accountStatusCode: Number(obj.accountStatusCode) || 0,
+        accountStatusAr: obj.accountStatusAr ? String(obj.accountStatusAr) : '',
+        disableReasonAr: obj.disableReasonAr ? String(obj.disableReasonAr) : '',
         metaBalance: Number(obj.metaBalance) || 0,
         amountSpent: Number(obj.amountSpent) || 0,
         spendCap: Number(obj.spendCap) || 0,
         spendCapLeft: (obj.spendCapLeft === null || obj.spendCapLeft === undefined) ? null : Number(obj.spendCapLeft),
         isPrepayAccount: (obj.isPrepayAccount === true || obj.isPrepayAccount === false) ? obj.isPrepayAccount : null,
         fundsBalance: (obj.fundsBalance === null || obj.fundsBalance === undefined || obj.fundsBalance === '' || !isFinite(Number(obj.fundsBalance))) ? null : Number(obj.fundsBalance),
+        hasRealFunds: (obj.hasRealFunds === true || obj.hasRealFunds === false) ? obj.hasRealFunds : null,
         fundingDisplayString: obj.fundingDisplayString ? String(obj.fundingDisplayString) : '',
         fundingType: Number(obj.fundingType) || 0,
         totalDailyBudget: Number(obj.totalDailyBudget) || 0,
@@ -374,9 +477,11 @@
         pausedSpentCount: Number(obj.pausedSpentCount) || 0,
         campaigns: Array.isArray(obj.campaigns) ? obj.campaigns : [],
         alerts: Array.isArray(obj.alerts) ? obj.alerts : [],
+        syncStatus: obj.syncStatus || 'complete',
+        sectionErrors: Array.isArray(obj.sectionErrors) ? obj.sectionErrors : [],
         syncedAt: obj.syncedAt || '',
         _meta: (obj._meta && typeof obj._meta === 'object') ? obj._meta : {}
-      };
+      });
     }
 
     function enrichAccount(raw, todayStr) {
@@ -474,11 +579,30 @@
       const key = (cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')) ? cfg.SUPABASE_ANON_KEY : (localStorage.getItem('SMM_SB_KEY') || '');
       return { url: url.trim(), key: key.trim() };
     }
+    function isServiceRoleKey(keyStr) {
+      const k = String(keyStr || '').trim();
+      if (k.startsWith('sb_secret_')) return true;
+      const parts = k.split('.');
+      if (parts.length === 3) {
+        try {
+          const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+          if (payload && String(payload.role || '').toLowerCase() === 'service_role') return true;
+        } catch (e) {}
+      }
+      return false;
+    }
     function saveTempSupabaseConfig() {
-      const url = document.getElementById('setupUrl').value.trim().replace(/\/rest\/v1\/?$/, '');
+      const rawUrl = document.getElementById('setupUrl').value.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
       const key = document.getElementById('setupKey').value.trim();
-      if (!url.startsWith('https://') || key.length < 20) { showToast('تأكد من نسخ Project URL و Key بشكل صحيح'); return; }
-      localStorage.setItem('SMM_SB_URL', url); localStorage.setItem('SMM_SB_KEY', key); location.reload();
+      let validHost = false;
+      try {
+        const u = new URL(rawUrl);
+        validHost = u.protocol === 'https:' && (/^[a-z0-9-]+\.supabase\.co$/i.test(u.hostname) || /^[a-z0-9-]+\.supabase\.in$/i.test(u.hostname));
+      } catch (e) {}
+      if (!validHost) { showToast('⚠️ يجب أن يكون الرابط https://YOUR_PROJECT.supabase.co'); return; }
+      if (key.length < 20) { showToast('⚠️ تأكد من نسخ Supabase Anon Key بشكل صحيح'); return; }
+      if (isServiceRoleKey(key)) { showToast('🚨 ممنوع وضع Service Role / Secret Key في المتصفح — استخدم Anon Public Key فقط!'); return; }
+      localStorage.setItem('SMM_SB_URL', rawUrl); localStorage.setItem('SMM_SB_KEY', key); location.reload();
     }
 
     let LAST_DATA_LOADED_AT = 0;
@@ -519,6 +643,12 @@
       loadAccViewMode();
       const creds = getSupabaseCreds();
       if (!creds.url || !creds.key) { document.getElementById('setupScreen').classList.remove('hidden'); return; }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        document.getElementById('setupScreen').classList.remove('hidden');
+        showToast('⚠️ تعذّر تحميل مكتبة Supabase — تحقق من الاتصال بالإنترنت وأعد المحاولة');
+        return;
+      }
+      if (typeof pruneExpiredAiCache === 'function') pruneExpiredAiCache();
       sb = window.supabase.createClient(creds.url, creds.key);
 
       const params = new URLSearchParams(window.location.search);
@@ -616,7 +746,28 @@
       } catch (err) { msgEl.style.color = '#fca5a5'; msgEl.textContent = err.message; }
       finally { setLoading(false); }
     }
-    async function logout() { await sb.auth.signOut(); location.reload(); }
+    function clearSensitiveLocalState() {
+      try {
+        const uid = CURRENT_USER && CURRENT_USER.id ? String(CURRENT_USER.id) : '';
+        const toRemove = ['smm_gemini_api_key', 'smm_offline_snapshot_v13', 'smm_offline_queue_v13', 'smm_auto_dwell_v1261', 'smm_brand_opened_v132'];
+        if (uid) {
+          toRemove.push(`smm_offline_snapshot_v14_${uid}`, `smm_offline_queue_v14_${uid}`, `smm_offline_dlq_v14_${uid}`, `smm_offline_dlq_overflow_v14_${uid}`);
+        }
+        for (let k = localStorage.length - 1; k >= 0; k--) {
+          const key = localStorage.key(k);
+          if (!key) continue;
+          if (toRemove.includes(key) || key.startsWith('smm_ai_cache_') || key.startsWith('smm_offline_snapshot_v14_')) {
+            localStorage.removeItem(key);
+          }
+        }
+      } catch (e) {}
+      if (typeof clearLastGeneratedShareUrl === 'function') clearLastGeneratedShareUrl();
+    }
+    async function logout() {
+      clearSensitiveLocalState();
+      try { if (sb) await sb.auth.signOut(); } catch (e) {}
+      location.reload();
+    }
     function showMainApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
@@ -631,8 +782,42 @@
       document.querySelectorAll('.edit-only').forEach(el => el.classList.add('hidden'));
     }
 
-    // ====== Load Data ======
+    // ====== Load Data (V14.2.1: Paginated + Generation Guard + Safe Snapshot) ======
+    let LOAD_GEN_ID = 0;
+
+    async function fetchPaginatedCore(table, opts) {
+      const pageSize = (opts && opts.pageSize) || 500;
+      const maxPages = (opts && opts.maxPages) || 20;
+      const buildQuery = () => {
+        let q = sb.from(table).select('*');
+        if (opts && opts.eq) opts.eq.forEach(pair => { q = q.eq(pair[0], pair[1]); });
+        if (opts && opts.orderList) {
+          opts.orderList.forEach(o => { q = q.order(o[0], { ascending: Boolean(o[1]) }); });
+        }
+        return q.order('id', { ascending: true });
+      };
+      let from = 0, out = [];
+      for (let step = 0; step < maxPages; step++) {
+        const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+        if (error) return { data: null, error, truncated: false };
+        if (!data || !data.length) break;
+        out = out.concat(data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      let truncated = false;
+      if (out.length >= pageSize * maxPages) {
+        // Exactly at the cap may still be complete: probe one extra row
+        // instead of falsely flagging (or silently assuming) truncation.
+        const probe = await buildQuery().range(pageSize * maxPages, pageSize * maxPages);
+        truncated = Boolean(probe.error || (probe.data && probe.data.length));
+      }
+      return { data: out, error: null, truncated };
+    }
+
     async function loadAllData(silent) {
+      const myGen = ++LOAD_GEN_ID;
+      const expectedUid = CURRENT_USER ? String(CURRENT_USER.id) : '';
       const useSkeleton = !silent && (!APP_DATA.accounts || !APP_DATA.accounts.length) && typeof showBootSkeleton === 'function';
       if (useSkeleton) showBootSkeleton();
       else if (!silent) setLoading(true);
@@ -641,8 +826,11 @@
         if (!IS_READONLY && navigator.onLine && typeof flushOfflineQueue === 'function') {
           await flushOfflineQueue(true);
         }
+        if (myGen !== LOAD_GEN_ID) return;
+        let loadComplete = true;
         if (IS_READONLY) {
           const { data, error } = await sb.rpc('get_shared_dashboard', { p_token: SHARE_TOKEN_PARAM });
+          if (myGen !== LOAD_GEN_ID) return;
           if (error) throw error;
           if (!data || !data.ok) { showToast(data ? data.message : 'رابط غير صالح'); APP_DATA.accounts = []; APP_DATA.tasks = []; }
           else {
@@ -652,50 +840,89 @@
           }
         } else {
           const [accRes, taskRes, archRes, setRes, sideRes] = await Promise.all([
-            sb.from('accounts').select('*').order('created_at', { ascending: true }),
-            sb.from('tasks').select('*').eq('is_archived', false).order('task_date', { ascending: false }).order('created_at', { ascending: false }),
-            sb.from('tasks').select('*').eq('is_archived', true).order('archived_at', { ascending: false }).limit(200),
+            fetchPaginatedCore('accounts', { orderList: [['created_at', true]], pageSize: 500, maxPages: 10 }),
+            fetchPaginatedCore('tasks', { eq: [['is_archived', false]], orderList: [['task_date', false], ['created_at', false]], pageSize: 500, maxPages: 20 }),
+            fetchPaginatedCore('tasks', { eq: [['is_archived', true]], orderList: [['archived_at', false]], pageSize: 500, maxPages: 4 }),
             sb.from('user_settings').select('*').eq('user_id', CURRENT_USER.id).maybeSingle(),
-            sb.from('side_tasks').select('*').order('created_at', { ascending: false })
+            fetchPaginatedCore('side_tasks', { orderList: [['created_at', false]], pageSize: 500, maxPages: 10 })
           ]);
+          if (myGen !== LOAD_GEN_ID || (CURRENT_USER && String(CURRENT_USER.id) !== expectedUid)) return;
           if (accRes.error) throw accRes.error;
           if (taskRes.error) throw taskRes.error;
+          // Stage every section first; never commit a mixed generation
+          // (fresh accounts/tasks beside stale archived/settings/side).
+          const failedSections = [];
+          if (archRes.error) { failedSections.push('المهام المؤرشفة'); console.warn('archived tasks load error:', archRes.error.message); }
+          if (setRes.error) { failedSections.push('الإعدادات'); console.warn('settings load error:', setRes.error.message); }
+          if (sideRes.error) { failedSections.push('المهام الجانبية'); console.warn('side_tasks load error:', sideRes.error.message); }
+          const truncatedSections = [];
+          if (accRes.truncated) truncatedSections.push('الحسابات');
+          if (taskRes.truncated) truncatedSections.push('المهام');
+          if (archRes.truncated) truncatedSections.push('المهام المؤرشفة');
+          if (sideRes.truncated) truncatedSections.push('المهام الجانبية');
+          if (failedSections.length || truncatedSections.length) loadComplete = false;
+
+          const hasPrevData = Boolean(
+            (APP_DATA.accounts && APP_DATA.accounts.length) ||
+            (APP_DATA.tasks && APP_DATA.tasks.length) ||
+            (APP_DATA.archivedTasks && APP_DATA.archivedTasks.length) ||
+            (APP_DATA.sideTasks && APP_DATA.sideTasks.length) ||
+            (APP_DATA.settings && (APP_DATA.settings.fb_access_token || APP_DATA.settings.last_fb_sync))
+          );
+          if (failedSections.length && hasPrevData) {
+            // Keep the previous consistent generation untouched and do not
+            // snapshot; the staged partial result is discarded as a whole.
+            APP_DATA._loadIncomplete = { at: Date.now(), failedSections, truncatedSections };
+            if (!silent) showToast(`⚠️ تعذّر تحديث (${failedSections.join('، ')}) — يتم عرض آخر نسخة متسقة بدون خلط بيانات قديمة وجديدة`);
+            renderAll();
+            return;
+          }
           APP_DATA.accounts = (accRes.data || []).map(a => enrichAccount(a, APP_DATA.today));
           APP_DATA.tasks = (taskRes.data || []).map(normalizeTask);
-          APP_DATA.archivedTasks = (archRes.data || []).map(normalizeTask);
-          APP_DATA.settings = setRes.data || { fb_access_token: '', last_fb_sync: '', last_archive_date: '', share_token: '', burn_alert_threshold: 50 };
-          if (sideRes.error) {
-            console.warn('side_tasks table missing:', sideRes.error.message);
-            APP_DATA.sideTasks = [];
-            showToast('⚠️ لتفعيل المهام الجانبية شغّل ملف supabase_update_v9.3.sql في Supabase');
+          // On a first load a failed section becomes explicitly empty/default
+          // rather than retaining whatever happened to be in memory.
+          APP_DATA.archivedTasks = archRes.error ? [] : (archRes.data || []).map(normalizeTask);
+          APP_DATA.settings = setRes.error
+            ? { fb_access_token: '', last_fb_sync: '', last_archive_date: '', share_token: '', burn_alert_threshold: 50 }
+            : (setRes.data || { fb_access_token: '', last_fb_sync: '', last_archive_date: '', share_token: '', burn_alert_threshold: 50 });
+          APP_DATA.sideTasks = sideRes.error ? [] : (sideRes.data || []).map(s => ({
+            id: s.id,
+            dueDate: s.due_date ? String(s.due_date).slice(0, 10) : APP_DATA.today,
+            title: s.title || '',
+            isStarred: Boolean(s.is_starred),
+            isDone: Boolean(s.is_done),
+            completedAt: s.completed_at ? String(s.completed_at).slice(0, 10) : ''
+          }));
+          if (loadComplete) {
+            delete APP_DATA._loadIncomplete;
           } else {
-            APP_DATA.sideTasks = (sideRes.data || []).map(s => ({
-              id: s.id,
-              dueDate: s.due_date ? String(s.due_date).slice(0, 10) : APP_DATA.today,
-              title: s.title || '',
-              isStarred: Boolean(s.is_starred),
-              isDone: Boolean(s.is_done),
-              completedAt: s.completed_at ? String(s.completed_at).slice(0, 10) : ''
-            }));
+            APP_DATA._loadIncomplete = { at: Date.now(), failedSections, truncatedSections };
+            if (failedSections.length) showToast(`⚠️ تحميل غير مكتمل: تعذّر جلب (${failedSections.join('، ')})`);
+            if (truncatedSections.length) showToast(`⚠️ تنبيه: تم اقتطاع سجلات (${truncatedSections.join('، ')}) لتجاوز حد التحميل المبدئي`);
           }
         }
         LAST_DATA_LOADED_AT = Date.now();
-        if (!IS_READONLY && typeof saveOfflineSnapshot === 'function') saveOfflineSnapshot();
+        // Snapshot only a complete, single-generation load.
+        if (!IS_READONLY && loadComplete && typeof saveOfflineSnapshot === 'function') saveOfflineSnapshot();
         clearAppError();
         renderAll();
       } catch (err) {
-        const usedSnap = (!IS_READONLY && typeof loadOfflineSnapshot === 'function' && (!navigator.onLine || isOfflineNetworkError(err))) ? loadOfflineSnapshot() : false;
-        if (usedSnap) {
+        if (myGen !== LOAD_GEN_ID) return;
+        const offlineHit = !IS_READONLY && typeof isOfflineNetworkError === 'function' && isOfflineNetworkError(err) && typeof loadOfflineSnapshot === 'function' && loadOfflineSnapshot();
+        if (offlineHit) {
           renderAll();
           if (typeof renderOfflinePill === 'function') renderOfflinePill();
           if (!silent) showToast('📡 وضع الأوفلاين: تم تحميل آخر نسخة محفوظة على جهازك');
-        } else {
-          if (!silent) { showToast('خطأ في تحميل البيانات: ' + err.message); showAppError('⚠️ فشل تحميل البيانات من Supabase', err); }
+        } else if (!silent) {
+          showToast('خطأ في تحميل البيانات: ' + err.message);
+          showAppError('⚠️ فشل تحميل البيانات من Supabase', err);
         }
+      } finally {
+        if (myGen === LOAD_GEN_ID && !silent) setLoading(false);
       }
-      finally { if (!silent) setLoading(false); }
     }
 
+    // ====== Restored in V14.3.1 (deleted in V14.2.1, still referenced by UI) ======
     function showAppError(title, errObj) {
       const msg = (errObj && errObj.stack) ? (errObj.message + '\n' + String(errObj.stack).split('\n').slice(0, 3).join('\n'))
         : (errObj && errObj.message ? errObj.message : String(errObj || 'Unknown error'));
@@ -722,14 +949,18 @@
       if (typeof copyTextSafe === 'function') copyTextSafe(txt);
       else prompt('انسخ الخطأ:', txt);
     }
-    window.addEventListener('error', (ev) => {
-      showAppError('⚠️ خطأ JavaScript داخل التطبيق', (ev && ev.error) || (ev && ev.message) || 'خطأ غير معروف');
-    });
-    window.addEventListener('unhandledrejection', (ev) => {
-      showAppError('⚠️ خطأ غير معالج في التطبيق', (ev && ev.reason) || 'Unhandled rejection');
-    });
+    if (!window.__SMM_GLOBAL_ERROR_HANDLERS__) {
+      window.__SMM_GLOBAL_ERROR_HANDLERS__ = true;
+      window.addEventListener('error', (ev) => {
+        showAppError('⚠️ خطأ JavaScript داخل التطبيق', (ev && ev.error) || (ev && ev.message) || 'خطأ غير معروف');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        showAppError('⚠️ خطأ غير معالج في التطبيق', (ev && ev.reason) || 'Unhandled rejection');
+      });
+    }
 
     function normalizeTask(t) {
+      t = (t && typeof t === 'object') ? t : {};
       return {
         id: t.id,
         date: t.task_date ? String(t.task_date).slice(0, 10) : '',
@@ -755,17 +986,21 @@
       acc.reviewedTime = nextState ? nowTime : '';
       acc.lastReview = val;
       renderAll();
-      if (ACTIVE_ACC_MODAL_ID === accId && !document.getElementById('accountModal').classList.contains('hidden')) {
-        document.getElementById('modalReviewBtnWrap').innerHTML = reviewBtnHTML(acc, false);
+      const accModalEl = document.getElementById('accountModal');
+      const accReviewWrap = document.getElementById('modalReviewBtnWrap');
+      if (ACTIVE_ACC_MODAL_ID === accId && accModalEl && accReviewWrap && !accModalEl.classList.contains('hidden')) {
+        accReviewWrap.innerHTML = reviewBtnHTML(acc, false);
       }
-      if (ACTIVE_CAMP_ID === accId && !document.getElementById('campaignsModal').classList.contains('hidden')) {
-        document.getElementById('campModalReviewWrap').innerHTML = reviewBtnHTML(acc, false);
+      const campModalEl = document.getElementById('campaignsModal');
+      const campReviewWrap = document.getElementById('campModalReviewWrap');
+      if (ACTIVE_CAMP_ID === accId && campModalEl && campReviewWrap && !campModalEl.classList.contains('hidden')) {
+        campReviewWrap.innerHTML = reviewBtnHTML(acc, false);
       }
       if (typeof triggerHaptic === 'function') triggerHaptic(nextState ? [10, 30, 14] : 8);
       showToast(nextState ? `✅ تمت مراجعة "${acc.name}" اليوم` : `↩️ تم إلغاء مراجعة "${acc.name}"`);
       if (nextState) {
-        scheduleAutoWheelAfterReview();
-      } else if (AUTO_WHEEL_TIMEOUT) {
+        if (typeof scheduleAutoWheelAfterReview === 'function') scheduleAutoWheelAfterReview();
+      } else if (typeof AUTO_WHEEL_TIMEOUT !== 'undefined' && AUTO_WHEEL_TIMEOUT) {
         clearTimeout(AUTO_WHEEL_TIMEOUT);
         AUTO_WHEEL_TIMEOUT = null;
       }
@@ -787,6 +1022,7 @@
     }
 
     async function confirmResetReviews() {
+      if (IS_READONLY || !CURRENT_USER) return;
       if (!confirm('تصفير حالة المراجعة اليومية لجميع الأكونتات؟')) return;
       setLoading(true);
       try {
@@ -813,7 +1049,7 @@
           if (isTarget) triggerPaneEnter(el);
         }
       });
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.nav-btn').forEach(b => { const on = b.dataset.tab === tabId; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (typeof refreshAllSlidingPills === 'function') requestAnimationFrame(refreshAllSlidingPills);
     }
@@ -860,6 +1096,7 @@
       else if (sub === 'add-task') { openAddTaskTab(); }
       else { switchTab('accounts'); }
     }
+
 
     function renderAll() {
       const lastSyncTop = (APP_DATA.settings && APP_DATA.settings.last_fb_sync) ? (' • آخر مزامنة: ' + APP_DATA.settings.last_fb_sync) : '';
@@ -1026,3 +1263,26 @@
     }
 
   
+
+// P1-5: Safe Midnight Rollover Watcher (Africa/Cairo — works in Read-only too, never interrupts open modals)
+let PENDING_MIDNIGHT_REFRESH = false;
+function checkMidnightRollover() {
+  try {
+    if (!APP_DATA || !APP_DATA.today) return;
+    const nowDay = getLocalToday();
+    if (nowDay && nowDay !== APP_DATA.today) {
+      if (typeof hasAnyOpenModal === 'function' && hasAnyOpenModal()) {
+        PENDING_MIDNIGHT_REFRESH = true;
+        return;
+      }
+      PENDING_MIDNIGHT_REFRESH = false;
+      APP_DATA.today = nowDay;
+      if (typeof loadAllData === 'function' && (CURRENT_USER || IS_READONLY)) loadAllData(true);
+    } else if (PENDING_MIDNIGHT_REFRESH && !(typeof hasAnyOpenModal === 'function' && hasAnyOpenModal())) {
+      PENDING_MIDNIGHT_REFRESH = false;
+      APP_DATA.today = nowDay;
+      if (typeof loadAllData === 'function' && (CURRENT_USER || IS_READONLY)) loadAllData(true);
+    }
+  } catch (e) {}
+}
+setInterval(() => { if (!document.hidden) checkMidnightRollover(); }, 60000);

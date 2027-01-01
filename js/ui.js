@@ -153,7 +153,13 @@
       const total = accs.length;
       const reviewed = accs.filter(a => a.reviewedToday).length;
       const unreviewed = Math.max(0, total - reviewed);
-      const adAlerts = accs.filter(a => isTrackAds(a) && (alertCount(a) > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2))).length;
+      const adAlerts = accs.filter(a => {
+        if (!isTrackAds(a)) return false;
+        if (alertCount(a) > 0) return true;
+        const eb = getEffectiveBalanceInfo(a);
+        if (eb.isFunds) return eb.balance <= getFundsEmptyThreshold(eb.currency) || (eb.daysLeft !== null && eb.daysLeft <= 2);
+        return a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2;
+      }).length;
       const trackedAdsTotal = accs.filter(a => isTrackAds(a)).length;
       const safeAdsCnt = Math.max(0, trackedAdsTotal - adAlerts);
       const storiesNeed = accs.filter(a => isTrackStories(a) && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a) || isStorySoon(a))).length;
@@ -298,7 +304,7 @@
       if (hasFundsBalance(rep)) {
         const bal = Number(rep.fundsBalance) || 0;
         const daily = Number(rep.totalDailyBudget || a.fbDailyBudget || a.dailyAdSpend || 0);
-        const daysLeft = daily > 0 ? Math.floor((bal / daily) * 10) / 10 : null;
+        const daysLeft = daily > 0 ? (bal <= 0 ? 0 : Math.max(0.1, Math.round((bal / daily) * 10) / 10)) : null;
         return { isFunds: true, balance: bal, daily, daysLeft, currency: cur };
       }
       return {
@@ -1040,11 +1046,15 @@
       let list = (typeof getActiveAccounts === 'function' ? getActiveAccounts() : APP_DATA.accounts).filter(a => isTrackAds(a));
       if (ADS_FILTER === 'active') list = list.filter(a => a.dailyAdSpend > 0 || a.adAccountId || a.fbActiveCampaigns > 0 || alertCount(a) > 0);
       else if (ADS_FILTER === 'issues') list = list.filter(a => alertCount(a) > 0);
-      else if (ADS_FILTER === 'low-bal') list = list.filter(a => a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2);
+      else if (ADS_FILTER === 'low-bal') list = list.filter(a => {
+        const eb = getEffectiveBalanceInfo(a);
+        if (eb.isFunds) return eb.balance <= getFundsEmptyThreshold(eb.currency) || (eb.daysLeft !== null && eb.daysLeft <= 2);
+        return a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2;
+      });
       else if (ADS_FILTER === 'unreviewed') list = list.filter(a => !a.reviewedToday && (a.dailyAdSpend > 0 || a.adAccountId));
       else if (ADS_FILTER === 'none') list = list.filter(a => (!a.dailyAdSpend || a.dailyAdSpend <= 0) && !a.adAccountId);
       if (q) list = list.filter(a => a.name.toLowerCase().includes(q));
-      list.sort((a, b) => (Number(isBrandPinned(b)) - Number(isBrandPinned(a))) || (alertCount(b) - alertCount(a)) || (safeDays(a.adDaysLeft) - safeDays(b.adDaysLeft)));
+      list.sort((a, b) => (Number(isBrandPinned(b)) - Number(isBrandPinned(a))) || (alertCount(b) - alertCount(a)) || (safeDays(getEffectiveBalanceInfo(a).daysLeft) - safeDays(getEffectiveBalanceInfo(b).daysLeft)));
 
       const grid = document.getElementById('adsDashboardGrid');
       if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">لا توجد حسابات في هذا القسم.</div>`; return; }
@@ -1063,13 +1073,26 @@
         const pData = (rep.periods && rep.periods[ADS_PERIOD]) ? rep.periods[ADS_PERIOD] : null;
         const hasMeta = Boolean(a.adAccountId || rep.currency || camps.length > 0 || a.fbAdSpendToday > 0 || hasFundsBalance(rep) || rep.isPrepayAccount === true);
 
-        const stateCls = (als.some(x => x.level === 'danger') || (a.dailyAdSpend > 0 && a.adDaysLeft <= 0))
+        const ebTop = getEffectiveBalanceInfo(a);
+        const balDanger = ebTop.isFunds
+          ? (ebTop.balance <= getFundsEmptyThreshold(ebTop.currency))
+          : (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 0);
+        const balWarn = !balDanger && (ebTop.isFunds
+          ? (ebTop.daysLeft !== null && ebTop.daysLeft <= 2)
+          : (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2));
+        const stateCls = (als.some(x => x.level === 'danger') || balDanger)
           ? 'state-danger'
-          : (ac > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft <= 2) ? 'state-warn' : 'state-ok');
+          : (ac > 0 || balWarn ? 'state-warn' : 'state-ok');
 
-        const balBadge = a.dailyAdSpend > 0
-          ? `<span class="badge ${a.adDaysLeft <= 0 ? 'badge-danger' : (a.adDaysLeft <= 2 ? 'badge-warn' : 'badge-ok')}">${formatDaysAr(a.adDaysLeft)}</span>`
-          : `<span class="badge badge-muted">بدون صرف تقديري</span>`;
+        const balBadge = ebTop.isFunds
+          ? (ebTop.balance <= getFundsEmptyThreshold(ebTop.currency)
+              ? `<span class="badge badge-danger">نفد الرصيد (${ebTop.balance.toLocaleString()} ${esc(ebTop.currency)})</span>`
+              : (ebTop.daysLeft !== null
+                  ? `<span class="badge ${ebTop.daysLeft <= 2 ? 'badge-warn' : 'badge-ok'}">${formatDaysAr(ebTop.daysLeft)}</span>`
+                  : `<span class="badge badge-ok">متاح ${ebTop.balance.toLocaleString()} ${esc(ebTop.currency)}</span>`))
+          : (a.dailyAdSpend > 0
+              ? `<span class="badge ${a.adDaysLeft <= 0 ? 'badge-danger' : (a.adDaysLeft <= 2 ? 'badge-warn' : 'badge-ok')}">${formatDaysAr(a.adDaysLeft)}</span>`
+              : `<span class="badge badge-muted">بدون صرف تقديري</span>`);
 
         const metaBalTxt = metaHeaderBalText(rep, cur);
 
@@ -1078,7 +1101,7 @@
           ${camps.slice(0, 2).map(c => {
             const m = c[ADS_PERIOD] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, perThousand: false };
             const dot = (c.silentStop || c.statusCode === 'WITH_ISSUES' || c.statusCode === 'DISAPPROVED') ? '🔴' : ((c.zeroResultsBurn || c.endingSoon || c.statusCode === 'LEARNING_LIMITED') ? '🟡' : '🟢');
-            const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${cur}${m.perThousand ? '/ألف' : ''}` : '—';
+            const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${esc(cur)}${m.perThousand ? '/ألف' : ''}` : '—';
             return `<div class="mini-camp-row" style="cursor:pointer;" onclick="openCampaignsModal('${a.id}')">
               <span class="mini-camp-name">${dot} ${esc(c.name)}</span>
               <span class="mini-camp-stats">
@@ -1112,7 +1135,7 @@
 
           ${(() => {
             const eb = getEffectiveBalanceInfo(a);
-            const endTxt = (eb.daily > 0 && eb.daysLeft !== null) ? expectedEndDate(APP_DATA.today, Math.floor(eb.daysLeft)) : '—';
+            const endTxt = (eb.daily > 0 && eb.daysLeft !== null) ? expectedEndDate(APP_DATA.today, eb.daysLeft) : '—';
             return `<div class="stat-box-3">
               <div><div class="stat-lbl">${eb.isFunds ? 'الميزانية/يوم' : 'الصرف اليومي'}</div><div class="stat-val">${Number(eb.daily).toLocaleString()}</div></div>
               <div><div class="stat-lbl">${eb.isFunds ? 'Meta Funds' : 'رصيد العميل'}</div><div class="stat-val" style="color:${eb.isFunds ? 'var(--ok)' : 'var(--accent)'};">${Number(eb.balance).toLocaleString()}</div></div>
@@ -1127,10 +1150,10 @@
             </div>
             ${fundsStripHTML(a, rep, cur)}
             <div class="stat-box-4">
-              <div><div class="stat-lbl">الإنفاق</div><div class="stat-val">${Number(pData ? pData.spend : a.fbAdSpendToday).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
+              <div><div class="stat-lbl">الإنفاق</div><div class="stat-val">${Number(pData ? pData.spend : a.fbAdSpendToday).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${esc(cur)}</span></div></div>
               <div><div class="stat-lbl">الوصول</div><div class="stat-val">${fmtNum(pData ? pData.reach : 0)}</div></div>
               <div><div class="stat-lbl">حملات نشطة</div><div class="stat-val" style="color:var(--accent);">${a.fbActiveCampaigns}</div></div>
-              <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${cur}</span></div></div>
+              <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()} <span style="font-size:10px; color:var(--muted);">${esc(cur)}</span></div></div>
             </div>
             ${topCampsHtml}
           </div>` : ''}
@@ -1335,10 +1358,10 @@
         balVal = rep.spendCapLeft;
       }
       document.getElementById('campModalSummary').innerHTML = `
-        <div><div class="stat-lbl">إجمالي الصرف</div><div class="stat-val" style="color:#fff;">${Number(pData.spend || 0).toLocaleString()} ${cur}</div></div>
+        <div><div class="stat-lbl">إجمالي الصرف</div><div class="stat-val" style="color:#fff;">${Number(pData.spend || 0).toLocaleString()} ${esc(cur)}</div></div>
         <div><div class="stat-lbl">الوصول</div><div class="stat-val">${fmtNum(pData.reach || 0)}</div></div>
-        <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val" style="color:var(--accent);">${Number(rep.totalDailyBudget || 0).toLocaleString()} ${cur}</div></div>
-        <div><div class="stat-lbl">${balLbl}</div><div class="stat-val" style="color:${balColor};">${Number(balVal).toLocaleString()} ${cur}</div></div>`;
+        <div><div class="stat-lbl">الميزانية/يوم</div><div class="stat-val" style="color:var(--accent);">${Number(rep.totalDailyBudget || 0).toLocaleString()} ${esc(cur)}</div></div>
+        <div><div class="stat-lbl">${balLbl}</div><div class="stat-val" style="color:${balColor};">${Number(balVal).toLocaleString()} ${esc(cur)}</div></div>`;
 
       const trendEl = document.getElementById('campModalTrendBox');
       if (trendEl) trendEl.innerHTML = renderTrendAndChartHTML(rep, cur, CAMP_MODAL_PERIOD, pData);
@@ -1357,7 +1380,7 @@
         ? `<div style="display:flex; flex-direction:column; gap:6px;">` + als.map((al, idx) => `<div class="${al.level === 'danger' ? 'alert-pill' : 'warn-pill'}" style="cursor:default; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>${esc(al.text)}</span>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${(!IS_READONLY && al.code === 'silent_stop') ? `<button type="button" class="btn btn-secondary btn-xs" onclick="snoozeSilentStopToday('${a.id}', '${esc(String(al.campId || idx)).replace(/'/g, '')}')">🔕 تجاهل لليوم</button>` : ''}
+              ${(!IS_READONLY && al.code === 'silent_stop') ? `<button type="button" class="btn btn-secondary btn-xs" data-act="snooze-ss" data-acc-id="${esc(a.id)}" data-camp-key="${esc(String(al.campId || idx))}">🔕 تجاهل لليوم</button>` : ''}
               ${!IS_READONLY ? `<button type="button" class="btn btn-ai btn-xs" onclick="runAiRootCause('${a.id}', ${idx})">✨ شخّص السبب</button>` : ''}
             </div>
           </div>`).join('') + `</div>`
@@ -1389,14 +1412,14 @@
         const hasWarn = !c.isPaused && (c.zeroResultsBurn || c.endingSoon || c.adFatigue || c.statusCode === 'LEARNING_LIMITED');
         const cls = c.isPaused ? 'camp-paused' : (hasDanger ? 'camp-danger' : (hasWarn ? 'camp-warn' : 'camp-ok'));
         let budgetTxt = '—';
-        if (c.dailyBudget > 0) budgetTxt = `${c.dailyBudget.toLocaleString()} ${cur}/يوم (${c.budgetMode || 'يومي'})`;
-        else if (c.lifetimeBudget > 0) budgetTxt = `${c.lifetimeBudget.toLocaleString()} ${cur} (${c.budgetMode || 'إجمالي'})`;
-        const cprText = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${cur}${m.perThousand ? ' / ألف' : ''}` : '—';
-        const endBadge = c.endingSoon ? `<span class="badge badge-warn">⏰ ينتهي خلال ${c.hoursLeft} ساعة</span>` : (c.endDate ? `<span class="badge badge-muted">حتى ${esc(c.endDate)}</span>` : '');
+        if (c.dailyBudget > 0) budgetTxt = `${Number(c.dailyBudget || 0).toLocaleString()} ${esc(cur)}/يوم (${c.budgetMode || 'يومي'})`;
+        else if (c.lifetimeBudget > 0) budgetTxt = `${Number(c.lifetimeBudget || 0).toLocaleString()} ${esc(cur)} (${c.budgetMode || 'إجمالي'})`;
+        const cprText = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${esc(cur)}${m.perThousand ? ' / ألف' : ''}` : '—';
+        const endBadge = c.endingSoon ? `<span class="badge badge-warn">⏰ ينتهي خلال ${Number(c.hoursLeft) || 0} ساعة</span>` : (c.endDate ? `<span class="badge badge-muted">حتى ${esc(c.endDate)}</span>` : '');
         const flags = [];
         if (c.silentStop) flags.push(`<span class="badge badge-danger">🔇 توقف صامت</span>`);
         if (c.zeroResultsBurn) flags.push(`<span class="badge badge-warn">🔥 صرف بدون نتائج</span>`);
-        if (c.adFatigue) flags.push(`<span class="badge badge-warn">😵 إرهاق إعلاني (تكرار ${Number(c.fatigueFreq || m.frequency || 0).toFixed(1)})</span>${!IS_READONLY ? ` <button type="button" class="btn btn-ai btn-xs" onclick="runAiCreativeRefresh('${a.id}', '${esc(c.id)}')">✨ زوايا كرياتيف</button>` : ''}`);
+        if (c.adFatigue) flags.push(`<span class="badge badge-warn">😵 إرهاق إعلاني (تكرار ${Number(c.fatigueFreq || m.frequency || 0).toFixed(1)})</span>${!IS_READONLY ? ` <button type="button" class="btn btn-ai btn-xs" data-act="ai-creative" data-acc-id="${esc(a.id)}" data-camp-id="${esc(c.id)}">✨ زوايا كرياتيف</button>` : ''}`);
         if (c.cprSpike) flags.push(`<span class="badge badge-danger">📈 ارتفاع CPR (+${Number(c.cprSpikePct || 0)}%)</span>`);
         const freqVal = Number(m.frequency || 0);
         if (Number(m.hookRate || 0) > 0) flags.push(`<span class="video-rate-pill ${m.hookRate >= 25 ? 'good' : (m.hookRate < 15 ? 'low' : '')}">🪝 Hook ${Number(m.hookRate).toFixed(1)}%</span>`);
@@ -1413,7 +1436,7 @@
           </div>
           ${flags.length ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">${flags.join('')}</div>` : ''}
           <div class="stat-box-4">
-            <div><div class="stat-lbl">الصرف</div><div class="stat-val">${Number(m.spend || 0).toLocaleString()} ${cur}</div></div>
+            <div><div class="stat-lbl">الصرف</div><div class="stat-val">${Number(m.spend || 0).toLocaleString()} ${esc(cur)}</div></div>
             <div><div class="stat-lbl">النتائج (${esc(m.resultLabel || 'نتيجة')})</div><div class="stat-val" style="color:var(--accent);">${Number(m.results || 0).toLocaleString()}</div></div>
             <div><div class="stat-lbl">سعر النتيجة</div><div class="stat-val" style="color:#fcd34d;">${cprText}</div></div>
             <div><div class="stat-lbl">الوصول / CTR / تكرار</div><div class="stat-val" style="font-size:12.5px;">${fmtNum(m.reach || 0)} • ${Number(m.ctr || 0).toFixed(1)}%${freqVal > 0 ? ` • <span style="color:${freqColor(freqVal)};">${freqVal.toFixed(1)}</span>` : ''}</div></div>
@@ -1725,14 +1748,14 @@
             lines.push(`• 📊 الحملات (${camps.length}):`);
             camps.forEach((c, idx) => {
               const m = c[period] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, reach: 0, ctr: 0, perThousand: false };
-              const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${cur}${m.perThousand ? ' / ألف' : ''}` : '—';
+              const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${esc(cur)}${m.perThousand ? ' / ألف' : ''}` : '—';
               let bTxt = '—';
               if (c.dailyBudget > 0) bTxt = `${Number(c.dailyBudget).toLocaleString()} ${cur}/يوم${c.budgetMode ? ' (' + c.budgetMode + ')' : ''}`;
               else if (c.lifetimeBudget > 0) bTxt = `${Number(c.lifetimeBudget).toLocaleString()} ${cur}${c.budgetMode ? ' (' + c.budgetMode + ')' : ''}`;
               const flags = [];
               if (c.silentStop) flags.push('توقف صامت');
               if (c.zeroResultsBurn) flags.push('صرف بدون نتائج');
-              if (c.endingSoon) flags.push(`ينتهي خلال ${c.hoursLeft} ساعة`);
+              if (c.endingSoon) flags.push(`ينتهي خلال ${Number(c.hoursLeft) || 0} ساعة`);
               lines.push(`  ${idx + 1}. *${c.name}* — ${c.statusAr || c.statusCode || ''} (${c.goalAr || 'عام'})`);
               lines.push(`     الميزانية: ${bTxt}${c.endDate ? ' | حتى: ' + c.endDate : ''}`);
               lines.push(`     الصرف: ${Number(m.spend || 0).toLocaleString()} ${cur} | النتائج: ${Number(m.results || 0).toLocaleString()} ${m.resultLabel || 'نتيجة'} | سعر النتيجة: ${cprTxt}`);
@@ -1827,7 +1850,7 @@
         lines.push(``, `📌 *تفاصيل الحملات:*`);
         camps.forEach((c, idx) => {
           const m = c[CAMP_MODAL_PERIOD] || c.today || { spend: 0, results: 0, resultLabel: 'نتيجة', cpr: 0, perThousand: false };
-          const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${cur}${m.perThousand ? ' / ألف' : ''}` : '—';
+          const cprTxt = m.results > 0 ? `${Number(m.cpr || 0).toLocaleString()} ${esc(cur)}${m.perThousand ? ' / ألف' : ''}` : '—';
           lines.push(`${idx + 1}. *${c.name}* (${c.goalAr || 'إعلان'})`);
           lines.push(`   • الصرف: ${Number(m.spend || 0).toLocaleString()} ${cur}`);
           lines.push(`   • النتائج: ${Number(m.results || 0).toLocaleString()} ${m.resultLabel || 'نتيجة'}`);
@@ -1871,12 +1894,15 @@
         const camps = Array.isArray(rep.campaigns) ? rep.campaigns : [];
         const openTasks = countAccountOpenTasks(a.name);
 
-        const isDanger = (td && (ac > 0 || (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 0)))
+        const ebAcc = td ? getEffectiveBalanceInfo(a) : null;
+        const accBalDanger = Boolean(ebAcc && (ebAcc.isFunds ? ebAcc.balance <= getFundsEmptyThreshold(ebAcc.currency) : (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 0)));
+        const accBalWarn = Boolean(ebAcc && !accBalDanger && (ebAcc.isFunds ? (ebAcc.daysLeft !== null && ebAcc.daysLeft <= 2) : (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2)));
+        const isDanger = (td && (ac > 0 || accBalDanger))
           || (tp && a.status === 'متأخر - انشر فوراً')
           || (ts && a.stories !== 'متوقف' && (a.fbLiveStoriesCount === 0 || isStoryUrgent(a)));
         const isWarn = (tp && a.status === 'مطلوب النهاردة')
           || (ts && isStorySoon(a))
-          || (td && a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2);
+          || (td && accBalWarn);
         const stateCls = isDanger ? 'state-danger' : (isWarn ? 'state-warn' : 'state-ok');
         const pubCls = a.status === 'متأخر - انشر فوراً' ? 'badge-danger' : (a.status === 'مطلوب النهاردة' ? 'badge-warn' : 'badge-ok');
 
@@ -1947,9 +1973,9 @@
           </div>
           ${fundsStripHTML(a, rep, cur)}
           <div class="acc-kv-grid cols-3">
-            <div class="acc-kv"><span class="acc-kv-lbl">المتبقي للعميل</span><span class="acc-kv-val" style="color:var(--accent);">${a.currentAdBalance.toLocaleString()}</span></div>
-            <div class="acc-kv"><span class="acc-kv-lbl">الصرف/يوم</span><span class="acc-kv-val">${a.dailyAdSpend.toLocaleString()}</span></div>
-            <div class="acc-kv"><span class="acc-kv-lbl">تاريخ الفصل</span><span class="acc-kv-val" style="font-size:12px;">${a.dailyAdSpend > 0 ? expectedEndDate(APP_DATA.today, a.adDaysLeft) : '—'}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">${ebAcc && ebAcc.isFunds ? 'Meta Funds' : 'المتبقي للعميل'}</span><span class="acc-kv-val" style="color:${ebAcc && ebAcc.isFunds ? 'var(--ok)' : 'var(--accent)'};">${(ebAcc ? ebAcc.balance : a.currentAdBalance).toLocaleString()}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">${ebAcc && ebAcc.isFunds ? 'الميزانية/يوم' : 'الصرف/يوم'}</span><span class="acc-kv-val">${(ebAcc ? ebAcc.daily : a.dailyAdSpend).toLocaleString()}</span></div>
+            <div class="acc-kv"><span class="acc-kv-lbl">تاريخ الفصل</span><span class="acc-kv-val" style="font-size:12px;">${ebAcc && ebAcc.daily > 0 && ebAcc.daysLeft !== null ? expectedEndDate(APP_DATA.today, ebAcc.daysLeft) : '—'}</span></div>
             <div class="acc-kv"><span class="acc-kv-lbl">صرف اليوم (ميتا)</span><span class="acc-kv-val">${Number(a.fbAdSpendToday || 0).toLocaleString()} ${esc(cur)}</span></div>
             <div class="acc-kv"><span class="acc-kv-lbl">الميزانية/يوم</span><span class="acc-kv-val">${Number(rep.totalDailyBudget || a.fbDailyBudget || 0).toLocaleString()} ${esc(cur)}</span></div>
             <div class="acc-kv"><span class="acc-kv-lbl">الحالة</span><span class="acc-kv-val" style="font-size:12px;">${esc(rep.accountStatusAr || (a.adAccountId ? 'مربوط' : 'يدوي'))}</span></div>
@@ -2042,9 +2068,12 @@
         return;
       }
       setLoading(true);
+      if (!taskPayload.client_op_id && typeof makeClientOpId === 'function') {
+        taskPayload.client_op_id = makeClientOpId() + ':task';
+      }
       try {
         const { error } = await sb.from('tasks').insert(taskPayload);
-        if (error) throw error;
+        if (error && !(String(error.code) === '23505' && /client_op_id/i.test(String(error.message || '') + String(error.details || '')))) throw error;
         if (acc && Object.keys(accUpd).length) await sb.from('accounts').update(accUpd).eq('id', acc.id);
         document.getElementById('taskForm').reset(); document.getElementById('tDate').value = APP_DATA.today; onTaskTypeChange();
         await loadAllData(); showToast('✅ تم تسجيل النشاط'); switchTab('today');
@@ -2107,7 +2136,7 @@
 
           ${td ? (() => {
             const eb = getEffectiveBalanceInfo(acc);
-            const endTxt = (eb.daily > 0 && eb.daysLeft !== null) ? expectedEndDate(APP_DATA.today, Math.floor(eb.daysLeft)) : '—';
+            const endTxt = (eb.daily > 0 && eb.daysLeft !== null) ? expectedEndDate(APP_DATA.today, eb.daysLeft) : '—';
             return `<div class="ap-group">
               <div class="ap-group-head"><span>Ads & Balance</span><span class="badge badge-blue">${acc.fbActiveCampaigns} Active</span></div>
               <div class="ap-row"><span class="ap-row-lbl">${eb.isFunds ? 'Meta Funds (الرصيد الفعلي)' : 'رصيد العميل المتبقي'}</span><span class="ap-row-val" style="color:${eb.isFunds ? 'var(--ok)' : 'var(--accent)'};">${Number(eb.balance).toLocaleString()} ${esc(eb.currency)}</span></div>
@@ -2267,8 +2296,12 @@
       } else {
         delete existingMeta.brandBrain;
       }
-      const dUrl = _getV('aDriveUrl');
-      if (dUrl) existingMeta.driveUrl = dUrl; else delete existingMeta.driveUrl;
+      const dUrlRaw = _getV('aDriveUrl');
+      if (dUrlRaw) {
+        const cleanDrive = sanitizeExternalUrl(dUrlRaw);
+        if (!cleanDrive) { showToast('⚠️ رابط Drive غير صالح — يجب أن يبدأ بـ https://'); return; }
+        existingMeta.driveUrl = cleanDrive;
+      } else { delete existingMeta.driveUrl; }
       const compRaw = _getV('aCompetitors');
       const compList = compRaw ? compRaw.split(/[،,]+/).map(x => x.trim()).filter(Boolean).slice(0, 6).map(name => ({ name })) : [];
       if (compList.length) existingMeta.competitors = compList; else delete existingMeta.competitors;
@@ -2408,7 +2441,11 @@
       const btEl = document.getElementById('sBurnThreshold');
       if (btEl) btEl.value = (Number(s.burn_alert_threshold) > 0) ? Number(s.burn_alert_threshold) : 50;
       const baseUrl = window.location.origin + window.location.pathname;
-      document.getElementById('shareLinkInput').value = s.share_token ? `${baseUrl}?share=${s.share_token}` : '';
+      const shInp = document.getElementById('shareLinkInput');
+      if (shInp) {
+        const _sh = getLastGeneratedShareUrl(); if (_sh) shInp.value = _sh;
+        else shInp.value = '';
+      }
       const eligible = APP_DATA.tasks.filter(t => t.status === 'تم' && t.date && diffDays(t.date, APP_DATA.today) >= 30).length;
       document.getElementById('archiveEligibleBadge').textContent = eligible + ' جاهز';
       renderTokenExpiryWarning();
@@ -2440,7 +2477,14 @@
       return 'متصفح ويب';
     }
 
-    async function renderNotificationSettings() {
+    let LAST_PUSH_STATUS_CHECK_AT = 0;
+    function getSwReadyWithTimeout(ms) {
+      return Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_, rej) => setTimeout(() => rej(new Error('SW ready timeout')), ms || 3500))
+      ]);
+    }
+    async function renderNotificationSettings(forceCheck) {
       if (IS_READONLY || !CURRENT_USER) return;
       const s = APP_DATA.settings || {};
       const chkPush = document.getElementById('chkMorningPush');
@@ -2452,7 +2496,12 @@
       const vapidWarn = document.getElementById('vapidMissingWarn');
       if (vapidWarn) vapidWarn.classList.toggle('hidden', Boolean(vapidKey));
 
-      await refreshPushDeviceStatus();
+      const settingsTab = document.getElementById('tab-settings');
+      const isSettingsVisible = Boolean(settingsTab && !settingsTab.classList.contains('hidden'));
+      if (forceCheck || (isSettingsVisible && (Date.now() - LAST_PUSH_STATUS_CHECK_AT) > 45000)) {
+        LAST_PUSH_STATUS_CHECK_AT = Date.now();
+        await refreshPushDeviceStatus();
+      }
     }
 
     async function refreshPushDeviceStatus() {
@@ -2480,7 +2529,7 @@
 
       btn.disabled = false;
       try {
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await getSwReadyWithTimeout(4000);
         const sub = await reg.pushManager.getSubscription();
         if (sub && Notification.permission === 'granted') {
           btn.className = 'btn btn-danger btn-sm';
@@ -2530,7 +2579,7 @@
       }
       setLoading(true, 'Syncing اشتراك إشعارات الجهاز...');
       try {
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await getSwReadyWithTimeout(4000);
         const existing = await reg.pushManager.getSubscription();
         if (existing) {
           const ep = existing.endpoint;
@@ -2596,7 +2645,7 @@
         return;
       }
       try {
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await getSwReadyWithTimeout(4000);
         await reg.showNotification('☀️ إشعار تجريبي — مدير السوشيال V13.0', {
           body: 'مبروك! إشعارات الجهاز شغالة تمام — اضغط هنا لفتح ملخص صباحك.',
           icon: './icon-192.png',
@@ -2629,11 +2678,10 @@
           if (hasFundsBalance(rep)) {
             const fv = Number(rep.fundsBalance);
             const dailyRef = Number(rep.totalDailyBudget || 0) > 0 ? Number(rep.totalDailyBudget) : a.dailyAdSpend;
-            if (fv <= 0 || (dailyRef > 0 && fv <= dailyRef * 2)) {
+            if (fv <= getFundsEmptyThreshold(cur) || (dailyRef > 0 && fv <= dailyRef * 2)) {
               if (!reasons.some(r => String(r).includes('Funds'))) reasons.push(`💰 Funds: ${fv.toLocaleString()} ${cur}`);
             }
-          }
-          if (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2) {
+          } else if (a.dailyAdSpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2) {
             reasons.push(a.adDaysLeft <= 0 ? '💳 رصيد العميل خلص (0 ج.م)' : `💳 رصيد العميل يكفي ${formatDaysAr(a.adDaysLeft)} (${a.currentAdBalance.toLocaleString()} ج.م)`);
           }
           if (reasons.length) adIssues.push({ acc: a, detail: reasons.join(' • ') });
@@ -2765,21 +2813,75 @@
       const { error } = await sb.from('user_settings').upsert({ user_id: CURRENT_USER.id, ...patch, updated_at: new Date().toISOString() });
       if (error) throw error;
     }
+    let LAST_GENERATED_SHARE_OBJ = null;
+    let SHARE_LINK_GEN_ID = 0;
+    function clearLastGeneratedShareUrl() {
+      LAST_GENERATED_SHARE_OBJ = null;
+      const inp = document.getElementById('shareLinkInput');
+      if (inp) inp.value = '';
+    }
+    function getLastGeneratedShareUrl() {
+      const uid = CURRENT_USER ? String(CURRENT_USER.id) : '';
+      return (LAST_GENERATED_SHARE_OBJ && LAST_GENERATED_SHARE_OBJ.uid === uid) ? LAST_GENERATED_SHARE_OBJ.url : '';
+    }
     async function generateShareLink() {
-      const token = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+      // Clear the previous link up front: if generation fails ambiguously
+      // (e.g. the server created/revoked links but the response was lost),
+      // a stale, possibly-revoked URL must never stay visible or copyable.
+      const myGen = ++SHARE_LINK_GEN_ID;
+      clearLastGeneratedShareUrl();
       setLoading(true);
-      try { await upsertSettings({ share_token: token }); await loadAllData(); showToast('🔗 تم توليد رابط القراءة فقط'); }
-      catch (err) { setLoading(false); showToast(err.message); }
+      try {
+        const baseUrl = window.location.origin + window.location.pathname;
+        const rpcRes = await sb.rpc('create_share_link', { p_days: 30, p_scope: 'dashboard' });
+        if (myGen !== SHARE_LINK_GEN_ID) return;
+        if (rpcRes.error || !rpcRes.data || !rpcRes.data.ok || !rpcRes.data.token) {
+          throw new Error((rpcRes.error && rpcRes.error.message) || (rpcRes.data && rpcRes.data.message) || 'تأكد من تشغيل database/supabase_full_schema.sql على Supabase أولاً لتفعيل روابط المشاركة المشفّرة');
+        }
+        const shareUrl = `${baseUrl}?share=${encodeURIComponent(rpcRes.data.token)}`;
+        LAST_GENERATED_SHARE_OBJ = { uid: CURRENT_USER ? String(CURRENT_USER.id) : '', url: shareUrl };
+        const inp = document.getElementById('shareLinkInput');
+        if (inp) inp.value = shareUrl;
+        setLoading(false);
+        // A clipboard failure must not be treated as generation failure.
+        try { copyTextSafe(shareUrl); } catch (_) {}
+        showToast('🔗 تم توليد ونسخ رابط مشاركة مشفّر (صالح 30 يوم — احتفظ به الآن لأنه يُخزّن كـ Hash فقط)');
+      } catch (err) {
+        if (myGen !== SHARE_LINK_GEN_ID) return;
+        clearLastGeneratedShareUrl();
+        setLoading(false);
+        showToast('⚠️ ' + err.message);
+      }
     }
     async function revokeShareLink() {
-      if (!confirm('إيقاف رابط القراءة فقط الحالي؟')) return;
+      if (!confirm('إيقاف جميع روابط القراءة فقط الحالية؟')) return;
+      const myGen = ++SHARE_LINK_GEN_ID;
+      clearLastGeneratedShareUrl();
       setLoading(true);
-      try { await upsertSettings({ share_token: null }); await loadAllData(); showToast('🚫 تم إيقاف الرابط'); }
-      catch (err) { setLoading(false); showToast(err.message); }
+      try {
+        const rpcRes = await sb.rpc('revoke_share_links');
+        if (rpcRes.error) throw rpcRes.error;
+        if (myGen !== SHARE_LINK_GEN_ID) return;
+        clearLastGeneratedShareUrl();
+        await loadAllData();
+        showToast('🚫 تم إيقاف جميع روابط المشاركة');
+      } catch (err) {
+        if (myGen !== SHARE_LINK_GEN_ID) return;
+        // Ambiguous failure: links may already be revoked server-side.
+        clearLastGeneratedShareUrl();
+        setLoading(false);
+        showToast(err.message);
+      }
     }
     function copyShareLink() {
-      const val = document.getElementById('shareLinkInput').value;
-      if (!val) { showToast('اضغط «توليد الرابط» أولاً'); return; }
+      const inp = document.getElementById('shareLinkInput');
+      const val = inp ? inp.value : '';
+      const current = getLastGeneratedShareUrl();
+      if (!val || !current || val !== current) {
+        clearLastGeneratedShareUrl();
+        showToast('اضغط «توليد الرابط» أولاً');
+        return;
+      }
       copyTextSafe(val);
     }
     async function saveFbToken() {
@@ -2806,3 +2908,14 @@
       catch (err) { setLoading(false); showToast(err.message); }
     }
 
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'snooze-ss') {
+    snoozeSilentStopToday(btn.dataset.accId, btn.dataset.campKey);
+  } else if (act === 'ai-creative') {
+    runAiCreativeRefresh(btn.dataset.accId, btn.dataset.campId || '');
+  }
+});

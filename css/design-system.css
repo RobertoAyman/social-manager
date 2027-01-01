@@ -1,0 +1,105 @@
+/* Social Manager V14.3.1 — Design System Polish
+   Same screens, tabs, data and workflows. This layer only clarifies hierarchy,
+   color, spacing, type, icons and the floating Liquid Glass surfaces. */
+:root{
+  --ds-surface:#111318; --ds-surface-raised:#191c22; --ds-surface-muted:#22262e;
+  --ds-text-primary:#f5f7fa; --ds-text-secondary:#b8c0cc; --ds-border:#303640;
+  --ds-accent:#2dd4bf; --ds-accent-strong:#0f766e; --ds-on-accent:#042f2e;
+  --ds-success:#4ade80; --ds-warning:#fbbf24; --ds-danger:#f87171;
+  --ds-space-1:8px; --ds-space-2:16px; --ds-space-3:24px; --ds-space-4:32px; --ds-space-5:48px;
+  --ds-screen-margin:16px; --ds-radius:16px; --ds-radius-lg:24px; --ds-radius-pill:999px;
+  --ds-title:24px; --ds-headline:17px; --ds-body:14px; --ds-caption:12px;
+  --ds-glass:rgba(25,28,34,.78); --ds-glass-strong:rgba(25,28,34,.88);
+  --ds-glass-border:rgba(255,255,255,.16); --ds-glass-edge:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.05);
+  --bg:#0c0e12; --surface:var(--ds-surface); --surface-2:var(--ds-surface-raised); --surface-3:var(--ds-surface-muted);
+  --border:var(--ds-border); --text:var(--ds-text-primary); --muted:var(--ds-text-secondary);
+  --accent:var(--ds-accent); --accent-dark:var(--ds-accent-strong); --blue:var(--ds-accent);
+  --purple:var(--ds-text-secondary); --pink:var(--ds-text-secondary);
+  --ok:var(--ds-success); --warn:var(--ds-warning); --danger:var(--ds-danger);
+}
+html[data-theme="light"]{
+  --ds-surface:#ffffff; --ds-surface-raised:#f5f6f8; --ds-surface-muted:#eceef2;
+  --ds-text-primary:#171a1f; --ds-text-secondary:#596273; --ds-border:#d8dde5;
+  --ds-accent:#0f766e; --ds-accent-strong:#115e59; --ds-on-accent:#ffffff;
+  --ds-success:#15803d; --ds-warning:#b45309; --ds-danger:#b91c1c;
+  --ds-glass:rgba(255,255,255,.78); --ds-glass-strong:rgba(255,255,255,.90);
+  --ds-glass-border:rgba(23,26,31,.14); --ds-glass-edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(23,26,31,.05);
+  --bg:#f2f3f5; --surface:var(--ds-surface); --surface-2:var(--ds-surface-raised); --surface-3:var(--ds-surface-muted);
+  --border:var(--ds-border); --text:var(--ds-text-primary); --muted:var(--ds-text-secondary);
+  --accent:var(--ds-accent); --accent-dark:var(--ds-accent-strong); --blue:var(--ds-accent);
+}
+html{font-size:16px}
+body{background:var(--bg)!important;color:var(--ds-text-primary)!important;font-family:Cairo,system-ui,sans-serif!important;font-size:var(--ds-body);line-height:1.5;padding-bottom:96px}
+body *{font-family:Cairo,system-ui,sans-serif}
+.container{max-width:1120px;padding:var(--ds-space-2) var(--ds-screen-margin) var(--ds-space-5)}
+@media(min-width:760px){:root{--ds-screen-margin:24px}.container{padding-top:var(--ds-space-3)}}
+/* Four-step type scale; hierarchy comes from size/color before weight. */
+h1,.ds-title{font-size:var(--ds-title)!important;line-height:1.2!important;font-weight:700!important;letter-spacing:0}
+h2,h3,.card-title,.modal-head h2,.modal-head h3,.ds-headline{font-size:var(--ds-headline)!important;line-height:1.35!important;font-weight:700!important}
+body,p,li,input,select,textarea,.btn,.ds-body{font-size:var(--ds-body);line-height:1.5;font-weight:400}
+small,.sub,.kpi-label,.stat-lbl,.badge,.nav-label,.ds-caption,label{font-size:var(--ds-caption)!important;line-height:1.4!important}
+strong,b,.kpi-val,.stat-val{font-weight:700}
+.topbar h1{font-size:var(--ds-headline)!important}
+.topbar .sub{color:var(--ds-text-secondary)!important}
+.v10-pill{background:var(--ds-surface-muted)!important;color:var(--ds-text-secondary)!important;border:1px solid var(--ds-border)}
+/* Hierarchy: calm neutral content, one solid accent action, muted secondary actions. */
+.card,.item-card,.kpi,.auth-card,.camp-card,.bento-card,.bcr-panel{
+  background:var(--ds-surface)!important;background-image:none!important;border:1px solid var(--ds-border)!important;
+  border-radius:var(--ds-radius)!important;box-shadow:none!important;padding:var(--ds-space-2)!important;margin-bottom:var(--ds-space-2)!important}
+.card-header{margin-bottom:var(--ds-space-2);gap:var(--ds-space-1)}
+.kpi-grid,.cards-grid,.review-grid,.form-grid{gap:var(--ds-space-1)!important;margin-bottom:var(--ds-space-2)!important}
+.kpi-val{font-size:var(--ds-title);color:var(--ds-text-primary)}
+.kpi.accent .kpi-val{color:var(--ds-accent)}
+.kpi.danger .kpi-val{color:var(--ds-danger)} .kpi.warn .kpi-val{color:var(--ds-warning)} .kpi.ok .kpi-val{color:var(--ds-success)}
+.kpi.purple .kpi-val{color:var(--ds-text-primary)}
+section[id^="tab-"]>.card:first-of-type,section[id^="tab-"]>.kpi-grid:first-of-type{margin-top:var(--ds-space-1)}
+.btn,.review-btn,.chip,.seg-btn,.icon-btn,.apple-icon-btn,button:not(.pw-toggle-btn):not(.offline-pill):not(.radar-dot-btn),input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]),select{min-height:44px}
+input[type="checkbox"],input[type="radio"],input[type="range"],.pw-toggle-btn,.offline-pill,.radar-dot-btn{min-height:0}
+.btn{border-radius:12px;padding:8px 16px;gap:var(--ds-space-1);box-shadow:none!important;background-image:none!important;font-weight:700}
+.btn-primary,.apple-icon-btn.is-primary,.chip.active,.seg-tabs:not(.has-slider) .seg-btn.active,.seg-tabs:not(.has-slider) .seg-btn.active-blue{
+  background:var(--ds-accent)!important;background-image:none!important;color:var(--ds-on-accent)!important;border:1px solid var(--ds-accent)!important;box-shadow:none!important}
+.btn-blue,.btn-purple{background:var(--ds-surface-muted)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border)!important}
+.btn-secondary{background:var(--ds-surface-raised)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border)!important}
+.btn-danger{background:transparent!important;color:var(--ds-danger)!important;border:1px solid var(--ds-danger)!important}
+.btn-warn{background:transparent!important;color:var(--ds-warning)!important;border:1px solid var(--ds-warning)!important}
+.btn-ok{background:transparent!important;color:var(--ds-success)!important;border:1px solid var(--ds-success)!important}
+.btn-sm,.btn-xs{padding:8px 16px;font-size:var(--ds-caption)}
+.icon-btn,.apple-icon-btn{width:44px;height:44px;min-width:44px;border-radius:12px;background:var(--ds-surface-raised);color:var(--ds-text-secondary);border:1px solid var(--ds-border)}
+.chip{padding:8px 16px;background:var(--ds-surface-raised);color:var(--ds-text-secondary);border-color:var(--ds-border)}
+.badge{background:var(--ds-surface-muted)!important;color:var(--ds-text-secondary)!important;border:1px solid var(--ds-border);padding:4px 8px}
+.badge-danger{color:var(--ds-danger)!important}.badge-warn{color:var(--ds-warning)!important}.badge-ok{color:var(--ds-success)!important}
+.avatar-fallback{background:var(--ds-surface-muted)!important;background-image:none!important;color:var(--ds-text-primary)}
+input,select,textarea{background:var(--ds-surface-raised)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border)!important;border-radius:12px;padding:8px 16px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}
+details{border:1px solid var(--ds-border);border-radius:var(--ds-radius);padding:var(--ds-space-2);background:var(--ds-surface-raised)}
+details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+/* Outline icon system: 24px grid, 1.5 stroke, rounded terminals, currentColor. */
+.ds-icon,.nav-btn svg{width:24px;height:24px;flex:0 0 24px;display:inline-block;vertical-align:-6px;color:currentColor;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ds-icon *{vector-effect:non-scaling-stroke}
+.nav-btn{min-height:56px;padding:8px;gap:4px;color:var(--ds-text-secondary);border-radius:16px}
+.nav-btn.active{color:var(--ds-accent)!important;background:color-mix(in srgb,var(--ds-accent) 14%,transparent)!important}
+.nav-count{background:var(--ds-surface-muted);color:var(--ds-text-secondary)}
+.nav-count.is-accent{background:var(--ds-accent);color:var(--ds-on-accent)}
+/* Liquid Glass is restricted to floating navigation, search/filter toolbars,
+   sheets, popovers and controls. Content cards remain solid and shadowless. */
+.topbar,.nav-bar,.apple-popover,.dynamic-island,.modal,.ios-as-group,.ios-as-cancel,.cmd-modal,.apple-mini-toolbar,.acc-toolbar-row{
+  background:var(--ds-glass)!important;background-image:none!important;border-color:var(--ds-glass-border)!important;
+  box-shadow:var(--ds-glass-edge)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.topbar{padding:8px var(--ds-screen-margin);border-bottom:1px solid var(--ds-glass-border)}
+@media(max-width:979px){.nav-bar{left:8px;right:8px;bottom:8px;border:1px solid var(--ds-glass-border);border-radius:24px;padding:8px}}
+@media(min-width:980px){.nav-bar,.nav-bar.cols-4{top:0;right:0;bottom:0;left:auto;width:244px;border:0;border-left:1px solid var(--ds-glass-border);border-radius:0;padding:20px 12px}}
+.modal{border-radius:var(--ds-radius-lg)!important;padding:var(--ds-space-3)!important}
+.apple-popover,.ios-as-group,.ios-as-cancel{border-radius:var(--ds-radius-lg)!important}
+.seg-tabs{background:var(--ds-glass)!important;border:1px solid var(--ds-glass-border);border-radius:16px;padding:4px;gap:4px;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);box-shadow:var(--ds-glass-edge)}
+.seg-btn{padding:8px 16px;border-radius:12px;color:var(--ds-text-secondary)}
+.seg-tabs.has-slider .seg-btn.active,.seg-tabs.has-slider .seg-btn.active-blue{background:transparent!important;background-image:none!important;border-color:transparent!important;color:var(--ds-on-accent)!important;box-shadow:none!important}
+.toast{background:var(--ds-surface-muted)!important;color:var(--ds-text-primary)!important;border:1px solid var(--ds-border);box-shadow:none!important;border-radius:16px;padding:8px 16px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar,.nav-bar,.apple-popover,.dynamic-island,.modal,.ios-as-group,.ios-as-cancel,.cmd-modal,.apple-mini-toolbar,.acc-toolbar-row,.seg-tabs{background:var(--ds-surface)!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .topbar,.nav-bar,.apple-popover,.dynamic-island,.modal,.ios-as-group,.ios-as-cancel,.cmd-modal,.apple-mini-toolbar,.acc-toolbar-row,.seg-tabs{
+    background:var(--ds-surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:560px){.card,.item-card,.kpi{padding:var(--ds-space-2)!important}.modal{padding:var(--ds-space-2)!important}.nav-label{font-size:11px!important}}

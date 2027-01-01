@@ -42,21 +42,31 @@
     async function importAccountsFromCSV() {
       const input = document.getElementById('csvImportFile');
       if (!input.files || !input.files[0]) { showToast('اختر ملف CSV أولاً'); return; }
+      if (input.files[0].size > 2 * 1024 * 1024) { showToast('⚠️ حجم ملف CSV أكبر من 2 ميجا'); return; }
       const rows = parseCSV(await input.files[0].text());
       if (rows.length < 2) { showToast('الملف فارغ'); return; }
+      if (rows.length > 501) { showToast('⚠️ الحد الأقصى للاستيراد 500 حساب في ملف CSV واحد'); return; }
       const headers = rows[0].map(h => h.trim());
       const adAccIdx = headers.findIndex(h => h.toLowerCase().includes('ad account') || h.includes('الحساب الإعلاني'));
+      const parseCsvNum = (v) => {
+        const n = parseFundsNumberToken(normalizeFundsDigits(String(v || '')));
+        return n !== null ? n : 0;
+      };
+      const existingNames = new Set((APP_DATA.accounts || []).map(a => String(a.name || '').trim().toLowerCase()));
       const toInsert = [];
       for (let i = 1; i < rows.length; i++) {
-        const r = rows[i], name = (r[1] || '').trim(); if (!name) continue;
+        const r = rows[i], name = (r[1] || '').trim();
+        if (!name || existingNames.has(name.toLowerCase())) continue;
+        existingNames.add(name.toLowerCase());
+        const pic = (r[21] || '').trim();
         toInsert.push({
           name, page_id: (r[2] || '').trim(), ad_account_id: adAccIdx >= 0 ? (r[adAccIdx] || '').trim() : '',
-          rate_days: parseFloat(r[3]) || 1, last_publish: cleanDateInput(r[4]),
+          rate_days: Math.max(0.5, parseCsvNum(r[3]) || 1), last_publish: cleanDateInput(r[4]),
           stories_status: (r[7] || '').trim(), shooting_status: (r[8] || '').trim(),
-          material_left: parseInt(r[9], 10) || 0, money_for_me: parseFloat(r[10]) || 0, money_on_me: parseFloat(r[11]) || 0,
-          ad_balance: parseFloat(r[16]) || parseFloat(r[12]) || 0, notes: (r[13] || '').trim(),
-          daily_ad_spend: parseFloat(r[14]) || 0, ad_balance_date: cleanDateInput(r[15]) || APP_DATA.today,
-          story_scheduled_until: cleanDateInput(r[19]), profile_pic: (r[21] || '').trim()
+          material_left: Math.max(0, Math.round(parseCsvNum(r[9]))), money_for_me: parseCsvNum(r[10]), money_on_me: parseCsvNum(r[11]),
+          ad_balance: Math.max(0, parseCsvNum(r[16]) || parseCsvNum(r[12])), notes: (r[13] || '').trim(),
+          daily_ad_spend: Math.max(0, parseCsvNum(r[14])), ad_balance_date: cleanDateInput(r[15]) || APP_DATA.today,
+          story_scheduled_until: cleanDateInput(r[19]), profile_pic: /^https:\/\//i.test(pic) ? pic : ''
         });
       }
       if (!toInsert.length) { showToast('لم يتم العثور على حسابات صالحة'); return; }
@@ -108,9 +118,60 @@
       PENDING_JSON_BACKUP = null;
     }
 
-    function openJsonImportPreview(parsed) {
+    async function sha256HexClient(text) {
+      if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') return '';
+      const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Verify manifest/counts/checksum (when present) against the RAW arrays
+    // in the file, before preview filtering — that is what export hashed.
+    // Returns { ok, error, status, truncated } where status is one of
+    // 'checksum' | 'counts' | 'legacy' | 'unverifiable'.
+    async function validateBackupManifest(parsed) {
+      const raw = {
+        accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+        archivedTasks: Array.isArray(parsed.archivedTasks) ? parsed.archivedTasks : [],
+        sideTasks: Array.isArray(parsed.sideTasks) ? parsed.sideTasks : []
+      };
+      const manifest = (parsed.manifest && typeof parsed.manifest === 'object') ? parsed.manifest : null;
+      if (!manifest) return { ok: true, status: 'legacy', truncated: false };
+      const truncated = manifest.truncated === true;
+      let status = 'counts';
+      if (manifest.counts && typeof manifest.counts === 'object') {
+        for (const k of Object.keys(raw)) {
+          if (manifest.counts[k] === undefined) continue;
+          if (!Number.isInteger(Number(manifest.counts[k])) || Number(manifest.counts[k]) !== raw[k].length) {
+            return { ok: false, status, truncated, error: `عدد سجلات (${k}) في الملف (${raw[k].length}) لا يطابق الـ Manifest (${manifest.counts[k]}) — الملف تالف أو معدّل` };
+          }
+        }
+      }
+      const expected = String(manifest.sha256Checksum || '').trim().toLowerCase();
+      if (expected) {
+        if (!/^[0-9a-f]{64}$/.test(expected)) {
+          return { ok: false, status, truncated, error: 'قيمة SHA-256 في الـ Manifest غير صالحة — الملف تالف أو معدّل' };
+        }
+        let actual = '';
+        try { actual = await sha256HexClient(JSON.stringify(raw)); } catch (e) { actual = ''; }
+        if (!actual) return { ok: true, status: 'unverifiable', truncated };
+        if (actual !== expected) {
+          return { ok: false, status, truncated, error: 'بصمة SHA-256 لا تطابق محتوى الملف — الملف تالف أو معدّل، تم رفض الاستيراد' };
+        }
+        status = 'checksum';
+      }
+      return { ok: true, status, truncated };
+    }
+
+    async function openJsonImportPreview(parsed) {
       if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.accounts)) {
         showToast('⚠️ الملف ده مش نسخة احتياطية صالحة (لا توجد قائمة accounts)');
+        return;
+      }
+      const manifestCheck = await validateBackupManifest(parsed);
+      if (!manifestCheck.ok) {
+        PENDING_JSON_BACKUP = null;
+        showToast('🚫 ' + manifestCheck.error);
         return;
       }
       const accs = parsed.accounts.filter(a => a && String(a.name || '').trim());
@@ -130,7 +191,9 @@
         tasks: tasks,
         archivedTasks: arch,
         sideTasks: side,
-        settings: settings
+        settings: settings,
+        manifestStatus: manifestCheck.status,
+        manifestTruncated: manifestCheck.truncated
       };
 
       const srcLabel = PENDING_JSON_BACKUP.source === 'google_sheets' ? 'Google Sheets' : (PENDING_JSON_BACKUP.source === 'github_pwa' ? 'GitHub + Supabase' : 'ملف JSON قديم');
@@ -146,9 +209,18 @@
       const badges = [];
       if (parsed.format === 'SMM_FULL_BACKUP') badges.push('<span class="badge badge-ok">✅ نسخة كاملة V13.0</span>');
       else badges.push('<span class="badge badge-warn">⚠️ نسخة احتياطية قديمة (قد تنقصها بعض الحقول)</span>');
+      if (manifestCheck.status === 'checksum') badges.push('<span class="badge badge-ok">🔒 بصمة SHA-256 والعدد متطابقان</span>');
+      else if (manifestCheck.status === 'counts') badges.push('<span class="badge badge-ok">🔒 عدد السجلات مطابق للـ Manifest</span>');
+      else if (manifestCheck.status === 'unverifiable') badges.push('<span class="badge badge-warn">⚠️ تعذّر التحقق من بصمة SHA-256 في هذا المتصفح</span>');
+      else badges.push('<span class="badge badge-warn">⚠️ لا يوجد Manifest للتحقق من سلامة الملف</span>');
+      if (manifestCheck.truncated) badges.push('<span class="badge badge-warn">⚠️ نسخة مقتطعة عند التصدير (بيانات ناقصة)</span>');
       if (settings.burnThreshold) badges.push(`<span class="badge badge-muted">حد التنبيه: ${Number(settings.burnThreshold)}</span>`);
       if (hasTok) badges.push('<span class="badge badge-blue">🔐 يتضمن Meta Access Token</span>');
       document.getElementById('jiExtraBadges').innerHTML = badges.join('');
+      const optW = document.getElementById('jiImportTokenOptWrap');
+      const optC = document.getElementById('chkImportTokenOptIn');
+      if (optW) optW.classList.toggle('hidden', !hasTok);
+      if (optC) optC.checked = false;
 
       const rInput = document.querySelector('input[name="jiMode"][value="replace"]');
       if (rInput) rInput.checked = true;
@@ -158,10 +230,16 @@
 
     async function onPickJsonFile(input) {
       if (!input || !input.files || !input.files[0]) return;
+      const f = input.files[0];
+      if (f.size > 5 * 1024 * 1024) { showToast('⚠️ حجم ملف JSON أكبر من 5 ميجا (الحد الأقصى المسموح)'); return; }
       try {
-        const text = await input.files[0].text();
+        const text = await f.text();
         const parsed = JSON.parse(text);
-        openJsonImportPreview(parsed);
+        const accCnt = Array.isArray(parsed.accounts) ? parsed.accounts.length : 0;
+        const taskCnt = (Array.isArray(parsed.tasks) ? parsed.tasks.length : 0) + (Array.isArray(parsed.archivedTasks) ? parsed.archivedTasks.length : 0);
+        const sideCnt = Array.isArray(parsed.sideTasks) ? parsed.sideTasks.length : 0;
+        if (accCnt > 500 || taskCnt > 10000 || sideCnt > 10000) { showToast('⚠️ الملف يتجاوز الحدود الآمنة للاستيراد (500 حساب / 10,000 مهمة / 10,000 مهمة جانبية)'); return; }
+        await openJsonImportPreview(parsed);
       } catch (e) {
         showToast('⚠️ تعذّر قراءة ملف JSON: تأكد إنه ملف سليم');
       }
@@ -178,22 +256,32 @@
 
     async function fetchAllSbRows(table, opts) {
       const pageSize = 500;
-      let from = 0;
-      let out = [];
-      for (let step = 0; step < 40; step++) {
+      const maxPages = 40;
+      const buildQuery = () => {
         let q = sb.from(table).select('*');
         if (opts && opts.eq) {
           opts.eq.forEach(pair => { q = q.eq(pair[0], pair[1]); });
         }
-        if (opts && opts.orderCol) q = q.order(opts.orderCol, { ascending: Boolean(opts.asc) });
-        const { data, error } = await q.range(from, from + pageSize - 1);
-        if (error) return { data: null, error };
+        if (opts && opts.orderCol) q = q.order(opts.orderCol, { ascending: Boolean(opts.asc) }).order('id', { ascending: true });
+        return q;
+      };
+      let from = 0;
+      let out = [];
+      for (let step = 0; step < maxPages; step++) {
+        const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+        if (error) return { data: null, error, truncated: false };
         if (!data || !data.length) break;
         out = out.concat(data);
         if (data.length < pageSize) break;
         from += pageSize;
       }
-      return { data: out, error: null };
+      let truncated = false;
+      if (out.length >= pageSize * maxPages) {
+        // Exactly 20,000 rows may be complete: probe one extra row.
+        const probe = await buildQuery().range(pageSize * maxPages, pageSize * maxPages);
+        truncated = Boolean(probe.error || (probe.data && probe.data.length));
+      }
+      return { data: out, error: null, truncated };
     }
 
     async function insertSbInChunks(table, rows, chunkSize) {
@@ -274,6 +362,24 @@
         ]);
         if (accRes.error) throw accRes.error;
         if (taskRes.error) throw taskRes.error;
+        if (archRes.error) throw archRes.error;
+        // Never swallow a side_tasks failure into an apparently-complete
+        // backup with zero side tasks.
+        if (sideRes.error) throw new Error('تعذّر تصدير المهام الجانبية (side_tasks): ' + (sideRes.error.message || sideRes.error) + ' — لم يتم إنشاء نسخة ناقصة');
+        if (setRes.error) throw setRes.error;
+        const truncatedSections = [];
+        if (accRes.truncated) truncatedSections.push('الحسابات');
+        if (taskRes.truncated) truncatedSections.push('المهام');
+        if (archRes.truncated) truncatedSections.push('المهام المؤرشفة');
+        if (sideRes.truncated) truncatedSections.push('المهام الجانبية');
+        if (truncatedSections.length) {
+          setLoading(false);
+          if (!confirm(`⚠️ تنبيه: تجاوزت أقسام (${truncatedSections.join('، ')}) حد 20,000 صف وسيتم اقتطاعها في هذه النسخة.\n\nالنسخة ستُعلَّم كمقتطعة في الـ Manifest. هل تريد التنزيل رغم ذلك؟`)) {
+            showToast('تم إلغاء التصدير المقتطع');
+            return;
+          }
+          setLoading(true, '⏳ جاري تجهيز ملف JSON بكل بياناتك من Supabase...');
+        }
 
         const today = APP_DATA.today || getLocalToday();
         const accounts = (accRes.data || []).map(a => ({
@@ -353,11 +459,21 @@
 
         const sData = (setRes && setRes.data) ? setRes.data : (APP_DATA.settings || {});
         const tokVal = (includeToken && sData.fb_access_token) ? String(sData.fb_access_token).trim() : '';
+        const bodyForHash = JSON.stringify({ accounts, tasks, archivedTasks, sideTasks });
+        let sha256Checksum = '';
+        try { sha256Checksum = await sha256HexClient(bodyForHash); } catch (_) { sha256Checksum = ''; }
         const payload = {
           format: 'SMM_FULL_BACKUP',
-          schemaVersion: 86,
-          appVersion: 'V13.0',
+          schemaVersion: 1421,
+          appVersion: 'V14.3.1',
           source: 'github_pwa',
+          manifest: {
+            createdAt: new Date().toISOString(),
+            formatVersion: '14.3.1',
+            truncated: Boolean(accRes.truncated || taskRes.truncated || archRes.truncated || sideRes.truncated),
+            counts: { accounts: accounts.length, tasks: tasks.length, archivedTasks: archivedTasks.length, sideTasks: sideTasks.length },
+            sha256Checksum
+          },
           exportedAt: new Date().toISOString(),
           today,
           includesToken: Boolean(tokVal),
@@ -375,7 +491,7 @@
 
         setLoading(false);
         triggerDownloadJson(`smm-full-backup-${today}.json`, JSON.stringify(payload, null, 2));
-        showToast(`💾 تم تنزيل JSON: ${accounts.length} أكونت | ${tasks.length} مهمة | ${archivedTasks.length} مؤرشفة | ${sideTasks.length} جانبية`);
+        showToast(`💾 تم تنزيل JSON: ${accounts.length} أكونت | ${tasks.length} مهمة | ${archivedTasks.length} مؤرشفة | ${sideTasks.length} جانبية${sha256Checksum ? '' : ' | ⚠️ بدون بصمة SHA-256 (غير متاحة في هذا المتصفح)'}`);
       } catch (err) {
         setLoading(false);
         showToast('خطأ التصدير: ' + err.message);
@@ -387,6 +503,8 @@
       const checked = document.querySelector('input[name="jiMode"]:checked');
       const mode = checked ? checked.value : 'replace';
       const data = PENDING_JSON_BACKUP;
+      if (data.manifestTruncated && !confirm('⚠️ هذه النسخة عُلّمت كمقتطعة عند التصدير (بيانات ناقصة). هل تريد الاستيراد رغم ذلك؟')) return;
+      if (data.manifestStatus === 'unverifiable' && !confirm('⚠️ تعذّر التحقق من بصمة SHA-256 لهذا الملف في هذا المتصفح. هل تريد الاستيراد رغم ذلك؟')) return;
       if (mode === 'replace') {
         if (!confirm(`متأكد من الاستبدال الكامل؟ هيتم مسح كل البيانات الحالية في حسابك على Supabase واستبدالها بـ ${data.accounts.length} أكونت و${data.tasks.length} مهمة من الملف.`)) return;
       }
@@ -398,21 +516,15 @@
       let sideWarn = '';
       try {
         if (mode === 'replace') {
-          const delAcc = await sb.from('accounts').delete().eq('user_id', CURRENT_USER.id);
-          if (delAcc.error) throw delAcc.error;
-          const delTasks = await sb.from('tasks').delete().eq('user_id', CURRENT_USER.id);
-          if (delTasks.error) throw delTasks.error;
-          const delSide = await sb.from('side_tasks').delete().eq('user_id', CURRENT_USER.id);
-          if (delSide.error && !String(delSide.error.message || '').toLowerCase().includes('side_tasks')) {
-            console.warn('side_tasks delete warning:', delSide.error.message);
-          }
-
-          const accRows = data.accounts.map(a => mapBackupAccountToDb(a, today));
-          if (accRows.length) {
-            await insertSbInChunks('accounts', accRows, 50);
-            accAdded = accRows.length;
-          }
-
+          const accRows = data.accounts.map(a => {
+            const m = mapBackupAccountToDb(a, today);
+            if (m.fb_ads_report && m.fb_ads_report._meta && m.fb_ads_report._meta.driveUrl) {
+              const safeD = sanitizeExternalUrl(m.fb_ads_report._meta.driveUrl);
+              if (safeD) m.fb_ads_report._meta.driveUrl = safeD;
+              else delete m.fb_ads_report._meta.driveUrl;
+            }
+            return m;
+          });
           const taskRows = data.tasks.map(t => ({
             task_date: normalizeJsonDateClient(t.date || t.task_date) || today,
             account_name: String(t.accountName || t.account_name || '').trim(),
@@ -424,11 +536,6 @@
             is_archived: false,
             archived_at: null
           }));
-          if (taskRows.length) {
-            await insertSbInChunks('tasks', taskRows, 100);
-            tasksAdded = taskRows.length;
-          }
-
           const archRows = data.archivedTasks.map(t => ({
             task_date: normalizeJsonDateClient(t.date || t.task_date) || today,
             account_name: String(t.accountName || t.account_name || '').trim(),
@@ -440,25 +547,26 @@
             is_archived: true,
             archived_at: normalizeJsonDateClient(t.archivedAt || t.archived_at) || today
           }));
-          if (archRows.length) {
-            await insertSbInChunks('tasks', archRows, 100);
-            archAdded = archRows.length;
-          }
-
           const sideRows = data.sideTasks.map(s => ({
             title: String(s.title || '').trim(),
             due_date: normalizeJsonDateClient(s.dueDate || s.due_date) || today,
             is_starred: boolFromAnyClient(s.isStarred !== undefined ? s.isStarred : s.is_starred, false),
             is_done: boolFromAnyClient(s.isDone !== undefined ? s.isDone : s.is_done, false),
             completed_at: normalizeJsonDateClient(s.completedAt || s.completed_at) || null
-          }));
-          if (sideRows.length) {
-            try {
-              await insertSbInChunks('side_tasks', sideRows, 100);
-              sideAdded = sideRows.length;
-            } catch (sErr) {
-              sideWarn = ' | ⚠️ شغّل supabase_update_v9.3.sql لاستيراد المهام الجانبية';
-            }
+          })).filter(x => x.title);
+
+          const rpcRep = await sb.rpc('import_workspace_replace', {
+            p_accounts: accRows,
+            p_tasks: taskRows.concat(archRows),
+            p_side_tasks: sideRows
+          });
+          if (!rpcRep.error && rpcRep.data && rpcRep.data.ok) {
+            accAdded = accRows.length;
+            tasksAdded = taskRows.length;
+            archAdded = archRows.length;
+            sideAdded = sideRows.length;
+          } else {
+            throw new Error((rpcRep.error && rpcRep.error.message) ? ('فشل الاستيراد الذري — لم يتم مسح أي بيانات: ' + rpcRep.error.message + ' (تأكد من تشغيل database/supabase_full_schema.sql)') : 'تعذّر تنفيذ الاستيراد الذري');
           }
         } else {
           // Merge mode
@@ -580,8 +688,9 @@
           if (isFinite(bt) && bt > 0) sPatch.burn_alert_threshold = Math.round(bt);
           if (data.settings.lastFbSync) sPatch.last_fb_sync = String(data.settings.lastFbSync);
           if (data.settings.lastArchiveDate) sPatch.last_archive_date = String(data.settings.lastArchiveDate);
+          const tokOptIn = Boolean(document.getElementById('chkImportTokenOptIn') && document.getElementById('chkImportTokenOptIn').checked);
           const tok = String(data.settings.fbAccessToken || '').trim();
-          if (tok && tok !== 'محفوظ في Script Properties') sPatch.fb_access_token = tok;
+          if (tokOptIn && tok && tok !== 'محفوظ في Script Properties') sPatch.fb_access_token = tok;
           if (Object.keys(sPatch).length) await upsertSettings(sPatch);
         }
 
@@ -1649,9 +1758,13 @@
         enqueueOfflineAction({ kind: 'insert_side_task', payload: sPayload, label: `مهمة جانبية: ${title.slice(0, 24)}` });
         return;
       }
+      if (!sPayload.client_op_id && typeof makeClientOpId === 'function') {
+        sPayload.client_op_id = makeClientOpId() + ':side';
+      }
       try {
         const { data, error } = await sb.from('side_tasks').insert(sPayload).select().single();
-        if (error) throw error;
+        if (error && !(String(error.code) === '23505' && /client_op_id/i.test(String(error.message || '') + String(error.details || '')))) throw error;
+        if (!data) { await loadAllData(true); return; }
         if (!Array.isArray(APP_DATA.sideTasks)) APP_DATA.sideTasks = [];
         APP_DATA.sideTasks.unshift({
           id: data.id, dueDate: String(data.due_date || APP_DATA.today).slice(0, 10),

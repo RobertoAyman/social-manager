@@ -47,8 +47,17 @@ async function updateBrandMetaFields(accId, metaPatch, toastMsg, logType, logTex
     return true;
   }
   try {
-    const { error } = await sb.from('accounts').update(patch).eq('id', acc.id);
-    if (error) throw error;
+    const setObj = {}, removeKeys = [];
+    Object.keys(metaPatch).forEach(k => {
+      if (metaPatch[k] === undefined || metaPatch[k] === null || metaPatch[k] === '') removeKeys.push(k);
+      else setObj[k] = metaPatch[k];
+    });
+    if (logType && Array.isArray(meta.activityLog)) setObj.activityLog = meta.activityLog;
+    const rpcRes = await sb.rpc('merge_account_meta', { p_account_id: acc.id, p_meta_patch: setObj, p_remove_keys: removeKeys });
+    if (rpcRes.error) {
+      const { error } = await sb.from('accounts').update(patch).eq('id', acc.id);
+      if (error) throw error;
+    }
     if (toastMsg) showToast(toastMsg);
     return true;
   } catch (err) {
@@ -156,7 +165,8 @@ function getBrandWorkspaceLinks(acc) {
   if (pid) links.push({ label: 'Business Suite', icon: '💼', url: `https://business.facebook.com/latest/home?asset_id=${encodeURIComponent(pid)}` });
   if (pid) links.push({ label: 'Facebook Page', icon: '📘', url: `https://www.facebook.com/${encodeURIComponent(pid)}` });
   if (igUser) links.push({ label: '@' + igUser, icon: '📸', url: `https://www.instagram.com/${encodeURIComponent(igUser)}/` });
-  if (driveUrl) links.push({ label: 'Drive / الماتريال', icon: '📁', url: driveUrl });
+  const safeDrive = typeof sanitizeExternalUrl === 'function' ? sanitizeExternalUrl(driveUrl) : (/^https:\/\//i.test(driveUrl) ? driveUrl : '');
+  if (safeDrive) links.push({ label: 'Drive / الماتريال', icon: '📁', url: safeDrive });
   return links;
 }
 
@@ -170,6 +180,7 @@ function launchBrandWorkspace(accId) {
   }
   let opened = 0;
   links.forEach(l => {
+    if (!/^https:\/\//i.test(String(l.url || ''))) return;
     const w = window.open(l.url, '_blank', 'noopener,noreferrer');
     if (w) opened++;
   });
@@ -184,9 +195,16 @@ async function promptSetBrandDriveUrl(accId) {
   const acc = (APP_DATA.accounts || []).find(a => String(a.id) === String(accId));
   if (!acc) return;
   const cur = String((acc.fbAdsReport && acc.fbAdsReport._meta && acc.fbAdsReport._meta.driveUrl) || '');
-  const val = prompt(`رابط فولدر الماتريال (Google Drive) لـ "${acc.name}":`, cur);
+  const val = prompt(`رابط فولدر الماتريال (Google Drive https://...) لـ "${acc.name}":`, cur);
   if (val === null) return;
-  await updateBrandMetaFields(accId, { driveUrl: val.trim() }, val.trim() ? '📁 تم حفظ رابط فولدر الماتريال' : 'تم مسح رابط Drive');
+  const trimmed = val.trim();
+  if (trimmed) {
+    const cleanUrl = typeof sanitizeExternalUrl === 'function' ? sanitizeExternalUrl(trimmed) : '';
+    if (!cleanUrl) { showToast('⚠️ رابط غير صالح — يجب أن يبدأ بـ https://'); return; }
+    await updateBrandMetaFields(accId, { driveUrl: cleanUrl }, '📁 تم حفظ رابط فولدر الماتريال');
+  } else {
+    await updateBrandMetaFields(accId, { driveUrl: '' }, 'تم مسح رابط Drive');
+  }
 }
 
 function onBcrScratchpadInput(accId) {
@@ -637,8 +655,8 @@ function openSeasonsRadarModal() {
         <div style="font-size:11px; color:#64B5FF; font-weight:700; margin-bottom:4px;">🎯 ${esc(s.tag)}</div>
         <div style="font-size:12px; color:var(--muted); line-height:1.6; margin-bottom:9px;">${esc(s.prep)}</div>
         ${!IS_READONLY ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-ai btn-xs" onclick="runAiSeasonCampaignIdeas('${esc(s.id)}')">✨ أفكار حملة للموسم بالـ AI</button>
-          <button type="button" class="btn btn-secondary btn-xs" onclick="addSeasonPrepTask('${esc(s.id)}')">+ أضف مهمة تجهيز</button>
+          <button type="button" class="btn btn-ai btn-xs" data-season-ai="${esc(s.id)}">✨ أفكار حملة للموسم بالـ AI</button>
+          <button type="button" class="btn btn-secondary btn-xs" data-season-task="${esc(s.id)}">+ أضف مهمة تجهيز</button>
         </div>` : ''}
       </div>`;
     }).join('') : '<div style="text-align:center; color:var(--muted); padding:20px;">لا توجد مواسم مجدولة خلال الـ 120 يوم القادمة.</div>';
@@ -720,3 +738,10 @@ function refreshOpenPhase2Views() {
     renderBatchingBody();
   }
 }
+
+document.addEventListener('click', (e) => {
+  const aiBtn = e.target.closest('[data-season-ai]');
+  if (aiBtn) { runAiSeasonCampaignIdeas(aiBtn.dataset.seasonAi); return; }
+  const tBtn = e.target.closest('[data-season-task]');
+  if (tBtn) { addSeasonPrepTask(tBtn.dataset.seasonTask); }
+});

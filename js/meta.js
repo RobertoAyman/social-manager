@@ -1,7 +1,34 @@
     // ====== Meta Graph API V5 Accurate Ads Manager Engine ======
-    async function safeFetchJson(url) {
-      try { const res = await fetch(url); return await res.json(); }
-      catch (e) { return { error: { message: e.message } }; }
+    async function safeFetchJson(url, timeoutMs) {
+      if (typeof isSafeMetaGraphUrl === 'function' && !isSafeMetaGraphUrl(url)) {
+        return { error: { message: 'Blocked non-Meta URL' } };
+      }
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tOut = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 18000) : null;
+      try {
+        const res = await fetch(url, { signal: ctrl ? ctrl.signal : undefined });
+        return await res.json();
+      } catch (e) {
+        return { error: { message: e && e.name === 'AbortError' ? 'انتهت مهلة الاتصال بميتا (Timeout)' : e.message } };
+      } finally {
+        if (tOut) clearTimeout(tOut);
+      }
+    }
+    async function fetchMetaPaginated(firstUrl, maxPages) {
+      const limitP = maxPages || 4;
+      let curUrl = firstUrl, out = [], lastErr = null, truncated = false;
+      for (let p = 0; p < limitP && curUrl; p++) {
+        const j = await safeFetchJson(curUrl);
+        if (isTokenExpiredError(j)) return { error: j.error, tokenExpired: true, data: out };
+        if (j && j.error) { lastErr = j.error; if (out.length) truncated = true; break; }
+        if (j && Array.isArray(j.data)) out = out.concat(j.data);
+        const nextU = (j && j.paging && j.paging.next) ? String(j.paging.next) : '';
+        if (nextU && isSafeMetaGraphUrl(nextU)) {
+          if (p === limitP - 1) truncated = true;
+          curUrl = nextU;
+        } else { curUrl = ''; }
+      }
+      return { data: out, error: out.length ? null : lastErr, partialError: out.length ? lastErr : null, truncated };
     }
     function parseIsoMs(iso) {
       if (!iso) return NaN;
@@ -28,7 +55,8 @@
         if (resp && Array.isArray(resp.data)) {
           resp.data.forEach(pg => { if (pg && pg.id && pg.access_token) tokens[String(pg.id)] = pg.access_token; });
         }
-        nextUrl = (resp && resp.paging && resp.paging.next) ? resp.paging.next : '';
+        const candNext = (resp && resp.paging && resp.paging.next) ? String(resp.paging.next) : '';
+        nextUrl = (candNext && isSafeMetaGraphUrl(candNext)) ? candNext : '';
       }
       return { tokenExpired: false, tokens };
     }
@@ -59,10 +87,10 @@
       return false;
     }
 
-    function pickLatestPostDate(resp, nowMs, opts) {
+    function collectVerifiedPostItems(resp, nowMs, opts) {
       opts = opts || {};
-      let maxMs = 0, maxDate = '';
-      if (!resp || resp.error || !Array.isArray(resp.data)) return { ms: 0, date: '' };
+      const items = [];
+      if (!resp || resp.error || !Array.isArray(resp.data)) return items;
       resp.data.forEach(item => {
         if (!item) return;
         if (item.is_published === false || item.published === false) return;
@@ -77,12 +105,174 @@
         if (!isNaN(ms) && ms > nowMs + 3600000) return;
         const dt = isoToLocalDate(rawTime);
         if (!dt) return;
-        if (dt > maxDate || (dt === maxDate && !isNaN(ms) && ms > maxMs)) {
-          maxDate = dt;
-          maxMs = isNaN(ms) ? 0 : ms;
+        items.push({ id: item.id ? String(item.id) : '', ms: isNaN(ms) ? 0 : ms, date: dt });
+      });
+      return items;
+    }
+    function pickLatestPostDate(resp, nowMs, opts) {
+      const items = collectVerifiedPostItems(resp, nowMs, opts);
+      let maxMs = 0, maxDate = '';
+      items.forEach(it => {
+        if (it.date > maxDate || (it.date === maxDate && it.ms > maxMs)) {
+          maxDate = it.date;
+          maxMs = it.ms;
         }
       });
-      return { ms: maxMs, date: maxDate };
+      return { ms: maxMs, date: maxDate, items };
+    }
+    // Material accounting (V14.3.1):
+    // - seenPostIds contains ONLY paid/baseline/historical ids. Unpaid ids live in
+    //   _meta.pendingMaterialPostIds (+ pendingMaterialDeduction count) so a refill
+    //   deducts the remainder exactly once, even if the post left the limit window.
+    // - The watermark is not advanced past the oldest unpaid post (belt-and-braces:
+    //   re-detection still works if pending were ever lost).
+    // - First migration (no seen/pending/watermark/baseline): only posts dated
+    //   TODAY are deducted, and only when prevLastPub < today (confidently new).
+    //   Same-day (prevLastPub == today), future, or missing prevLastPub: current
+    //   posts are baselined without deduction -- we cannot tell how many of
+    //   today's posts were already counted manually, and historical posts must
+    //   not be charged retroactively. Tradeoff: extra same-day posts published
+    //   before this first baseline are not deducted; everything after the
+    //   baseline watermark is.
+    function computeMaterialDeductionFromPosts(allVerifiedItems, prevSeenIdsArr, prevWatermarkMs, prevLastPub, currentMaterial, opts) {
+      opts = opts || {};
+      const todayStr = String(opts.today || '');
+      const prevSeenRaw = (Array.isArray(prevSeenIdsArr) ? prevSeenIdsArr.map(String) : []).filter(Boolean);
+      const prevPending = Array.from(new Set((Array.isArray(opts.prevPendingPostIds) ? opts.prevPendingPostIds.map(String) : []).filter(Boolean)));
+      const prevPendingSet = new Set(prevPending);
+      // Pending is authoritative: an id cannot be both paid (seen) and unpaid.
+      const prevSeen = new Set(prevSeenRaw.filter(id => !prevPendingSet.has(id)));
+      const wmMs = Number(prevWatermarkMs) || 0;
+      const byId = new Map();
+      (allVerifiedItems || []).forEach(it => {
+        if (it && it.id && !byId.has(String(it.id))) byId.set(String(it.id), it);
+      });
+      let maxSeenMs = wmMs, oldestSeenMs = 0;
+      byId.forEach(it => {
+        if (it.ms > maxSeenMs) maxSeenMs = it.ms;
+        if (it.ms > 0 && (!oldestSeenMs || it.ms < oldestSeenMs)) oldestSeenMs = it.ms;
+      });
+      const isFirstMigration = !prevSeenRaw.length && !prevPending.length && !(wmMs > 0) && !(Number(opts.prevBaselineAtMs) > 0);
+      const candidateMap = new Map();
+      prevPending.forEach(id => {
+        const it = byId.get(id);
+        candidateMap.set(id, { id, ms: it ? (Number(it.ms) || 0) : 0, date: it ? it.date : '', fromPending: true });
+      });
+      const baselineIds = [];
+      byId.forEach((it, id) => {
+        if (prevSeen.has(id) || candidateMap.has(id)) return;
+        let eligible = false;
+        if (isFirstMigration) {
+          eligible = Boolean(todayStr && prevLastPub && prevLastPub < todayStr && it.date === todayStr);
+        } else if (wmMs > 0) {
+          eligible = Boolean(it.ms > wmMs || (it.ms === 0 && prevLastPub && it.date > prevLastPub));
+        } else if (prevLastPub) {
+          eligible = Boolean(it.date > prevLastPub);
+        }
+        if (eligible) candidateMap.set(id, { id, ms: Number(it.ms) || 0, date: it.date, fromPending: false });
+        else baselineIds.push(id);
+      });
+      // Oldest debt first: previous pending, then chronological.
+      const candidates = Array.from(candidateMap.values()).sort((a, b) =>
+        (Number(b.fromPending) - Number(a.fromPending)) ||
+        ((a.ms || Number.MAX_SAFE_INTEGER) - (b.ms || Number.MAX_SAFE_INTEGER)) ||
+        String(a.date).localeCompare(String(b.date)) || a.id.localeCompare(b.id));
+      const materialNum = Number(currentMaterial) || 0;
+      const available = Math.floor(Math.max(0, materialNum));
+      const paid = candidates.slice(0, available);
+      const unpaid = candidates.slice(available);
+      const deductCount = paid.length;
+      const pendingPostIds = unpaid.map(x => x.id).slice(0, 1000);
+      const pendingSet = new Set(pendingPostIds);
+      const visibleSeenIds = [...paid.map(x => x.id), ...baselineIds]
+        .filter(id => !pendingSet.has(id))
+        .sort((a, b) => ((byId.get(b) && byId.get(b).ms) || 0) - ((byId.get(a) && byId.get(a).ms) || 0));
+      const mergedSeenIds = Array.from(new Set([...visibleSeenIds, ...prevSeen]))
+        .filter(id => !pendingSet.has(id)).slice(0, 250);
+      let nextWatermarkMs = maxSeenMs || wmMs || (Number(opts.nowMs) || Date.now());
+      const unpaidMs = unpaid.map(x => x.ms).filter(ms => ms > 0);
+      if (unpaidMs.length) nextWatermarkMs = Math.max(wmMs, Math.min(nextWatermarkMs, Math.min(...unpaidMs) - 1));
+      // Truncated post window: older unseen posts may exist below the oldest
+      // fetched one; hold the watermark there so they are re-detected if they
+      // enter the window later (seen ids above it are excluded anyway).
+      if (opts.postsTruncated && oldestSeenMs > 0) {
+        nextWatermarkMs = Math.max(wmMs, Math.min(nextWatermarkMs, oldestSeenMs - 1));
+      }
+      return {
+        deductCount,
+        nextMaterial: Math.max(0, materialNum - deductCount),
+        mergedSeenIds,
+        nextWatermarkMs,
+        pendingPostIds,
+        pendingMaterialDeduction: pendingPostIds.length,
+        paidPostIds: paid.map(x => x.id),
+        baselineAtMs: isFirstMigration ? (Number(opts.nowMs) || Date.now()) : (Number(opts.prevBaselineAtMs) || 0),
+        isFirstMigration,
+        newPostCount: candidates.filter(x => !x.fromPending).length,
+        totalDueCount: candidates.length
+      };
+    }
+    function mergeAlertsPreservingPrev(prevAlerts, freshAlerts, alertsComplete) {
+      // Complete sync: fresh list is authoritative (resolved alerts disappear).
+      // Partial sync: never let a partial fresh list wipe older alerts; merge
+      // and dedupe by code+campaign/title, fresh entry wins on conflict.
+      if (alertsComplete) return Array.isArray(freshAlerts) ? freshAlerts : [];
+      const keyOf = a => String((a && a.code) || '') + '|' + String((a && (a.campId || a.title || a.text)) || '');
+      const map = new Map();
+      (Array.isArray(prevAlerts) ? prevAlerts : []).forEach(a => { if (a) map.set(keyOf(a), a); });
+      (Array.isArray(freshAlerts) ? freshAlerts : []).forEach(a => { if (a) map.set(keyOf(a), a); });
+      return Array.from(map.values()).slice(0, 50);
+    }
+    function mergeFbAdsMeta(dbMeta, localMeta) {
+      // Re-read merge before write: concurrent syncs must not resurrect paid
+      // material debt or drop pending debt / monthly snapshots / activity log.
+      const db = (dbMeta && typeof dbMeta === 'object') ? dbMeta : {};
+      const local = (localMeta && typeof localMeta === 'object') ? localMeta : {};
+      const merged = Object.assign({}, db, local);
+      const seenUnion = Array.from(new Set([
+        ...(Array.isArray(local.seenPostIds) ? local.seenPostIds.map(String) : []),
+        ...(Array.isArray(db.seenPostIds) ? db.seenPostIds.map(String) : [])
+      ]));
+      const seenSet = new Set(seenUnion);
+      // Paid (seen on either side) wins over pending on the other side.
+      const pendingUnion = Array.from(new Set([
+        ...(Array.isArray(db.pendingMaterialPostIds) ? db.pendingMaterialPostIds.map(String) : []),
+        ...(Array.isArray(local.pendingMaterialPostIds) ? local.pendingMaterialPostIds.map(String) : [])
+      ])).filter(id => id && !seenSet.has(id)).slice(0, 1000);
+      const pendingSet = new Set(pendingUnion);
+      if (seenUnion.length || pendingUnion.length) {
+        merged.seenPostIds = seenUnion.filter(id => !pendingSet.has(id)).slice(0, 250);
+        merged.pendingMaterialPostIds = pendingUnion;
+        merged.pendingMaterialDeduction = pendingUnion.length;
+      }
+      const wmDb = Number(db.materialWatermarkMs) || 0, wmLocal = Number(local.materialWatermarkMs) || 0;
+      if (wmDb || wmLocal) {
+        merged.materialWatermarkMs = pendingUnion.length
+          ? (wmDb && wmLocal ? Math.min(wmDb, wmLocal) : (wmDb || wmLocal))
+          : Math.max(wmDb, wmLocal);
+      }
+      const baseDb = Number(db.materialBaselineAtMs) || 0, baseLocal = Number(local.materialBaselineAtMs) || 0;
+      if (baseDb || baseLocal) merged.materialBaselineAtMs = (baseDb && baseLocal) ? Math.min(baseDb, baseLocal) : (baseDb || baseLocal);
+      const snapMap = new Map();
+      [...(Array.isArray(db.monthlySnapshots) ? db.monthlySnapshots : []),
+       ...(Array.isArray(local.monthlySnapshots) ? local.monthlySnapshots : [])].forEach(sn => {
+        if (!sn || !sn.ym) return;
+        const cur = snapMap.get(sn.ym);
+        if (!cur) { snapMap.set(sn.ym, sn); return; }
+        const score = x => (x.partial ? 0 : 1000000000) + (Number(x.spend) || 0) + (Number(x.results) || 0);
+        if (score(sn) > score(cur) || (score(sn) === score(cur) && String(sn.updatedAt || '') > String(cur.updatedAt || ''))) snapMap.set(sn.ym, sn);
+      });
+      if (snapMap.size) merged.monthlySnapshots = Array.from(snapMap.values()).sort((a, b) => String(b.ym).localeCompare(String(a.ym))).slice(0, 12);
+      const logSeen = new Set(), logs = [];
+      [...(Array.isArray(local.activityLog) ? local.activityLog : []),
+       ...(Array.isArray(db.activityLog) ? db.activityLog : [])].forEach(l => {
+        if (!l) return;
+        const k = [l.date, l.time, l.type, l.text].join('|');
+        if (logSeen.has(k)) return;
+        logSeen.add(k); logs.push(l);
+      });
+      if (logs.length) merged.activityLog = logs.slice(0, 50);
+      return merged;
     }
     function pickNewestEngagementPost(resp, nowMs) {
       if (!resp || resp.error || !Array.isArray(resp.data) || !resp.data.length) return null;
@@ -219,10 +409,10 @@
         ];
         if (tp) {
           reqDefs.push(
-            { key: 'pubPosts', url: `https://graph.facebook.com/v21.0/${encPid}/published_posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
-            { key: 'postsClean', url: `https://graph.facebook.com/v21.0/${encPid}/posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
-            { key: 'feed', url: `https://graph.facebook.com/v21.0/${encPid}/feed?fields=id,created_time,is_published,from{id}&limit=15&access_token=${encTk}` },
-            { key: 'reels', url: `https://graph.facebook.com/v21.0/${encPid}/video_reels?fields=id,created_time,permalink_url,published,status,scheduled_publish_time&limit=15&access_token=${encTk}` },
+            { key: 'pubPosts', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/published_posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
+            { key: 'postsClean', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
+            { key: 'feed', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/feed?fields=id,created_time,is_published,from{id}&limit=15&access_token=${encTk}` },
+            { key: 'reels', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/video_reels?fields=id,created_time,permalink_url,published,status,scheduled_publish_time&limit=15&access_token=${encTk}` },
             { key: 'eng', url: `https://graph.facebook.com/v21.0/${encPid}/posts?fields=id,created_time,likes.summary(true),comments.summary(true),shares&limit=5&access_token=${encTk}` },
             { key: 'sched', url: `https://graph.facebook.com/v21.0/${encPid}/scheduled_posts?fields=scheduled_publish_time&limit=50&access_token=${encTk}` }
           );
@@ -233,7 +423,7 @@
           );
         }
 
-        const respsArr = await Promise.all(reqDefs.map(d => safeFetchJson(d.url)));
+        const respsArr = await Promise.all(reqDefs.map(d => d.paginated ? fetchMetaPaginated(d.url, 3) : safeFetchJson(d.url)));
         if (respsArr.some(isTokenExpiredError)) { out.tokenExpired = true; return out; }
         const rm = {};
         reqDefs.forEach((d, idx) => { rm[d.key] = respsArr[idx]; });
@@ -283,9 +473,10 @@
             { date: dReels, src: 'ريل' }
           ].filter(x => Boolean(x.date));
 
+          let photosJ = null;
           const regularFound = Boolean(dPubPosts || dPosts || dFeed);
           if (!regularFound && !dReels) {
-            const photosJ = await safeFetchJson(`https://graph.facebook.com/v21.0/${encPid}/photos?type=uploaded&fields=id,created_time&limit=10&access_token=${encTk}`);
+            photosJ = await safeFetchJson(`https://graph.facebook.com/v21.0/${encPid}/photos?type=uploaded&fields=id,created_time&limit=10&access_token=${encTk}`);
             if (isTokenExpiredError(photosJ)) { out.tokenExpired = true; return out; }
             const phDate = pickLatestPostDate(photosJ, nowMs).date;
             if (phDate) candList.push({ date: phDate, src: 'صورة' });
@@ -319,9 +510,40 @@
             out.syncedPage = 1;
             out.latestPub = latestPub;
             out.latestPubSource = latestPubSource;
-            if (acc.lastPublish && latestPub > acc.lastPublish && acc.materialLeft > 0) {
-              patch.material_left = Math.max(0, acc.materialLeft - 1);
-              out.matDeducted = 1;
+          }
+          {
+            const verifiedPosts = [
+              ...collectVerifiedPostItems(pubPostsJ, nowMs),
+              ...collectVerifiedPostItems(postsCleanJ, nowMs),
+              ...collectVerifiedPostItems(feedJ, nowMs, { onlyFromId: acc.pageId }),
+              ...collectVerifiedPostItems(reelsJ, nowMs, { reelMode: true, storyIdSet }),
+              ...(photosJ ? collectVerifiedPostItems(photosJ, nowMs) : [])
+            ];
+            const prevMetaP = (acc.fbAdsReport && acc.fbAdsReport._meta) || {};
+            const prevPendingMat = Array.isArray(prevMetaP.pendingMaterialPostIds) ? prevMetaP.pendingMaterialPostIds : [];
+            const postFetchOk = [pubPostsJ, postsCleanJ, feedJ, reelsJ].some(r => r && !r.error);
+            const firstMigCandidate = !(Array.isArray(prevMetaP.seenPostIds) && prevMetaP.seenPostIds.length)
+              && !prevPendingMat.length && !(Number(prevMetaP.materialWatermarkMs) > 0) && !(Number(prevMetaP.materialBaselineAtMs) > 0);
+            // Pending debt is settled on refill even if post fetch failed or no
+            // new post is visible; baseline is only set on a successful fetch.
+            if (latestPub || prevPendingMat.length || (firstMigCandidate && postFetchOk)) {
+              const postsTruncated = [pubPostsJ, postsCleanJ, feedJ, reelsJ].some(r => r && (r.truncated || r.partialError));
+              const matRes = computeMaterialDeductionFromPosts(verifiedPosts, prevMetaP.seenPostIds, prevMetaP.materialWatermarkMs, acc.lastPublish, acc.materialLeft, {
+                today: APP_DATA.today, nowMs,
+                prevPendingPostIds: prevPendingMat,
+                prevBaselineAtMs: prevMetaP.materialBaselineAtMs,
+                postsTruncated
+              });
+              if (matRes.deductCount > 0) {
+                patch.material_left = matRes.nextMaterial;
+                out.matDeducted = matRes.deductCount;
+              }
+              out._materialMetaDirty = true;
+              out._mergedSeenPostIds = matRes.mergedSeenIds;
+              out._nextMaterialWatermarkMs = matRes.nextWatermarkMs;
+              out._pendingMaterialPostIds = matRes.pendingPostIds;
+              out._materialBaselineAtMs = matRes.baselineAtMs;
+              out.matPending = matRes.pendingMaterialDeduction;
             }
           }
           if (!schedJ.error && Array.isArray(schedJ.data)) {
@@ -387,24 +609,26 @@
         const adStatuses = encodeURIComponent('["ACTIVE","DISAPPROVED","WITH_ISSUES"]');
         const badAdStatuses = encodeURIComponent('["DISAPPROVED","WITH_ISSUES"]');
 
+        const since15d = addDaysClient(APP_DATA.today, -14);
+        const dailyTimeRange = encodeURIComponent(JSON.stringify({ since: since15d, until: APP_DATA.today }));
         const adResps = await Promise.all([
           safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}?fields=account_status,disable_reason,currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details&access_token=${encMaster}`),
           safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=today&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
           safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_7d&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
           safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=this_month&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=40&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=20&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_14d&time_increment=1&fields=date_start,spend,reach,impressions,frequency,ctr,cpm&limit=16&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=40&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=today&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=last_7d&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`),
-          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=this_month&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`)
+          fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=50&access_token=${encMaster}`, 4),
+          fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=50&access_token=${encMaster}`, 3),
+          safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?time_range=${dailyTimeRange}&time_increment=1&fields=date_start,spend,reach,impressions,frequency,ctr,cpm&limit=20&access_token=${encMaster}`),
+          fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=50&access_token=${encMaster}`, 4),
+          fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=today&fields=campaign_id,campaign_name,objective,${insFields}&limit=75&access_token=${encMaster}`, 4),
+          fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=last_7d&fields=campaign_id,campaign_name,objective,${insFields}&limit=75&access_token=${encMaster}`, 4),
+          fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=this_month&fields=campaign_id,campaign_name,objective,${insFields}&limit=75&access_token=${encMaster}`, 4)
         ]);
         if (adResps.some(isTokenExpiredError)) { out.tokenExpired = true; return out; }
 
         let [adAccJ, insTodayJ, ins7dJ, insMonthJ, campJ, badAdsJ, ins14dDailyJ, allAdsJ, campTodayInsJ, camp7dInsJ, campMonthInsJ] = adResps;
         if (campJ && campJ.error && !isTokenExpiredError(campJ)) {
-          const fbCamp = await safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time&limit=40&access_token=${encMaster}`);
+          const fbCamp = await fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time&limit=50&access_token=${encMaster}`, 4);
           if (isTokenExpiredError(fbCamp)) { out.tokenExpired = true; return out; }
           if (fbCamp && !fbCamp.error) campJ = fbCamp;
         }
@@ -423,30 +647,81 @@
             `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
             `insights.date_preset(this_month).as(insights_month){${insFields}}`
           );
-          const fbAds = await safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adFieldsNoThumb}&limit=60&access_token=${encMaster}`);
+          const fbAds = await fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adFieldsNoThumb}&limit=50&access_token=${encMaster}`, 4);
           if (isTokenExpiredError(fbAds)) { out.tokenExpired = true; return out; }
           if (fbAds && !fbAds.error) allAdsJ = fbAds;
         }
 
         if (!adAccJ.error || !insTodayJ.error || !campJ.error || !badAdsJ.error) {
-          const currency = (!adAccJ.error && adAccJ.currency) ? String(adAccJ.currency) : 'EGP';
+          const prevGood = (acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? acc.fbAdsReport : {};
+          const sectionErrors = [];
+          const adAccOk = Boolean(adAccJ && !adAccJ.error);
+          const insTodayOk = Boolean(insTodayJ && !insTodayJ.error);
+          const ins7dOk = Boolean(ins7dJ && !ins7dJ.error);
+          const insMonthOk = Boolean(insMonthJ && !insMonthJ.error);
+          const campOk = Boolean(campJ && !campJ.error);
+          const badAdsOk = Boolean(badAdsJ && !badAdsJ.error);
+          const allAdsOk = Boolean(allAdsJ && !allAdsJ.error);
+          const dailyOk = Boolean(ins14dDailyJ && !ins14dDailyJ.error);
+          const campInsTodayOk = Boolean(campTodayInsJ && !campTodayInsJ.error);
+          const campIns7dOk = Boolean(camp7dInsJ && !camp7dInsJ.error);
+          const campInsMonthOk = Boolean(campMonthInsJ && !campMonthInsJ.error);
+          if (!adAccOk) sectionErrors.push('ad_account');
+          if (!insTodayOk) sectionErrors.push('insights_today');
+          if (!ins7dOk) sectionErrors.push('insights_7d');
+          if (!insMonthOk) sectionErrors.push('insights_month');
+          if (!campOk) sectionErrors.push('campaigns');
+          if (!badAdsOk) sectionErrors.push('bad_ads');
+          if (!allAdsOk) sectionErrors.push('all_ads');
+          if (!dailyOk) sectionErrors.push('daily_15d');
+          if (!campInsTodayOk) sectionErrors.push('camp_ins_today');
+          if (!campIns7dOk) sectionErrors.push('camp_ins_7d');
+          if (!campInsMonthOk) sectionErrors.push('camp_ins_month');
+          const anyPagPartial = [
+            ['campaigns', campJ], ['bad_ads', badAdsJ], ['all_ads', allAdsJ],
+            ['camp_ins_today', campTodayInsJ], ['camp_ins_7d', camp7dInsJ], ['camp_ins_month', campMonthInsJ]
+          ];
+          anyPagPartial.forEach(([k, r]) => {
+            if (r && (r.partialError || r.truncated) && !sectionErrors.includes(k + '_truncated')) {
+              sectionErrors.push(k + '_truncated');
+            }
+          });
+          const paginationTruncated = anyPagPartial.some(([, r]) => Boolean(r && (r.truncated || r.partialError)));
+          const syncStatus = (sectionErrors.length || paginationTruncated) ? 'partial' : 'complete';
+          // Truncated pagination returns error=null with partial data: it must
+          // count as partial and must not overwrite complete summaries/campaigns.
+          const isTrunc = r => Boolean(r && (r.truncated || r.partialError));
+          const campComplete = campOk && !isTrunc(campJ);
+          const badAdsComplete = badAdsOk && !isTrunc(badAdsJ);
+          const allAdsComplete = allAdsOk && !isTrunc(allAdsJ);
+          const campInsTodayComplete = campInsTodayOk && !isTrunc(campTodayInsJ);
+          const campIns7dComplete = campIns7dOk && !isTrunc(camp7dInsJ);
+          const campInsMonthComplete = campInsMonthOk && !isTrunc(campMonthInsJ);
+          const campaignsComplete = campComplete && campInsTodayComplete && campIns7dComplete && campInsMonthComplete && allAdsComplete;
+          const alertsComplete = adAccOk && campComplete && badAdsComplete && campInsTodayComplete && campIns7dComplete;
+          const prevCampById = {};
+          (Array.isArray(prevGood.campaigns) ? prevGood.campaigns : []).forEach(pc => { if (pc && pc.id) prevCampById[String(pc.id)] = pc; });
+
+          const currency = (adAccOk && adAccJ.currency) ? sanitizeCurrency(adAccJ.currency) : sanitizeCurrency(prevGood.currency || 'EGP');
           const div = ZERO_DEC_CURRENCIES[currency] ? 1 : 100;
-          const statusCode = (!adAccJ.error && adAccJ.account_status) ? Number(adAccJ.account_status) : 1;
-          const accountStatusAr = mapAdAccountStatus(statusCode);
-          const disableReasonAr = (!adAccJ.error && adAccJ.disable_reason) ? mapDisableReason(Number(adAccJ.disable_reason)) : '';
-          const metaBalance = (!adAccJ.error && adAccJ.balance) ? Math.round((Number(adAccJ.balance) / div) * 100) / 100 : 0;
-          const amountSpent = (!adAccJ.error && adAccJ.amount_spent) ? Math.round((Number(adAccJ.amount_spent) / div) * 100) / 100 : 0;
-          const spendCap = (!adAccJ.error && adAccJ.spend_cap) ? Math.round((Number(adAccJ.spend_cap) / div) * 100) / 100 : 0;
-          const spendCapLeft = spendCap > 0 ? Math.max(0, Math.round((spendCap - amountSpent) * 100) / 100) : null;
-          const isPrepayAccount = (!adAccJ.error && (adAccJ.is_prepay_account === true || adAccJ.is_prepay_account === false)) ? adAccJ.is_prepay_account : null;
-          const fundsInfo = (!adAccJ.error && adAccJ.funding_source_details) ? parseFundingSourceFunds(adAccJ.funding_source_details, Boolean(isPrepayAccount), currency) : { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false };
+          const statusCode = (adAccOk && adAccJ.account_status) ? Number(adAccJ.account_status) : (Number(prevGood.accountStatusCode) || 1);
+          const accountStatusAr = adAccOk ? mapAdAccountStatus(statusCode) : (prevGood.accountStatusAr || mapAdAccountStatus(statusCode));
+          const disableReasonAr = adAccOk ? (adAccJ.disable_reason ? mapDisableReason(Number(adAccJ.disable_reason)) : '') : (prevGood.disableReasonAr || '');
+          const metaBalance = adAccOk ? (adAccJ.balance ? Math.round((Number(adAccJ.balance) / div) * 100) / 100 : 0) : (Number(prevGood.metaBalance) || 0);
+          const amountSpent = adAccOk ? (adAccJ.amount_spent ? Math.round((Number(adAccJ.amount_spent) / div) * 100) / 100 : 0) : (Number(prevGood.amountSpent) || 0);
+          const spendCap = adAccOk ? (adAccJ.spend_cap ? Math.round((Number(adAccJ.spend_cap) / div) * 100) / 100 : 0) : (Number(prevGood.spendCap) || 0);
+          const spendCapLeft = adAccOk ? (spendCap > 0 ? Math.max(0, Math.round((spendCap - amountSpent) * 100) / 100) : null) : (prevGood.spendCapLeft !== undefined ? prevGood.spendCapLeft : null);
+          const isPrepayAccount = adAccOk ? ((adAccJ.is_prepay_account === true || adAccJ.is_prepay_account === false) ? adAccJ.is_prepay_account : null) : (prevGood.isPrepayAccount !== undefined ? prevGood.isPrepayAccount : null);
+          const fundsInfo = (adAccOk && adAccJ.funding_source_details)
+            ? parseFundingSourceFunds(adAccJ.funding_source_details, Boolean(isPrepayAccount), currency)
+            : (adAccOk ? { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false } : { fundsBalance: (prevGood.fundsBalance !== undefined ? prevGood.fundsBalance : null), fundingDisplayString: prevGood.fundingDisplayString || '', fundingType: prevGood.fundingType || 0, hasBalanceKeyword: Boolean(prevGood.hasRealFunds) });
           const fundsBalance = fundsInfo.fundsBalance;
           const fundingDisplayString = fundsInfo.fundingDisplayString;
           const fundingType = fundsInfo.fundingType;
 
-          const pToday = parseAccountSummaryInsight((!insTodayJ.error && insTodayJ.data && insTodayJ.data[0]) ? insTodayJ.data[0] : null);
-          const p7d = parseAccountSummaryInsight((!ins7dJ.error && ins7dJ.data && ins7dJ.data[0]) ? ins7dJ.data[0] : null);
-          const pMonth = parseAccountSummaryInsight((!insMonthJ.error && insMonthJ.data && insMonthJ.data[0]) ? insMonthJ.data[0] : null);
+          const pToday = insTodayOk ? parseAccountSummaryInsight((insTodayJ.data && insTodayJ.data[0]) ? insTodayJ.data[0] : null) : ((prevGood.periods && prevGood.periods.today) || parseAccountSummaryInsight(null));
+          const p7d = ins7dOk ? parseAccountSummaryInsight((ins7dJ.data && ins7dJ.data[0]) ? ins7dJ.data[0] : null) : ((prevGood.periods && prevGood.periods.last7d) || parseAccountSummaryInsight(null));
+          const pMonth = insMonthOk ? parseAccountSummaryInsight((insMonthJ.data && insMonthJ.data[0]) ? insMonthJ.data[0] : null) : ((prevGood.periods && prevGood.periods.thisMonth) || parseAccountSummaryInsight(null));
 
           const rawDaily = (!ins14dDailyJ.error && Array.isArray(ins14dDailyJ.data)) ? ins14dDailyJ.data.map(r => ({
             date: String(r.date_start || '').slice(0, 10),
@@ -459,8 +734,8 @@
 
           const yestDate = addDaysClient(APP_DATA.today, -1);
           const pastRows = rawDaily.filter(r => r.date < APP_DATA.today);
-          const yestRow = pastRows.find(r => r.date === yestDate) || (pastRows.length ? pastRows[pastRows.length - 1] : null);
-          const prev7Rows = pastRows.length > 7 ? pastRows.slice(0, pastRows.length - 7) : [];
+          const yestRow = pastRows.find(r => r.date === yestDate) || null;
+          const prev7Rows = pastRows.length >= 14 ? pastRows.slice(-14, -7) : (pastRows.length > 7 ? pastRows.slice(0, pastRows.length - 7) : []);
           let prev7d = null;
           if (prev7Rows.length) {
             const pSp = Math.round(prev7Rows.reduce((s, x) => s + x.spend, 0) * 100) / 100;
@@ -468,7 +743,7 @@
             const pCtr = Math.round((prev7Rows.reduce((s, x) => s + x.ctr, 0) / prev7Rows.length) * 100) / 100;
             prev7d = { spend: pSp, reach: pRe, ctr: pCtr };
           }
-          const comparison = (yestRow || prev7d) ? { yesterday: yestRow, prev7d } : null;
+          const comparison = dailyOk ? ((yestRow || prev7d) ? { yesterday: yestRow, prev7d } : null) : (prevGood.comparison || null);
           const dailySeries = pastRows.slice(-6).map(r => ({ date: r.date, spend: r.spend, reach: r.reach, ctr: r.ctr }));
           dailySeries.push({ date: APP_DATA.today, spend: pToday.spend, reach: pToday.reach, ctr: pToday.ctr });
 
@@ -509,9 +784,10 @@
               const cTodayRow = (campTodayInsJ && !campTodayInsJ.error && Array.isArray(campTodayInsJ.data)) ? campTodayInsJ.data.find(r => String(r.campaign_id) === String(c.id)) : null;
               const c7dRow = (camp7dInsJ && !camp7dInsJ.error && Array.isArray(camp7dInsJ.data)) ? camp7dInsJ.data.find(r => String(r.campaign_id) === String(c.id)) : null;
               const cMonthRow = (campMonthInsJ && !campMonthInsJ.error && Array.isArray(campMonthInsJ.data)) ? campMonthInsJ.data.find(r => String(r.campaign_id) === String(c.id)) : null;
-              const cToday = parseCampaignInsight(cTodayRow, goalSpec);
-              const c7d = parseCampaignInsight(c7dRow, goalSpec);
-              const cMonth = parseCampaignInsight(cMonthRow, goalSpec);
+              const prevC = prevCampById[String(c.id)] || null;
+              const cToday = (campInsTodayComplete || cTodayRow) ? parseCampaignInsight(cTodayRow, goalSpec) : ((prevC && prevC.today) || parseCampaignInsight(null, goalSpec));
+              const c7d = (campIns7dComplete || c7dRow) ? parseCampaignInsight(c7dRow, goalSpec) : ((prevC && prevC.last7d) || parseCampaignInsight(null, goalSpec));
+              const cMonth = (campInsMonthComplete || cMonthRow) ? parseCampaignInsight(cMonthRow, goalSpec) : ((prevC && prevC.thisMonth) || parseCampaignInsight(null, goalSpec));
 
               if (isPaused && cMonth.spend <= 0 && c7d.spend <= 0 && cToday.spend <= 0) return;
               if (isPaused) pausedSpentCount++;
@@ -547,7 +823,7 @@
               if (!isPaused) adsets.forEach(as => { if (as.effective_status === 'ACTIVE' && as.end_time) { const t = Date.parse(as.end_time); if (!isNaN(t) && t > nowMs && (minEndMs === null || t < minEndMs)) minEndMs = t; } });
               const hoursLeft = minEndMs !== null ? Math.max(1, Math.round((minEndMs - nowMs) / 3600000)) : null;
               const endingSoon = Boolean(eff === 'ACTIVE' && hoursLeft !== null && hoursLeft <= 24);
-              const endDate = minEndMs !== null ? new Date(minEndMs).toISOString().slice(0, 10) : '';
+              const endDate = minEndMs !== null ? tsToLocalDate(new Date(minEndMs)) : '';
 
               const startMs = c.start_time ? Date.parse(c.start_time) : 0;
               const alreadyStarted = !startMs || isNaN(startMs) || startMs <= nowMs - 3600000;
@@ -564,13 +840,18 @@
               const accountBlockedFromDelivery = Boolean(
                 statusCode !== 1 ||
                 (spendCapLeft !== null && spendCapLeft <= 0) ||
-                (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= FUNDS_EMPTY_THRESHOLD)
+                (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= getFundsEmptyThreshold(currency))
               );
-              const silentStop = Boolean(!accountBlockedFromDelivery && !inRechargeGrace && localHourNow >= 11 && eff === 'ACTIVE' && alreadyStarted && hasActiveAdSet && cToday.spend === 0);
-              const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
-              const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
-              const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
-              const cprSpikePct = (eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= 20 && cToday.results >= 1 && c7d.results >= 3 && c7d.cpr > 0)
+              const freshTodayMetrics = Boolean(campInsTodayOk && !(campTodayInsJ && (campTodayInsJ.truncated || campTodayInsJ.partialError)));
+              const fresh7dMetrics = Boolean(campIns7dOk && !(camp7dInsJ && (camp7dInsJ.truncated || camp7dInsJ.partialError)));
+              const silentStop = Boolean(freshTodayMetrics && adAccOk && !accountBlockedFromDelivery && !inRechargeGrace && localHourNow >= 11 && eff === 'ACTIVE' && alreadyStarted && hasActiveAdSet && cToday.spend === 0);
+              const zeroResultsBurn = Boolean(freshTodayMetrics && eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
+              // Fatigue needs BOTH today and 7d fresh; a stale side must not
+              // manufacture (or mask) an alert.
+              const fatigueFreq = (freshTodayMetrics && fresh7dMetrics)
+                ? Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0) : 0;
+              const adFatigue = Boolean(freshTodayMetrics && fresh7dMetrics && eff === 'ACTIVE' && fatigueFreq >= 3.5);
+              const cprSpikePct = (freshTodayMetrics && fresh7dMetrics && eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= 20 && cToday.results >= 1 && c7d.results >= 3 && c7d.cpr > 0)
                 ? Math.round(((cToday.cpr - c7d.cpr) / c7d.cpr) * 100) : 0;
               const cprSpike = Boolean(cprSpikePct >= 30);
 
@@ -638,18 +919,19 @@
             else if (!hasRealFunds && totalDailyBudget > 0 && spendCapLeft <= totalDailyBudget * 2) alerts.push({ level:'warn', code:'spend_cap', title:'⚠️ حد الصرف في ميتا قرب يخلص', detail:`متبقي ${spendCapLeft} ${currency}`, text:`⚠️ حد الصرف في ميتا قرب يخلص (متبقي ${spendCapLeft} ${currency})` });
           }
           if (hasRealFunds) {
-            if (fundsBalance <= FUNDS_EMPTY_THRESHOLD) alerts.push({ level:'danger', code:'funds_low', title:'🚨 رصيد Funds خلص!', detail:`${Number(fundsBalance).toLocaleString()} ${currency}`, text:`🚨 رصيد Funds في ميتا خلص (${Number(fundsBalance).toLocaleString()} ${currency})` });
+            if (fundsBalance <= getFundsEmptyThreshold(currency)) alerts.push({ level:'danger', code:'funds_low', title:'🚨 رصيد Funds خلص!', detail:`${Number(fundsBalance).toLocaleString()} ${currency}`, text:`🚨 رصيد Funds في ميتا خلص (${Number(fundsBalance).toLocaleString()} ${currency})` });
             else if (totalDailyBudget > 0 && fundsBalance <= totalDailyBudget * 2) {
               const estDays = Math.round((fundsBalance / totalDailyBudget) * 10) / 10;
               alerts.push({ level:'warn', code:'funds_low', title:'⚠️ رصيد Funds قرب يخلص', detail:`متبقي ${fundsBalance.toLocaleString()} ${currency} (~${estDays} يوم)`, text:`⚠️ رصيد Funds في ميتا قرب يخلص (متبقي ${fundsBalance.toLocaleString()} ${currency})` });
             }
           }
 
-          patch.fb_ad_spend_today = pToday.spend;
-          patch.fb_active_campaigns = activeCount;
-          patch.fb_daily_budget = totalDailyBudget;
-          patch.fb_ad_issues_count = alerts.length;
-          patch.fb_ad_issues_text = alerts.slice(0, 3).map(x => x.text).join(' • ');
+          const finalAlerts = mergeAlertsPreservingPrev(prevGood.alerts, alerts, alertsComplete);
+          patch.fb_ad_spend_today = insTodayOk ? pToday.spend : (Number(acc.fbAdSpendToday) || 0);
+          patch.fb_active_campaigns = campComplete ? activeCount : (Number(acc.fbActiveCampaigns) || 0);
+          patch.fb_daily_budget = campComplete ? totalDailyBudget : (Number(acc.fbDailyBudget) || 0);
+          patch.fb_ad_issues_count = finalAlerts.length;
+          patch.fb_ad_issues_text = finalAlerts.slice(0, 3).map(x => x.text).join(' • ');
           const prevRep = (acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? acc.fbAdsReport : {};
           const nextMeta = (prevRep._meta && typeof prevRep._meta === 'object') ? Object.assign({}, prevRep._meta) : {};
           const nextLogs = Array.isArray(nextMeta.activityLog) ? nextMeta.activityLog.slice(0, 44) : [];
@@ -669,7 +951,7 @@
             }
           }
           // Auto Campaign Change Log
-          if (Array.isArray(prevRep.campaigns) && prevRep.campaigns.length > 0 && Array.isArray(campaigns)) {
+          if (campaignsComplete && Array.isArray(prevRep.campaigns) && prevRep.campaigns.length > 0 && Array.isArray(campaigns)) {
             const prevCampMap = {};
             prevRep.campaigns.forEach(pc => { if (pc && pc.id) prevCampMap[String(pc.id)] = pc; });
             const curCampMap = {};
@@ -696,17 +978,42 @@
             });
           }
           nextMeta.activityLog = nextLogs.slice(0, 50);
+          // Incomplete campaign data never replaces a previous list; only a
+          // first-ever sync writes the partial list (flagged partial).
+          const finalCampaigns = campaignsComplete ? campaigns
+            : (Array.isArray(prevGood.campaigns) && prevGood.campaigns.length ? prevGood.campaigns : campaigns);
+          const finalDailySeries = (ins14dDailyJ && !ins14dDailyJ.error) ? dailySeries : (Array.isArray(prevGood.dailySeries) ? prevGood.dailySeries : dailySeries);
+          if (out._materialMetaDirty) {
+            nextMeta.seenPostIds = out._mergedSeenPostIds || [];
+            if (out._nextMaterialWatermarkMs) nextMeta.materialWatermarkMs = out._nextMaterialWatermarkMs;
+            nextMeta.pendingMaterialPostIds = out._pendingMaterialPostIds || [];
+            nextMeta.pendingMaterialDeduction = (out._pendingMaterialPostIds || []).length;
+            if (out._materialBaselineAtMs) nextMeta.materialBaselineAtMs = out._materialBaselineAtMs;
+          }
           patch.fb_ads_report = {
             currency, accountStatusCode:statusCode, accountStatusAr, disableReasonAr,
-            metaBalance, amountSpent, spendCap, spendCapLeft, isPrepayAccount, fundsBalance, fundingDisplayString, fundingType,
-            totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
+            metaBalance, amountSpent, spendCap, spendCapLeft, isPrepayAccount, fundsBalance, hasRealFunds, fundingDisplayString, fundingType,
+            totalDailyBudget: campComplete ? totalDailyBudget : (Number(prevGood.totalDailyBudget) || 0),
+            totalLifetimeBudget: campComplete ? totalLifetimeBudget : (Number(prevGood.totalLifetimeBudget) || 0),
+            pausedSpentCount: (campComplete && campInsMonthComplete) ? pausedSpentCount : (Number(prevGood.pausedSpentCount) || 0),
             periods: { today:pToday, last7d:p7d, thisMonth:pMonth },
-            comparison, dailySeries,
-            campaigns, alerts, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: (() => {
+            comparison, dailySeries: finalDailySeries,
+            campaigns: finalCampaigns, alerts: finalAlerts, syncStatus, sectionErrors, paginationTruncated, syncedAt: APP_DATA.today + ' ' + nowTime, _meta: (() => {
               const ymNow = String(APP_DATA.today || '').slice(0, 7);
-              if (ymNow && pMonth) {
-                const snaps = Array.isArray(nextMeta.monthlySnapshots) ? nextMeta.monthlySnapshots.filter(x => x && x.ym !== ymNow) : [];
-                const monthRes = campaigns.reduce((sumR, cc) => sumR + Number((cc.thisMonth && cc.thisMonth.results) || 0), 0);
+              const canWriteFullSnap = Boolean(insMonthOk && campComplete && campInsMonthComplete);
+              const existingSnaps = Array.isArray(nextMeta.monthlySnapshots) ? nextMeta.monthlySnapshots : [];
+              const prevCurSnap = existingSnaps.find(x => x && x.ym === ymNow);
+              const snapMonthRes = finalCampaigns.reduce((sumR, cc) => sumR + Number((cc.thisMonth && cc.thisMonth.results) || 0), 0);
+              // Partial snapshot: only with fresh account-level month spend,
+              // never over a full snapshot, and never over a better partial
+              // (cumulative month spend/results must not regress).
+              const canWritePartialSnap = Boolean(insMonthOk && (!prevCurSnap
+                || (prevCurSnap.partial
+                  && Number(pMonth.spend || 0) >= Number(prevCurSnap.spend || 0)
+                  && snapMonthRes >= Number(prevCurSnap.results || 0))));
+              if (ymNow && pMonth && (canWriteFullSnap || canWritePartialSnap)) {
+                const snaps = existingSnaps.filter(x => x && x.ym !== ymNow);
+                const monthRes = snapMonthRes;
                 const salesArr = Array.isArray(nextMeta.salesLog) ? nextMeta.salesLog.filter(s => String(s.date || '').startsWith(ymNow)) : [];
                 const mSales = Math.round(salesArr.reduce((sumS, s) => sumS + (Number(s.amount) || 0), 0) * 100) / 100;
                 const mSpend = Number(pMonth.spend || 0);
@@ -717,6 +1024,7 @@
                   sales: mSales, roas: (mSpend > 0 && mSales > 0) ? Math.round((mSales / mSpend) * 100) / 100 : 0,
                   fbFollowers: Number(patch.fb_followers || acc.fbFollowers || 0),
                   igFollowers: Number(patch.ig_followers || acc.igFollowers || 0),
+                  partial: !canWriteFullSnap,
                   updatedAt: APP_DATA.today
                 });
                 snaps.sort((x, y) => String(y.ym).localeCompare(String(x.ym)));
@@ -726,47 +1034,57 @@
             })()
           };
           if (fundsBalance !== null) { out.fundsFound = 1; out.fundsBalance = fundsBalance; out.fundsCurrency = currency; }
-          out.alertsCount = alerts.length;
+          out.alertsCount = finalAlerts.length;
           out.adsSynced = 1;
         }
       }
 
-      // Auto-Complete matching open tasks on Sync (Publish today or Live Story today)
-      const pubTodayNow = Boolean(patch.last_publish && patch.last_publish === APP_DATA.today);
-      const storyLiveNow = Boolean((patch.fb_live_stories_count && patch.fb_live_stories_count > 0) || (patch.ig_live_stories_count && patch.ig_live_stories_count > 0));
-      if (!IS_READONLY && (pubTodayNow || storyLiveNow) && Array.isArray(APP_DATA.tasks)) {
-        const pubRe = /(نشر|بوست|محتوى|ريل|فيديو|post|reel)/i;
-        const stRe = /(ستوري|قصص|story|stories)/i;
-        const toClose = APP_DATA.tasks.filter(t => {
-          if (!t || t.status === 'تم' || t.accountName !== acc.name) return false;
-          if (t.date && t.date > APP_DATA.today) return false;
-          const hay = `${t.type || ''} ${t.otherType || ''} ${t.details || ''}`;
-          if (pubTodayNow && pubRe.test(hay)) return true;
-          if (storyLiveNow && stRe.test(hay)) return true;
-          return false;
-        });
-        if (toClose.length) {
-          const idsToClose = toClose.map(t => t.id);
-          const { error: tErr } = await sb.from('tasks').update({ status: 'تم' }).in('id', idsToClose);
-          if (!tErr) {
-            out.autoCompletedTasks = (out.autoCompletedTasks || 0) + idsToClose.length;
-            const repObj = patch.fb_ads_report || ((acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? Object.assign({}, acc.fbAdsReport) : {});
-            const mObj = (repObj._meta && typeof repObj._meta === 'object') ? Object.assign({}, repObj._meta) : {};
-            const lArr = Array.isArray(mObj.activityLog) ? mObj.activityLog.slice(0, 48) : [];
-            lArr.unshift({ date: APP_DATA.today, time: nowTime, type: 'auto_task', text: `إغلاق تلقائي لـ ${idsToClose.length} مهمة بعد رصد التنفيذ في المزامنة` });
-            mObj.activityLog = lArr;
-            repObj._meta = mObj;
-            patch.fb_ads_report = repObj;
-          }
-        }
-      }
-      if (tp && patch.material_left !== undefined && Number(patch.material_left) <= 2) {
+      if (tp && ((patch.material_left !== undefined && Number(patch.material_left) <= 2) || (out.matPending || 0) > 0)) {
         out.lowMaterialWarn = acc.name;
+      }
+
+      if (out._materialMetaDirty && !patch.fb_ads_report) {
+        const baseRep = (acc.fbAdsReport && typeof acc.fbAdsReport === 'object') ? Object.assign({}, acc.fbAdsReport) : {};
+        const baseM = (baseRep._meta && typeof baseRep._meta === 'object') ? Object.assign({}, baseRep._meta) : {};
+        baseM.seenPostIds = out._mergedSeenPostIds || [];
+        if (out._nextMaterialWatermarkMs) baseM.materialWatermarkMs = out._nextMaterialWatermarkMs;
+        baseM.pendingMaterialPostIds = out._pendingMaterialPostIds || [];
+        baseM.pendingMaterialDeduction = (out._pendingMaterialPostIds || []).length;
+        if (out._materialBaselineAtMs) baseM.materialBaselineAtMs = out._materialBaselineAtMs;
+        baseRep._meta = baseM;
+        patch.fb_ads_report = baseRep;
+      }
+      if (patch.fb_ads_report && !IS_READONLY) {
+        try {
+          const { data: latestRow } = await sb.from('accounts').select('fb_ads_report').eq('id', acc.id).maybeSingle();
+          const dbMeta = (latestRow && latestRow.fb_ads_report && latestRow.fb_ads_report._meta && typeof latestRow.fb_ads_report._meta === 'object') ? latestRow.fb_ads_report._meta : null;
+          if (dbMeta) {
+            patch.fb_ads_report._meta = mergeFbAdsMeta(dbMeta, patch.fb_ads_report._meta || {});
+          }
+        } catch (_) {}
       }
 
       if (Object.keys(patch).length > 0) {
         const { error } = await sb.from('accounts').update(patch).eq('id', acc.id);
         if (error) throw error;
+      }
+
+      const pubTodayNow = Boolean(patch.last_publish && patch.last_publish === APP_DATA.today);
+      const storyLiveNow = Boolean((patch.fb_live_stories_count && patch.fb_live_stories_count > 0) || (patch.ig_live_stories_count && patch.ig_live_stories_count > 0));
+      if (!IS_READONLY && (pubTodayNow || storyLiveNow) && Array.isArray(APP_DATA.tasks)) {
+        const yestStr = addDaysClient(APP_DATA.today, -1);
+        const toClose = APP_DATA.tasks.filter(t => {
+          if (!t || t.status === 'تم' || t.accountName !== acc.name) return false;
+          if (!t.date || t.date > APP_DATA.today || t.date < yestStr) return false;
+          if (pubTodayNow && t.type === 'نشر بوست') return true;
+          if (storyLiveNow && t.type === 'ستوريهات') return true;
+          return false;
+        });
+        if (toClose.length) {
+          const idsToClose = toClose.map(t => t.id);
+          const { error: tErr } = await sb.from('tasks').update({ status: 'تم' }).in('id', idsToClose);
+          if (!tErr) out.autoCompletedTasks = (out.autoCompletedTasks || 0) + idsToClose.length;
+        }
       }
       return out;
     }
@@ -958,7 +1276,7 @@
           : [`ID: ${it.id}`, it.followers ? `${fmtNum(it.followers)} FB` : '', it.igUsername ? `@${it.igUsername}` : ''].filter(Boolean);
 
         return `<div class="scan-row ${checked ? 'is-selected' : ''}">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScanItem('${isAds ? 'ads' : 'pages'}', '${esc(it.id)}', this.checked)" />
+          <input type="checkbox" ${checked ? 'checked' : ''} data-scan-toggle="${isAds ? 'ads' : 'pages'}" data-scan-id="${esc(it.id)}" />
           ${avatar}
           <div class="scan-body">
             <div class="scan-title">
@@ -967,7 +1285,7 @@
             </div>
             <div class="scan-sub">${esc(subParts.join(' • '))}</div>
           </div>
-          <select class="scan-link-select" onchange="changeScanLink('${isAds ? 'ads' : 'pages'}', '${esc(it.id)}', this.value)">
+          <select class="scan-link-select" data-scan-link="${isAds ? 'ads' : 'pages'}" data-scan-id="${esc(it.id)}">
             ${accountLinkOptionsHTML(linkVal)}
           </select>
         </div>`;
@@ -1103,12 +1421,15 @@
       switchTab('settings');
     }
 
+    let SYNC_FB_RUNNING = false;
     async function syncSingleAccount(accId, refreshModal) {
+      if (SYNC_FB_RUNNING) { showToast('⏳ المزامنة شغّالة بالفعل...'); return; }
       const masterToken = (APP_DATA.settings || {}).fb_access_token;
       if (!masterToken) { showToast('Add Meta Access Token in Settings first.'); switchTab('settings'); return; }
       const acc = APP_DATA.accounts.find(a => a.id === accId); if (!acc) return;
       const burnThreshold = (Number(APP_DATA.settings.burn_alert_threshold) > 0) ? Number(APP_DATA.settings.burn_alert_threshold) : 50;
 
+      SYNC_FB_RUNNING = true;
       setLoading(true, `Syncing "${acc.name}" الآن...`);
       try {
         let pageTokens = {};
@@ -1128,15 +1449,30 @@
         else if (refreshModal === 'account' && !document.getElementById('accountModal').classList.contains('hidden')) openAccountModal(accId, 'summary');
         showToast(`Synced "${acc.name}" الآن${out.matDeducted ? ' (خصم -1 ماتريال تلقائياً)' : ''}${out.latestPub ? ` | 📝 آخر نشر: ${out.latestPub}${out.latestPubSource ? ' (' + out.latestPubSource + ')' : ''}` : ''}${out.fundsBalance !== null ? ` | 💰 Funds: ${Number(out.fundsBalance).toLocaleString()} ${out.fundsCurrency || ''}` : ''}${out.postError ? ' | ⚠️ خطأ قراءة البوستات: ' + out.postError : ''}`);
       } catch (err) { setLoading(false); showToast('خطأ في المزامنة: ' + err.message); }
+      finally { SYNC_FB_RUNNING = false; }
+    }
+
+    function notifyCriticalAlertsOnDevice(forceNotify) {
+      try {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const crits = typeof collectCriticalAlerts === 'function' ? collectCriticalAlerts(true) : [];
+        if (!crits.length && !forceNotify) return;
+        new Notification('🚨 تنبيهات إعلانات حرجة', {
+          body: crits.slice(0, 2).map(x => x.title).join(' • ') || 'راجع تنبيهات الحملات الآن',
+          icon: './icon-192.png'
+        });
+      } catch (e) {}
     }
 
     async function syncFB() {
+      if (SYNC_FB_RUNNING) { showToast('⏳ المزامنة شغّالة بالفعل...'); return; }
       const masterToken = (APP_DATA.settings || {}).fb_access_token;
       if (!masterToken) { showToast('Add Meta Access Token in Settings first.'); switchTab('settings'); return; }
       const targets = APP_DATA.accounts.filter(a => a.pageId || (a.adAccountId && isTrackAds(a)));
       if (!targets.length) { showToast('أضف Facebook Page ID أو Ad Account ID لحساباتك أولاً'); return; }
       const burnThreshold = (Number(APP_DATA.settings.burn_alert_threshold) > 0) ? Number(APP_DATA.settings.burn_alert_threshold) : 50;
 
+      SYNC_FB_RUNNING = true;
       setLoading(true, '⏳ جاري التحقق من التوكن وجلب صلاحيات الصفحات...');
       try {
         const tkRes = await fetchAllPageTokens(masterToken);
@@ -1177,5 +1513,13 @@
         if (totalAlerts > 0) notifyCriticalAlertsOnDevice(false);
         showToast(`Meta Sync complete: ${syncedPages} صفحة | 🟢 ${liveStoriesFound} ستوري لايف | 📸 ${igSynced} إنستجرام | 💳 ${adsSynced} إعلانات${totalFundsFound > 0 ? ' | 💰 رصيد Funds: ' + totalFundsFound : ''}${totalMatDeducted > 0 ? ' | 📦 خصم ماتريال: ' + totalMatDeducted : ''}${totalAlerts > 0 ? ' | 🚨 ' + totalAlerts + ' تنبيه' : ''}${errNote}`);
       } catch (err) { setLoading(false); showToast('خطأ في المزامنة: ' + err.message); }
+      finally { SYNC_FB_RUNNING = false; }
     }
 
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (!t || !t.dataset) return;
+  if (t.dataset.scanToggle) toggleScanItem(t.dataset.scanToggle, t.dataset.scanId, t.checked);
+  else if (t.dataset.scanLink) changeScanLink(t.dataset.scanLink, t.dataset.scanId, t.value);
+});

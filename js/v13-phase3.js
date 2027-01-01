@@ -397,7 +397,12 @@ function renderAiCopilotCard() {
         ${s.accId ? `<button type="button" class="btn btn-secondary btn-xs" onclick="openBrandCommandRoom('${s.accId}')">🎯 افتح</button>` : ''}
         ${s.kind === 'scratchpad' ? `<button type="button" class="btn btn-ai btn-xs" onclick="generateCopilotFollowupMsg('${s.accId}')">💬 رسالة تذكير</button>` : ''}
         ${s.kind === 'retainer' ? `<button type="button" class="btn btn-primary btn-xs" onclick="exportInteractiveClientDeck('${s.accId}')">🎬 عرض للعميل</button>` : ''}
-        <button type="button" class="btn btn-secondary btn-xs" onclick="dismissCopilotSlip('${esc(s.key)}')" title="إخفاء لليوم">✓</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-copilot-dismiss="${esc(s.key)}" title="إخفاء لليوم">✓</button>
       </div>
     </div>`).join('')}`;
 }
+
+document.addEventListener('click', (e) => {
+  const dBtn = e.target.closest('[data-copilot-dismiss]');
+  if (dBtn) dismissCopilotSlip(dBtn.dataset.copilotDismiss);
+});

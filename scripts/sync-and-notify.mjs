@@ -1,8 +1,117 @@
 // ============================================================
-// مدير السوشيال ميديا V14.0 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
+// مدير السوشيال ميديا V14.2.2 — محرك المزامنة الساعية + إيميل Brevo + إشعارات Web Push
 // يعمل تلقائياً عبر GitHub Actions (Node 20 ESM)
 // ============================================================
+import crypto from 'node:crypto';
 import webpush from 'web-push';
+
+function maskEmailForLog(email) {
+  const s = String(email || '').trim();
+  const at = s.indexOf('@');
+  if (at <= 1) return '***';
+  return s.slice(0, 2) + '***' + s.slice(at);
+}
+function shortUid(uid) {
+  return String(uid || '').slice(0, 8);
+}
+function maskIdsInText(text) {
+  // Never log full UUIDs (user/account/subscription ids) via error messages
+  // that embed request paths like user_id=eq.<uuid>.
+  return String(text || '').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+    (m) => m.slice(0, 8) + '…');
+}
+function mergeMorningClaims(a, b) {
+  const rank = (c) => (!c ? 0 : c.state === 'sent' ? 3 : c.state === 'claimed' ? 2 : 1);
+  const out = {};
+  const dates = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  dates.forEach((d) => {
+    out[d] = {};
+    const channels = new Set([...Object.keys((a && a[d]) || {}), ...Object.keys((b && b[d]) || {})]);
+    channels.forEach((ch) => {
+      const ca = a && a[d] ? a[d][ch] : null;
+      const cb = b && b[d] ? b[d][ch] : null;
+      out[d][ch] = rank(cb) > rank(ca) ? cb
+        : rank(ca) > rank(cb) ? ca
+        : (String((cb && cb.at) || '') > String((ca && ca.at) || '') ? cb : ca);
+    });
+  });
+  // Keep only the most recent 7 claim dates.
+  const keep = Object.keys(out).sort().slice(-7);
+  const pruned = {};
+  keep.forEach((d) => { pruned[d] = out[d]; });
+  return pruned;
+}
+function mergeAlertStores(latestObj, localObj, dirtyMetaKeys, todayStr) {
+  // Merge two last_emergency_alerts stores without wiping concurrent updates:
+  // date keys are unioned (keys deduped), _meta prefers the freshest DB copy
+  // except keys this run explicitly changed (dirtyMetaKeys), and structured
+  // fields (morning claims, backup month, AI briefs) merge semantically.
+  const latest = (latestObj && typeof latestObj === 'object') ? latestObj : {};
+  const local = (localObj && typeof localObj === 'object') ? localObj : {};
+  const dirty = new Set(dirtyMetaKeys || []);
+  const out = {};
+  const minDate = todayStr ? addDaysStr(todayStr, -13) : '';
+  const dateKeys = new Set([...Object.keys(latest), ...Object.keys(local)]
+    .filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && (!minDate || k >= minDate)));
+  dateKeys.forEach((d) => {
+    out[d] = Array.from(new Set([
+      ...(Array.isArray(latest[d]) ? latest[d] : []),
+      ...(Array.isArray(local[d]) ? local[d] : [])
+    ]));
+  });
+  const latestMeta = (latest._meta && typeof latest._meta === 'object') ? latest._meta : {};
+  const localMeta = (local._meta && typeof local._meta === 'object') ? local._meta : {};
+  const meta = { ...localMeta, ...latestMeta };
+  dirty.forEach((k) => { if (k in localMeta) meta[k] = localMeta[k]; });
+  ['morning_claims', 'alert_claims'].forEach((claimKey) => {
+    if (latestMeta[claimKey] || localMeta[claimKey]) {
+      meta[claimKey] = mergeMorningClaims(latestMeta[claimKey], localMeta[claimKey]);
+      // A dirty local claim must win over a same-rank stale DB claim for its
+      // channel (e.g. releasing a claim after a definitive send failure).
+      if (dirty.has(claimKey) && localMeta[claimKey]) {
+        Object.entries(localMeta[claimKey]).forEach(([d, chans]) => {
+          meta[claimKey][d] = { ...(meta[claimKey][d] || {}), ...chans };
+        });
+      }
+    }
+  });
+  if (latestMeta.backup_claim || localMeta.backup_claim) {
+    const rankBk = (c) => (!c ? 0 : c.state === 'sent' ? 3 : c.state === 'claimed' ? 2 : 1);
+    const a = latestMeta.backup_claim, b = localMeta.backup_claim;
+    meta.backup_claim = dirty.has('backup_claim') && b ? b
+      : (String((b && b.ym) || '') > String((a && a.ym) || '') ? b
+        : String((a && a.ym) || '') > String((b && b.ym) || '') ? a
+        : rankBk(b) > rankBk(a) ? b : a);
+  }
+  const bkLatest = String(latestMeta.last_auto_backup_ym || '');
+  const bkLocal = String(localMeta.last_auto_backup_ym || '');
+  if (bkLatest || bkLocal) meta.last_auto_backup_ym = bkLatest > bkLocal ? bkLatest : bkLocal;
+  ['ai_daily_brief', 'ai_slow_decay'].forEach((k) => {
+    const a = latestMeta[k], b = localMeta[k];
+    if (a && b && !dirty.has(k)) {
+      meta[k] = String(b.date || '') + String(b.time || '') > String(a.date || '') + String(a.time || '') ? b : a;
+    }
+  });
+  if (Object.keys(meta).length) out._meta = meta;
+  return out;
+}
+const ALLOWED_PUSH_HOSTS = [
+  'fcm.googleapis.com', 'android.googleapis.com',
+  'updates.push.services.mozilla.com', 'web.push.apple.com'
+];
+function isAllowedPushEndpoint(urlStr) {
+  try {
+    const u = new URL(String(urlStr || ''));
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(h)) return false;
+    return ALLOWED_PUSH_HOSTS.includes(h) || h.endsWith('.push.apple.com') || h.endsWith('.notify.windows.com') || h.endsWith('.push.services.mozilla.com');
+  } catch (e) { return false; }
+}
+function isMorningWindowEligible(mode, cairoHour, forceMorning) {
+  if (forceMorning) return true;
+  return cairoHour >= 9 && cairoHour <= 13;
+}
 
 const MODE = String(process.env.MODE || 'hourly').trim().toLowerCase();
 const FORCE_MORNING = String(process.env.FORCE_MORNING || 'false').trim().toLowerCase() === 'true';
@@ -22,14 +131,20 @@ async function callGeminiBackground(promptText, apiKey, modelName, maxTokens = 4
   const key = String(apiKey || ENV_GEMINI_API_KEY || '').trim();
   if (!key) return '';
   const tryCall = async (mdl) => {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: promptText }] }],
-        generationConfig: { temperature: 0.45, maxOutputTokens: maxTokens }
-      })
-    });
+    const ctrl = new AbortController();
+    const tOut = setTimeout(() => ctrl.abort(), 25000);
+    let res;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: promptText }] }],
+          generationConfig: { temperature: 0.45, maxOutputTokens: maxTokens }
+        }),
+        signal: ctrl.signal
+      });
+    } finally { clearTimeout(tOut); }
     const data = await res.json();
     if (!res.ok || data.error) {
       const msg = data && data.error ? data.error.message : String(res.status);
@@ -163,7 +278,7 @@ function diffDays(d1, d2) {
 
 function addDaysStr(dateStr, days) {
   const d = new Date(dateStr + 'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate() + Math.floor(Number(days) || 0));
+  d.setUTCDate(d.getUTCDate() + Math.round(Number(days) || 0));
   return d.toISOString().slice(0, 10);
 }
 
@@ -188,12 +303,17 @@ async function sbReq(path, opts = {}) {
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(opts.body);
   }
-  const res = await fetch(`${SUPABASE_URL}${path}`, { method, headers, body });
+  const ctrl = new AbortController();
+  const tOut = setTimeout(() => ctrl.abort(), 20000);
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}${path}`, { method, headers, body, signal: ctrl.signal });
+  } finally { clearTimeout(tOut); }
   const text = await res.text();
   let json = null;
   try { json = text ? JSON.parse(text) : null; } catch (_) {}
   if (!res.ok) {
-    throw new Error(`Supabase ${method} ${path} failed (${res.status}): ${(json && (json.message || json.msg || json.error_description)) || text.slice(0, 200)}`);
+    throw new Error(maskIdsInText(`Supabase ${method} ${path} failed (${res.status}): ${(json && (json.message || json.msg || json.error_description)) || text.slice(0, 200)}`));
   }
   return json;
 }
@@ -206,15 +326,33 @@ async function fetchAuthUsersMap() {
       const resp = await sbReq(`/auth/v1/admin/users?page=${page}&per_page=200`);
       const users = (resp && Array.isArray(resp.users)) ? resp.users : [];
       users.forEach((u) => {
-        if (u && u.id) map[u.id] = u.email || '';
+        if (u && u.id) {
+          map[u.id] = {
+            email: String(u.email || '').trim(),
+            // Supabase Auth admin API: email_confirmed_at is set only after
+            // the address is actually confirmed (confirmed_at is the alias).
+            emailConfirmedAt: u.email_confirmed_at || u.confirmed_at || null
+          };
+        }
       });
       if (users.length < 200) break;
       page++;
     }
   } catch (err) {
-    console.warn('⚠️ Could not list Supabase auth users:', err.message);
+    console.warn('⚠️ Could not list Supabase auth users:', maskIdsInText(err.message));
   }
   return map;
+}
+
+function verifiedAuthEmail(authUsersMap, uid) {
+  const rec = authUsersMap ? authUsersMap[uid] : null;
+  if (!rec) return '';
+  if (typeof rec === 'string') return ''; // legacy shape: confirmation unknown
+  return (rec.email && rec.emailConfirmedAt) ? rec.email : '';
+}
+function authEmailRecord(authUsersMap, uid) {
+  const rec = authUsersMap ? authUsersMap[uid] : null;
+  return (rec && typeof rec === 'object') ? rec : { email: '', emailConfirmedAt: null };
 }
 
 async function updateUserSettings(userId, patch) {
@@ -234,13 +372,74 @@ async function updateAccountRow(accId, patch) {
 }
 
 // ====== Meta Graph API Helpers (Exact V9.2 Accuracy) ======
-async function safeFetchJson(url) {
+function isSafeMetaGraphUrl(urlStr) {
   try {
-    const res = await fetch(url);
+    const u = new URL(String(urlStr || ''));
+    return u.protocol === 'https:' && (u.hostname === 'graph.facebook.com' || u.hostname.endsWith('.facebook.com'));
+  } catch (e) { return false; }
+}
+function sanitizeCurrency(cur) {
+  const s = String(cur || '').trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(s) ? s : 'EGP';
+}
+function getFundsEmptyThreshold(currency) {
+  const c = sanitizeCurrency(currency);
+  if (c === 'USD' || c === 'EUR' || c === 'GBP' || c === 'KWD' || c === 'BHD' || c === 'OMR' || c === 'JOD') return 1;
+  if (c === 'SAR' || c === 'AED' || c === 'QAR') return 5;
+  return 20;
+}
+async function safeFetchJson(url, timeoutMs = 20000) {
+  if (!isSafeMetaGraphUrl(url)) return { error: { message: 'Blocked non-Meta URL' } };
+  const ctrl = new AbortController();
+  const tOut = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
     return await res.json();
   } catch (e) {
-    return { error: { message: e.message } };
+    return { error: { message: e && e.name === 'AbortError' ? 'Meta request timed out' : e.message } };
+  } finally { clearTimeout(tOut); }
+}
+async function fetchMetaPaginated(firstUrl, maxPages = 4) {
+  let curUrl = firstUrl, out = [], lastErr = null, truncated = false;
+  for (let p = 0; p < maxPages && curUrl; p++) {
+    const j = await safeFetchJson(curUrl);
+    if (isTokenExpiredError(j)) return { error: j.error, tokenExpired: true, data: out };
+    if (j && j.error) { lastErr = j.error; if (out.length) truncated = true; break; }
+    if (j && Array.isArray(j.data)) out.push(...j.data);
+    const nextU = (j && j.paging && j.paging.next) ? String(j.paging.next) : '';
+    if (nextU && isSafeMetaGraphUrl(nextU)) {
+      if (p === maxPages - 1) truncated = true;
+      curUrl = nextU;
+    } else { curUrl = ''; }
   }
+  return { data: out, error: out.length ? null : lastErr, partialError: out.length ? lastErr : null, truncated };
+}
+async function sbFetchAllPaginated(basePath, pageSize = 500, maxPages = 100) {
+  const out = [];
+  const cap = pageSize * maxPages;
+  const sep = basePath.includes('?') ? '&' : '?';
+  const tableLabel = String(basePath).split('?')[0];
+  for (let p = 0; p < maxPages; p++) {
+    const rows = await sbReq(`${basePath}${sep}limit=${pageSize}&offset=${p * pageSize}`);
+    if (!Array.isArray(rows)) {
+      // Never silently treat a malformed/error payload as an empty table:
+      // a backup built from it would look complete while missing data.
+      throw new Error(`Paginated fetch returned non-array for ${tableLabel} (page ${p + 1})`);
+    }
+    if (!rows.length) return { rows: out, truncated: false };
+    out.push(...rows.slice(0, Math.max(0, cap - out.length)));
+    if (rows.length < pageSize) return { rows: out, truncated: false };
+    if (out.length >= cap) {
+      // Exactly at cap (e.g. 50,000): probe one extra row so an exact fit is
+      // not falsely reported truncated, and a real overflow still is.
+      const probe = await sbReq(`${basePath}${sep}limit=1&offset=${cap}`);
+      if (!Array.isArray(probe)) {
+        throw new Error(`Paginated fetch returned non-array for ${tableLabel} (cap probe)`);
+      }
+      return { rows: out, truncated: probe.length > 0 };
+    }
+  }
+  return { rows: out, truncated: true };
 }
 
 function isTokenExpiredError(resp) {
@@ -274,64 +473,132 @@ function normalizeFundsDigits(s) {
 }
 
 function parseFundsNumberToken(tok) {
-  let t = String(tok || '').replace(/[^\d.,]/g, '');
+  let raw = String(tok || '').trim().replace(/[\u2212\u2013\u2014]/g, '-');
+  if (!raw) return null;
+  const isNeg = /^-|^\(\s*(?:[A-Za-z$£€\u0600-\u06FF.\s]*)\d/.test(raw);
+  let t = raw.replace(/[^\d.,\s]/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[.,\s]+|[.,\s]+$/g, '');
   if (!t || !/\d/.test(t)) return null;
+  t = t.replace(/(?<=\d)\s+(?=\d{3}(?:\D|$))/g, '').replace(/\s+/g, '');
   const lastC = t.lastIndexOf(',');
   const lastD = t.lastIndexOf('.');
   if (lastC >= 0 && lastD >= 0) {
-    if (lastC > lastD) t = t.replace(/\./g, '').replace(/,/g, '.');
-    else t = t.replace(/,/g, '');
+if (lastC > lastD) t = t.replace(/\./g, '').replace(/,/g, '.');
+else t = t.replace(/,/g, '');
   } else if (lastC >= 0) {
-    const parts = t.split(',');
-    if (parts.length === 2 && (parts[1].length === 1 || parts[1].length === 2)) t = parts[0] + '.' + parts[1];
-    else t = parts.join('');
+const parts = t.split(',');
+if (parts.length === 2 && (parts[1].length === 1 || parts[1].length === 2)) t = parts[0] + '.' + parts[1];
+else t = parts.join('');
   } else if ((t.match(/\./g) || []).length > 1) {
-    t = t.replace(/\./g, '');
+t = t.replace(/\./g, '');
   }
   const num = parseFloat(t);
-  if (!Number.isFinite(num) || num < 0) return null;
-  return Math.round(num * 100) / 100;
+  if (!Number.isFinite(num)) return null;
+  const signed = isNeg ? -Math.abs(num) : num;
+  return Math.round(signed * 100) / 100;
 }
 
 function parseFundingSourceFunds(fundingDetails, isPrepay, currency) {
-  const res = { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false };
+  const res = { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false, confidence: 'none' };
   if (!fundingDetails || typeof fundingDetails !== 'object') return res;
   const raw = String(fundingDetails.display_string || '').trim();
   res.fundingType = Number(fundingDetails.type) || 0;
   res.fundingDisplayString = raw.slice(0, 140);
+
+  const isValidDirect = (v) => (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v.trim())));
+  if (isValidDirect(fundingDetails.available_balance)) {
+res.fundsBalance = Math.round(Number(fundingDetails.available_balance) * 100) / 100;
+res.hasBalanceKeyword = true;
+res.confidence = 'direct';
+return res;
+  }
+  if (isPrepay === true && isValidDirect(fundingDetails.balance)) {
+res.fundsBalance = Math.round(Number(fundingDetails.balance) * 100) / 100;
+res.hasBalanceKeyword = true;
+res.confidence = 'direct_prepay';
+return res;
+  }
   if (!raw) return res;
 
-  const norm = normalizeFundsDigits(raw);
+  const norm = normalizeFundsDigits(raw).replace(/[\u2212\u2013\u2014]/g, '-');
   const low = norm.toLowerCase();
-  const balRe = /(available|balance|prepaid|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق|مدفوع|محفظة|أموال|بقيمة)/i;
-  const cardRe = /(\*+|•{2,}|·{2,}|xxxx|\bvisa\b|\bmaster\s*card\b|\bamex\b|\bdiscover\b|\bpaypal\b|\bending\b|فيزا|ماستر|بطاقة|تنتهي)/i;
+  const balRe = /(available\s*(?:balance|funds)?|balance|prepaid\s*(?:funds|balance)|funds|credit\s*balance|رصيد|متاح|المتاح|مسبق\s*الدفع|محفظة|أموال|بقيمة)/i;
+  const cardLimitRe = /\b(?:card\s*limit|credit\s*limit|spending\s*limit|account\s*limit|threshold)\b|(?:حد\s*البطاقة|حد\s*الصرف|الحد\s*الائتماني)/i;
+  const cardRe = /(\*{1,}|•{2,}|·{2,}|xxxx|\bvisa\b|\bmaster\s*card\b|\bamex\b|\bdiscover\b|\bpaypal\b|\bending\b|فيزا|ماستر|بطاقة|تنتهي)/i;
+  const allCurPat = '(?:egp|usd|sar|aed|eur|gbp|kwd|qar|bhd|omr|jod|lyd|mad|dzd|tnd|try|ج\\.م|جنيه|ر\\.س|د\\.إ|د\\.ك|[$£€])';
   const hasBal = balRe.test(low);
   res.hasBalanceKeyword = hasBal;
+
+  if (cardLimitRe.test(low) && !hasBal) return res;
+
+  const curCode = currency ? sanitizeCurrency(currency).toLowerCase() : '';
+  const curAliasMap = { egp: ['egp', 'ج.م', 'جنيه'], usd: ['usd', '$'], eur: ['eur', '€'], gbp: ['gbp', '£'], sar: ['sar', 'ر.س'], aed: ['aed', 'د.إ'], kwd: ['kwd', 'د.ك'] };
+  const curAliases = curCode ? (curAliasMap[curCode] || [curCode]) : [];
+  const curAliasEsc = curAliases.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const acctCurPat = curAliasEsc.length ? '(?:' + curAliasEsc.join('|') + ')' : '';
+  const hasAcctCur = acctCurPat ? new RegExp(acctCurPat, 'i').test(low) : false;
+  const hasAnyCur = new RegExp(allCurPat, 'i').test(low);
+
+  if (curCode && hasAnyCur && !hasAcctCur) return res;
+
   const hasCard = cardRe.test(low);
-  const curCode = String(currency || '').trim().toLowerCase();
-  const hasCur = Boolean(
-    (curCode && low.indexOf(curCode) >= 0) ||
-    /(\b(?:egp|usd|sar|aed|eur|gbp|kwd|qar|bhd|omr|jod|lyd|mad|dzd|tnd|try)\b|ج\.م|ر\.س|د\.إ|د\.ك|[$£€])/i.test(low)
-  );
   if (hasCard && !hasBal) return res;
-  if (!hasBal && !(isPrepay && hasCur)) return res;
+  if (!hasBal && !(isPrepay && (hasAcctCur || (!curCode && hasAnyCur)))) return res;
 
-  const cleaned = norm
-    .replace(/(?:\*+|•+|·+|xxxx)\s*\d+/gi, ' ')
-    .replace(/\b\d{1,2}\s*\/\s*\d{2,4}\b/g, ' ');
+  let cleaned = norm
+.replace(/(?:\*+|•+|·+|xxxx)\s*\d+/gi, ' ')
+.replace(/(?:ending\s*(?:in)?|تنتهي\s*(?:بـ|ب)?)\s*[\d*•]+/gi, ' ')
+.replace(/\b\d{1,2}\s*\/\s*\d{2,4}\b/g, ' ');
+  if (hasBal) {
+const strippedSec = cleaned
+  .replace(/\([^)]*(?:coupon|voucher|promo|threshold|card\s*limit|credit\s*limit|spending\s*limit|كوبون|قسيمة|حد\s*الصرف)[^)]*\)/gi, ' ')
+  .replace(/(?:,|;|\|)\s*(?:coupon|voucher|promo|threshold|card\s*limit|credit\s*limit|spending\s*limit|كوبون|قسيمة|حد\s*الصرف)[^,;|)]*/gi, ' ')
+  .replace(/\b(?:coupon|voucher|promo|threshold|card\s*limit|credit\s*limit|spending\s*limit)\b[^,;|)]*/gi, ' ');
+if (/\d/.test(strippedSec)) cleaned = strippedSec;
+  }
 
+  const numPat = '(-?\\d[\\d.,\\s]*\\d|-?\\d)';
+  const extractSigned = (m, isBefore) => {
+if (!m) return null;
+if (isBefore) {
+  const sign = (m[1] === '-' || m[1] === '(') ? '-' : '';
+  const tok = (sign && !String(m[2]).startsWith('-')) ? (sign + m[2]) : m[2];
+  return parseFundsNumberToken(tok);
+}
+return parseFundsNumberToken(m[1]);
+  };
+
+  if (acctCurPat) {
+const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + acctCurPat + '\\s*' + numPat, 'i'));
+const v1 = extractSigned(mB, true);
+if (v1 !== null) { res.fundsBalance = v1; res.confidence = 'exact_currency'; return res; }
+const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + acctCurPat, 'i'));
+const v2 = extractSigned(mA, false);
+if (v2 !== null) { res.fundsBalance = v2; res.confidence = 'exact_currency'; return res; }
+  }
+  if (!curCode) {
+const mB = cleaned.match(new RegExp('([-\\(]?)\\s*' + allCurPat + '\\s*' + numPat, 'i'));
+const v3 = extractSigned(mB, true);
+if (v3 !== null) { res.fundsBalance = v3; res.confidence = 'currency'; return res; }
+const mA = cleaned.match(new RegExp('(\\(\\s*\\d[\\d.,\\s]*\\d|\\(\\s*\\d|' + numPat + ')\\s*' + allCurPat, 'i'));
+const v4 = extractSigned(mA, false);
+if (v4 !== null) { res.fundsBalance = v4; res.confidence = 'currency'; return res; }
+  }
   const parenMatches = cleaned.match(/\(([^)]+)\)/g) || [];
   for (let pi = 0; pi < parenMatches.length; pi++) {
-    const numM = parenMatches[pi].match(/\d[\d.,]*/);
-    if (numM) {
-      const val = parseFundsNumberToken(numM[0]);
-      if (val !== null) { res.fundsBalance = val; return res; }
-    }
+const pStr = parenMatches[pi];
+if (new RegExp(allCurPat, 'i').test(pStr) || balRe.test(pStr)) {
+  const numM = pStr.match(new RegExp(numPat));
+  if (numM) {
+const val = parseFundsNumberToken(numM[0]);
+if (val !== null) { res.fundsBalance = val; res.confidence = 'paren'; return res; }
   }
-  const allNums = cleaned.match(/\d[\d.,]*/g) || [];
+}
+  }
+  const allNums = cleaned.match(new RegExp(numPat, 'g')) || [];
   for (let ni = allNums.length - 1; ni >= 0; ni--) {
-    const val = parseFundsNumberToken(allNums[ni]);
-    if (val !== null) { res.fundsBalance = val; return res; }
+const val = parseFundsNumberToken(allNums[ni]);
+if (val !== null) { res.fundsBalance = val; res.confidence = 'fallback'; return res; }
   }
   return res;
 }
@@ -363,9 +630,9 @@ function isPublishedReelItem(item, storyIdSet) {
   return false;
 }
 
-function pickLatestPostDate(resp, nowMs, opts = {}) {
-  let maxMs = 0, maxDate = '';
-  if (!resp || resp.error || !Array.isArray(resp.data)) return { ms: 0, date: '' };
+function collectVerifiedPostItems(resp, nowMs, opts = {}) {
+  const items = [];
+  if (!resp || resp.error || !Array.isArray(resp.data)) return items;
   resp.data.forEach((item) => {
     if (!item) return;
     if (item.is_published === false || item.published === false) return;
@@ -380,12 +647,171 @@ function pickLatestPostDate(resp, nowMs, opts = {}) {
     if (!Number.isNaN(ms) && ms > nowMs + 3600000) return;
     const dt = isoToCairoDate(rawTime);
     if (!dt) return;
-    if (dt > maxDate || (dt === maxDate && !Number.isNaN(ms) && ms > maxMs)) {
-      maxDate = dt;
-      maxMs = Number.isNaN(ms) ? 0 : ms;
-    }
+    items.push({ id: item.id ? String(item.id) : '', ms: Number.isNaN(ms) ? 0 : ms, date: dt });
   });
-  return { ms: maxMs, date: maxDate };
+  return items;
+}
+function pickLatestPostDate(resp, nowMs, opts = {}) {
+  const items = collectVerifiedPostItems(resp, nowMs, opts);
+  let maxMs = 0, maxDate = '';
+  items.forEach((it) => {
+    if (it.date > maxDate || (it.date === maxDate && it.ms > maxMs)) { maxDate = it.date; maxMs = it.ms; }
+  });
+  return { ms: maxMs, date: maxDate, items };
+}
+// Material accounting (V14.2.2):
+// - seenPostIds contains ONLY paid/baseline/historical ids. Unpaid ids live in
+//   _meta.pendingMaterialPostIds (+ pendingMaterialDeduction count) so a refill
+//   deducts the remainder exactly once, even if the post left the limit window.
+// - The watermark is not advanced past the oldest unpaid post (belt-and-braces:
+//   re-detection still works if pending were ever lost).
+// - First migration (no seen/pending/watermark/baseline): only posts dated
+//   TODAY are deducted, and only when prevLastPub < today (confidently new).
+//   Same-day (prevLastPub == today), future, or missing prevLastPub: current
+//   posts are baselined without deduction -- we cannot tell how many of
+//   today's posts were already counted manually, and historical posts must
+//   not be charged retroactively. Tradeoff: extra same-day posts published
+//   before this first baseline are not deducted; everything after the
+//   baseline watermark is.
+function computeMaterialDeductionFromPosts(allVerifiedItems, prevSeenIdsArr, prevWatermarkMs, prevLastPub, currentMaterial, opts) {
+  opts = opts || {};
+  const todayStr = String(opts.today || '');
+  const prevSeenRaw = (Array.isArray(prevSeenIdsArr) ? prevSeenIdsArr.map(String) : []).filter(Boolean);
+  const prevPending = Array.from(new Set((Array.isArray(opts.prevPendingPostIds) ? opts.prevPendingPostIds.map(String) : []).filter(Boolean)));
+  const prevPendingSet = new Set(prevPending);
+  // Pending is authoritative: an id cannot be both paid (seen) and unpaid.
+  const prevSeen = new Set(prevSeenRaw.filter(id => !prevPendingSet.has(id)));
+  const wmMs = Number(prevWatermarkMs) || 0;
+  const byId = new Map();
+  (allVerifiedItems || []).forEach(it => {
+    if (it && it.id && !byId.has(String(it.id))) byId.set(String(it.id), it);
+  });
+  let maxSeenMs = wmMs, oldestSeenMs = 0;
+  byId.forEach(it => {
+    if (it.ms > maxSeenMs) maxSeenMs = it.ms;
+    if (it.ms > 0 && (!oldestSeenMs || it.ms < oldestSeenMs)) oldestSeenMs = it.ms;
+  });
+  const isFirstMigration = !prevSeenRaw.length && !prevPending.length && !(wmMs > 0) && !(Number(opts.prevBaselineAtMs) > 0);
+  const candidateMap = new Map();
+  prevPending.forEach(id => {
+    const it = byId.get(id);
+    candidateMap.set(id, { id, ms: it ? (Number(it.ms) || 0) : 0, date: it ? it.date : '', fromPending: true });
+  });
+  const baselineIds = [];
+  byId.forEach((it, id) => {
+    if (prevSeen.has(id) || candidateMap.has(id)) return;
+    let eligible = false;
+    if (isFirstMigration) {
+      eligible = Boolean(todayStr && prevLastPub && prevLastPub < todayStr && it.date === todayStr);
+    } else if (wmMs > 0) {
+      eligible = Boolean(it.ms > wmMs || (it.ms === 0 && prevLastPub && it.date > prevLastPub));
+    } else if (prevLastPub) {
+      eligible = Boolean(it.date > prevLastPub);
+    }
+    if (eligible) candidateMap.set(id, { id, ms: Number(it.ms) || 0, date: it.date, fromPending: false });
+    else baselineIds.push(id);
+  });
+  // Oldest debt first: previous pending, then chronological.
+  const candidates = Array.from(candidateMap.values()).sort((a, b) =>
+    (Number(b.fromPending) - Number(a.fromPending)) ||
+    ((a.ms || Number.MAX_SAFE_INTEGER) - (b.ms || Number.MAX_SAFE_INTEGER)) ||
+    String(a.date).localeCompare(String(b.date)) || a.id.localeCompare(b.id));
+  const materialNum = Number(currentMaterial) || 0;
+  const available = Math.floor(Math.max(0, materialNum));
+  const paid = candidates.slice(0, available);
+  const unpaid = candidates.slice(available);
+  const deductCount = paid.length;
+  const pendingPostIds = unpaid.map(x => x.id).slice(0, 1000);
+  const pendingSet = new Set(pendingPostIds);
+  const visibleSeenIds = [...paid.map(x => x.id), ...baselineIds]
+    .filter(id => !pendingSet.has(id))
+    .sort((a, b) => ((byId.get(b) && byId.get(b).ms) || 0) - ((byId.get(a) && byId.get(a).ms) || 0));
+  const mergedSeenIds = Array.from(new Set([...visibleSeenIds, ...prevSeen]))
+    .filter(id => !pendingSet.has(id)).slice(0, 250);
+  let nextWatermarkMs = maxSeenMs || wmMs || (Number(opts.nowMs) || Date.now());
+  const unpaidMs = unpaid.map(x => x.ms).filter(ms => ms > 0);
+  if (unpaidMs.length) nextWatermarkMs = Math.max(wmMs, Math.min(nextWatermarkMs, Math.min(...unpaidMs) - 1));
+  // Truncated post window: older unseen posts may exist below the oldest
+  // fetched one; hold the watermark there so they are re-detected if they
+  // enter the window later (seen ids above it are excluded anyway).
+  if (opts.postsTruncated && oldestSeenMs > 0) {
+    nextWatermarkMs = Math.max(wmMs, Math.min(nextWatermarkMs, oldestSeenMs - 1));
+  }
+  return {
+    deductCount,
+    nextMaterial: Math.max(0, materialNum - deductCount),
+    mergedSeenIds,
+    nextWatermarkMs,
+    pendingPostIds,
+    pendingMaterialDeduction: pendingPostIds.length,
+    paidPostIds: paid.map(x => x.id),
+    baselineAtMs: isFirstMigration ? (Number(opts.nowMs) || Date.now()) : (Number(opts.prevBaselineAtMs) || 0),
+    isFirstMigration,
+    newPostCount: candidates.filter(x => !x.fromPending).length,
+    totalDueCount: candidates.length
+  };
+}
+function mergeAlertsPreservingPrev(prevAlerts, freshAlerts, alertsComplete) {
+  // Complete sync: fresh list is authoritative (resolved alerts disappear).
+  // Partial sync: never let a partial fresh list wipe older alerts; merge
+  // and dedupe by code+campaign/title, fresh entry wins on conflict.
+  if (alertsComplete) return Array.isArray(freshAlerts) ? freshAlerts : [];
+  const keyOf = a => String((a && a.code) || '') + '|' + String((a && (a.campId || a.title || a.text)) || '');
+  const map = new Map();
+  (Array.isArray(prevAlerts) ? prevAlerts : []).forEach(a => { if (a) map.set(keyOf(a), a); });
+  (Array.isArray(freshAlerts) ? freshAlerts : []).forEach(a => { if (a) map.set(keyOf(a), a); });
+  return Array.from(map.values()).slice(0, 50);
+}
+function mergeFbAdsMeta(dbMeta, localMeta) {
+  // Re-read merge before write: concurrent syncs must not resurrect paid
+  // material debt or drop pending debt / monthly snapshots / activity log.
+  const db = (dbMeta && typeof dbMeta === 'object') ? dbMeta : {};
+  const local = (localMeta && typeof localMeta === 'object') ? localMeta : {};
+  const merged = Object.assign({}, db, local);
+  const seenUnion = Array.from(new Set([
+    ...(Array.isArray(local.seenPostIds) ? local.seenPostIds.map(String) : []),
+    ...(Array.isArray(db.seenPostIds) ? db.seenPostIds.map(String) : [])
+  ]));
+  const seenSet = new Set(seenUnion);
+  // Paid (seen on either side) wins over pending on the other side.
+  const pendingUnion = Array.from(new Set([
+    ...(Array.isArray(db.pendingMaterialPostIds) ? db.pendingMaterialPostIds.map(String) : []),
+    ...(Array.isArray(local.pendingMaterialPostIds) ? local.pendingMaterialPostIds.map(String) : [])
+  ])).filter(id => id && !seenSet.has(id)).slice(0, 1000);
+  const pendingSet = new Set(pendingUnion);
+  if (seenUnion.length || pendingUnion.length) {
+    merged.seenPostIds = seenUnion.filter(id => !pendingSet.has(id)).slice(0, 250);
+    merged.pendingMaterialPostIds = pendingUnion;
+    merged.pendingMaterialDeduction = pendingUnion.length;
+  }
+  const wmDb = Number(db.materialWatermarkMs) || 0, wmLocal = Number(local.materialWatermarkMs) || 0;
+  if (wmDb || wmLocal) {
+    merged.materialWatermarkMs = pendingUnion.length
+      ? (wmDb && wmLocal ? Math.min(wmDb, wmLocal) : (wmDb || wmLocal))
+      : Math.max(wmDb, wmLocal);
+  }
+  const baseDb = Number(db.materialBaselineAtMs) || 0, baseLocal = Number(local.materialBaselineAtMs) || 0;
+  if (baseDb || baseLocal) merged.materialBaselineAtMs = (baseDb && baseLocal) ? Math.min(baseDb, baseLocal) : (baseDb || baseLocal);
+  const snapMap = new Map();
+  [...(Array.isArray(db.monthlySnapshots) ? db.monthlySnapshots : []),
+   ...(Array.isArray(local.monthlySnapshots) ? local.monthlySnapshots : [])].forEach(sn => {
+    if (!sn || !sn.ym) return;
+    const cur = snapMap.get(sn.ym);
+    if (!cur) { snapMap.set(sn.ym, sn); return; }
+    const score = x => (x.partial ? 0 : 1000000000) + (Number(x.spend) || 0) + (Number(x.results) || 0);
+    if (score(sn) > score(cur) || (score(sn) === score(cur) && String(sn.updatedAt || '') > String(cur.updatedAt || ''))) snapMap.set(sn.ym, sn);
+  });
+  if (snapMap.size) merged.monthlySnapshots = Array.from(snapMap.values()).sort((a, b) => String(b.ym).localeCompare(String(a.ym))).slice(0, 12);
+  const logSeen = new Set(), logs = [];
+  [...(Array.isArray(local.activityLog) ? local.activityLog : []),
+   ...(Array.isArray(db.activityLog) ? db.activityLog : [])].forEach(l => {
+    if (!l) return;
+    const k = [l.date, l.time, l.type, l.text].join('|');
+    if (logSeen.has(k)) return;
+    logSeen.add(k); logs.push(l);
+  });
+  if (logs.length) merged.activityLog = logs.slice(0, 50);
+  return merged;
 }
 
 function pickNewestEngagementPost(resp, nowMs) {
@@ -548,10 +974,10 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
     ];
     if (tp) {
       reqDefs.push(
-        { key: 'pubPosts', url: `https://graph.facebook.com/v21.0/${encPid}/published_posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
-        { key: 'postsClean', url: `https://graph.facebook.com/v21.0/${encPid}/posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
-        { key: 'feed', url: `https://graph.facebook.com/v21.0/${encPid}/feed?fields=id,created_time,is_published,from{id}&limit=15&access_token=${encTk}` },
-        { key: 'reels', url: `https://graph.facebook.com/v21.0/${encPid}/video_reels?fields=id,created_time,permalink_url,published,status,scheduled_publish_time&limit=15&access_token=${encTk}` },
+        { key: 'pubPosts', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/published_posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
+        { key: 'postsClean', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/posts?fields=id,created_time,is_published&limit=15&access_token=${encTk}` },
+        { key: 'feed', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/feed?fields=id,created_time,is_published,from{id}&limit=15&access_token=${encTk}` },
+        { key: 'reels', paginated: true, url: `https://graph.facebook.com/v21.0/${encPid}/video_reels?fields=id,created_time,permalink_url,published,status,scheduled_publish_time&limit=15&access_token=${encTk}` },
         { key: 'eng', url: `https://graph.facebook.com/v21.0/${encPid}/posts?fields=id,created_time,likes.summary(true),comments.summary(true),shares&limit=5&access_token=${encTk}` },
         { key: 'sched', url: `https://graph.facebook.com/v21.0/${encPid}/scheduled_posts?fields=scheduled_publish_time&limit=50&access_token=${encTk}` }
       );
@@ -562,7 +988,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       );
     }
 
-    const respsArr = await Promise.all(reqDefs.map((d) => safeFetchJson(d.url)));
+    const respsArr = await Promise.all(reqDefs.map((d) => d.paginated ? fetchMetaPaginated(d.url, 3) : safeFetchJson(d.url)));
     if (respsArr.some(isTokenExpiredError)) { out.tokenExpired = true; return out; }
     const rm = {};
     reqDefs.forEach((d, idx) => { rm[d.key] = respsArr[idx]; });
@@ -604,9 +1030,10 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       const dFeed = pickLatestPostDate(feedJ, nowMs, { onlyFromId: pageId }).date;
       const dReels = pickLatestPostDate(reelsJ, nowMs, { reelMode: true, storyIdSet }).date;
 
+      let photosJ = null;
       const candDates = [dPubPosts, dPosts, dFeed, dReels].filter(Boolean);
       if (!candDates.length) {
-        const photosJ = await safeFetchJson(`https://graph.facebook.com/v21.0/${encPid}/photos?type=uploaded&fields=id,created_time&limit=10&access_token=${encTk}`);
+        photosJ = await safeFetchJson(`https://graph.facebook.com/v21.0/${encPid}/photos?type=uploaded&fields=id,created_time&limit=10&access_token=${encTk}`);
         if (isTokenExpiredError(photosJ)) { out.tokenExpired = true; return out; }
         const phDate = pickLatestPostDate(photosJ, nowMs).date;
         if (phDate) candDates.push(phDate);
@@ -625,10 +1052,37 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
       if (latestPub) {
         if (latestPub !== prevLastPub) patch.last_publish = latestPub;
         out.syncedPage = 1;
-        if (prevLastPub && latestPub > prevLastPub && prevMat > 0) {
-          patch.material_left = Math.max(0, prevMat - 1);
-          if (patch.material_left <= 2) {
-            out.emergencies.push({ key: `${rawAcc.id}:low_material`, text: `📦 ${name}: الماتريال المتبقية وصلت ${patch.material_left} فقط — يحتاج تجهيز محتوى` });
+      }
+      {
+        const prevMetaMat = (rawAcc.fb_ads_report && rawAcc.fb_ads_report._meta && typeof rawAcc.fb_ads_report._meta === 'object') ? rawAcc.fb_ads_report._meta : {};
+        const verifiedBgItems = [
+          ...collectVerifiedPostItems(pubPostsJ, nowMs),
+          ...collectVerifiedPostItems(postsCleanJ, nowMs),
+          ...collectVerifiedPostItems(feedJ, nowMs, { onlyFromId: pageId }),
+          ...collectVerifiedPostItems(reelsJ, nowMs, { reelMode: true, storyIdSet }),
+          ...(photosJ ? collectVerifiedPostItems(photosJ, nowMs) : [])
+        ];
+        const prevPendingMat = Array.isArray(prevMetaMat.pendingMaterialPostIds) ? prevMetaMat.pendingMaterialPostIds : [];
+        const postFetchOk = [pubPostsJ, postsCleanJ, feedJ, reelsJ].some((r) => r && !r.error);
+        const firstMigCandidate = !(Array.isArray(prevMetaMat.seenPostIds) && prevMetaMat.seenPostIds.length)
+          && !prevPendingMat.length && !(Number(prevMetaMat.materialWatermarkMs) > 0) && !(Number(prevMetaMat.materialBaselineAtMs) > 0);
+        if (latestPub || prevPendingMat.length || (firstMigCandidate && postFetchOk)) {
+          const postsTruncated = [pubPostsJ, postsCleanJ, feedJ, reelsJ].some((r) => r && (r.truncated || r.partialError));
+          const matRes = computeMaterialDeductionFromPosts(verifiedBgItems, prevMetaMat.seenPostIds, prevMetaMat.materialWatermarkMs, prevLastPub, prevMat, {
+            today: cairo.date, nowMs,
+            prevPendingPostIds: prevPendingMat,
+            prevBaselineAtMs: prevMetaMat.materialBaselineAtMs,
+            postsTruncated
+          });
+          if (matRes.deductCount > 0) patch.material_left = matRes.nextMaterial;
+          out._materialMetaDirty = true;
+          out._mergedSeenPostIds = matRes.mergedSeenIds;
+          out._nextMaterialWatermarkMs = matRes.nextWatermarkMs;
+          out._pendingMaterialPostIds = matRes.pendingPostIds;
+          out._materialBaselineAtMs = matRes.baselineAtMs;
+          const matAfter = patch.material_left !== undefined ? patch.material_left : prevMat;
+          if (matAfter <= 2 || matRes.pendingMaterialDeduction > 0) {
+            out.emergencies.push({ key: `${rawAcc.id}:low_material`, text: `📦 ${name}: الماتريال المتبقية ${matAfter}${matRes.pendingMaterialDeduction > 0 ? ` (وفيه ${matRes.pendingMaterialDeduction} منشور لسه ما اتخصمش — محتاج refill)` : ''} — يحتاج تجهيز محتوى` });
           }
         }
       }
@@ -695,24 +1149,26 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
     const adStatuses = encodeURIComponent('["ACTIVE","DISAPPROVED","WITH_ISSUES"]');
     const badAdStatuses = encodeURIComponent('["DISAPPROVED","WITH_ISSUES"]');
 
+    const since15d = addDaysStr(cairo.date, -14);
+    const dailyTimeRange = encodeURIComponent(JSON.stringify({ since: since15d, until: cairo.date }));
     const adResps = await Promise.all([
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}?fields=account_status,disable_reason,currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=today&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_7d&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
       safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=this_month&fields=spend,reach,impressions,frequency,ctr,cpm&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=40&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=20&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?date_preset=last_14d&time_increment=1&fields=date_start,spend,reach,impressions,frequency,ctr,cpm&limit=16&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=40&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=today&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=last_7d&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`),
-      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=this_month&fields=campaign_id,campaign_name,objective,${insFields}&limit=50&access_token=${encMaster}`)
+      fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=${campFields}&limit=50&access_token=${encMaster}`, 4),
+      fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${badAdStatuses}&fields=name,effective_status,issues_info,ad_review_feedback&limit=50&access_token=${encMaster}`, 3),
+      safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/insights?time_range=${dailyTimeRange}&time_increment=1&fields=date_start,spend,reach,impressions,frequency,ctr,cpm&limit=20&access_token=${encMaster}`),
+      fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adLevelFields}&limit=50&access_token=${encMaster}`, 4),
+      fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=today&fields=campaign_id,campaign_name,objective,${insFields}&limit=75&access_token=${encMaster}`, 4),
+      fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=last_7d&fields=campaign_id,campaign_name,objective,${insFields}&limit=75&access_token=${encMaster}`, 4),
+      fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/insights?level=campaign&date_preset=this_month&fields=campaign_id,campaign_name,objective,${insFields}&limit=75&access_token=${encMaster}`, 4)
     ]);
     if (adResps.some(isTokenExpiredError)) { out.tokenExpired = true; return out; }
 
     let [adAccJ, insTodayJ, ins7dJ, insMonthJ, campJ, badAdsJ, ins14dDailyJ, allAdsJ, campTodayInsJ, camp7dInsJ, campMonthInsJ] = adResps;
     if (campJ && campJ.error && !isTokenExpiredError(campJ)) {
-      const fbCamp = await safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time&limit=40&access_token=${encMaster}`);
+      const fbCamp = await fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/campaigns?effective_status=${campStatuses}&fields=id,name,objective,effective_status,daily_budget,lifetime_budget,start_time,stop_time&limit=50&access_token=${encMaster}`, 4);
       if (isTokenExpiredError(fbCamp)) { out.tokenExpired = true; return out; }
       if (fbCamp && !fbCamp.error) campJ = fbCamp;
     }
@@ -731,30 +1187,75 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         `insights.date_preset(last_7d).as(insights_7d){${insFields}},` +
         `insights.date_preset(this_month).as(insights_month){${insFields}}`
       );
-      const fbAds = await safeFetchJson(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adFieldsNoThumb}&limit=60&access_token=${encMaster}`);
+      const fbAds = await fetchMetaPaginated(`https://graph.facebook.com/v21.0/${encAct}/ads?effective_status=${adStatuses}&fields=${adFieldsNoThumb}&limit=50&access_token=${encMaster}`, 4);
       if (isTokenExpiredError(fbAds)) { out.tokenExpired = true; return out; }
       if (fbAds && !fbAds.error) allAdsJ = fbAds;
     }
 
     if (!adAccJ.error || !insTodayJ.error || !campJ.error || !badAdsJ.error) {
-      const currency = (!adAccJ.error && adAccJ.currency) ? String(adAccJ.currency) : 'EGP';
+      const prevGood = (rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? rawAcc.fb_ads_report : {};
+      const sectionErrors = [];
+      const adAccOk = Boolean(adAccJ && !adAccJ.error);
+      const insTodayOk = Boolean(insTodayJ && !insTodayJ.error);
+      const ins7dOk = Boolean(ins7dJ && !ins7dJ.error);
+      const insMonthOk = Boolean(insMonthJ && !insMonthJ.error);
+      const campOk = Boolean(campJ && !campJ.error);
+      const badAdsOk = Boolean(badAdsJ && !badAdsJ.error);
+      const allAdsOk = Boolean(allAdsJ && !allAdsJ.error);
+      const dailyOk = Boolean(ins14dDailyJ && !ins14dDailyJ.error);
+      const campInsTodayOk = Boolean(campTodayInsJ && !campTodayInsJ.error);
+      const campIns7dOk = Boolean(camp7dInsJ && !camp7dInsJ.error);
+      const campInsMonthOk = Boolean(campMonthInsJ && !campMonthInsJ.error);
+      if (!adAccOk) sectionErrors.push('ad_account');
+      if (!insTodayOk) sectionErrors.push('insights_today');
+      if (!ins7dOk) sectionErrors.push('insights_7d');
+      if (!insMonthOk) sectionErrors.push('insights_month');
+      if (!campOk) sectionErrors.push('campaigns');
+      if (!badAdsOk) sectionErrors.push('bad_ads');
+      if (!allAdsOk) sectionErrors.push('all_ads');
+      if (!dailyOk) sectionErrors.push('daily_15d');
+      if (!campInsTodayOk) sectionErrors.push('camp_ins_today');
+      if (!campIns7dOk) sectionErrors.push('camp_ins_7d');
+      if (!campInsMonthOk) sectionErrors.push('camp_ins_month');
+      const anyPagPartial = [
+        ['campaigns', campJ], ['bad_ads', badAdsJ], ['all_ads', allAdsJ],
+        ['camp_ins_today', campTodayInsJ], ['camp_ins_7d', camp7dInsJ], ['camp_ins_month', campMonthInsJ]
+      ];
+      anyPagPartial.forEach(([k, r]) => {
+        if (r && (r.partialError || r.truncated) && !sectionErrors.includes(`${k}_truncated`)) sectionErrors.push(`${k}_truncated`);
+      });
+      const paginationTruncated = anyPagPartial.some(([, r]) => Boolean(r && (r.truncated || r.partialError)));
+      const syncStatus = (sectionErrors.length || paginationTruncated) ? 'partial' : 'complete';
+      const isTrunc = (r) => Boolean(r && (r.truncated || r.partialError));
+      const campComplete = campOk && !isTrunc(campJ);
+      const badAdsComplete = badAdsOk && !isTrunc(badAdsJ);
+      const allAdsComplete = allAdsOk && !isTrunc(allAdsJ);
+      const campInsTodayComplete = campInsTodayOk && !isTrunc(campTodayInsJ);
+      const campIns7dComplete = campIns7dOk && !isTrunc(camp7dInsJ);
+      const campInsMonthComplete = campInsMonthOk && !isTrunc(campMonthInsJ);
+      const campaignsComplete = campComplete && campInsTodayComplete && campIns7dComplete && campInsMonthComplete && allAdsComplete;
+      const alertsComplete = adAccOk && campComplete && badAdsComplete && campInsTodayComplete && campIns7dComplete;
+      const prevCampById = {};
+      (Array.isArray(prevGood.campaigns) ? prevGood.campaigns : []).forEach((pc) => { if (pc && pc.id) prevCampById[String(pc.id)] = pc; });
+
+      const currency = (adAccOk && adAccJ.currency) ? sanitizeCurrency(adAccJ.currency) : sanitizeCurrency(prevGood.currency || 'EGP');
       const div = ZERO_DEC_CURRENCIES[currency] ? 1 : 100;
-      const statusCode = (!adAccJ.error && adAccJ.account_status) ? Number(adAccJ.account_status) : 1;
-      const accountStatusAr = mapAdAccountStatus(statusCode);
-      const disableReasonAr = (!adAccJ.error && adAccJ.disable_reason) ? mapDisableReason(Number(adAccJ.disable_reason)) : '';
-      const metaBalance = (!adAccJ.error && adAccJ.balance) ? Math.round((Number(adAccJ.balance) / div) * 100) / 100 : 0;
-      const amountSpent = (!adAccJ.error && adAccJ.amount_spent) ? Math.round((Number(adAccJ.amount_spent) / div) * 100) / 100 : 0;
-      const spendCap = (!adAccJ.error && adAccJ.spend_cap) ? Math.round((Number(adAccJ.spend_cap) / div) * 100) / 100 : 0;
-      const spendCapLeft = spendCap > 0 ? Math.max(0, Math.round((spendCap - amountSpent) * 100) / 100) : null;
-      const isPrepayAccount = (!adAccJ.error && (adAccJ.is_prepay_account === true || adAccJ.is_prepay_account === false)) ? adAccJ.is_prepay_account : null;
-      const fundsInfo = (!adAccJ.error && adAccJ.funding_source_details)
+      const statusCode = (adAccOk && adAccJ.account_status) ? Number(adAccJ.account_status) : (Number(prevGood.accountStatusCode) || 1);
+      const accountStatusAr = adAccOk ? mapAdAccountStatus(statusCode) : (prevGood.accountStatusAr || mapAdAccountStatus(statusCode));
+      const disableReasonAr = adAccOk ? (adAccJ.disable_reason ? mapDisableReason(Number(adAccJ.disable_reason)) : '') : (prevGood.disableReasonAr || '');
+      const metaBalance = adAccOk ? (adAccJ.balance ? Math.round((Number(adAccJ.balance) / div) * 100) / 100 : 0) : (Number(prevGood.metaBalance) || 0);
+      const amountSpent = adAccOk ? (adAccJ.amount_spent ? Math.round((Number(adAccJ.amount_spent) / div) * 100) / 100 : 0) : (Number(prevGood.amountSpent) || 0);
+      const spendCap = adAccOk ? (adAccJ.spend_cap ? Math.round((Number(adAccJ.spend_cap) / div) * 100) / 100 : 0) : (Number(prevGood.spendCap) || 0);
+      const spendCapLeft = adAccOk ? (spendCap > 0 ? Math.max(0, Math.round((spendCap - amountSpent) * 100) / 100) : null) : (prevGood.spendCapLeft !== undefined ? prevGood.spendCapLeft : null);
+      const isPrepayAccount = adAccOk ? ((adAccJ.is_prepay_account === true || adAccJ.is_prepay_account === false) ? adAccJ.is_prepay_account : null) : (prevGood.isPrepayAccount !== undefined ? prevGood.isPrepayAccount : null);
+      const fundsInfo = (adAccOk && adAccJ.funding_source_details)
         ? parseFundingSourceFunds(adAccJ.funding_source_details, Boolean(isPrepayAccount), currency)
-        : { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false };
+        : (adAccOk ? { fundsBalance: null, fundingDisplayString: '', fundingType: 0, hasBalanceKeyword: false } : { fundsBalance: (prevGood.fundsBalance !== undefined ? prevGood.fundsBalance : null), fundingDisplayString: prevGood.fundingDisplayString || '', fundingType: prevGood.fundingType || 0, hasBalanceKeyword: Boolean(prevGood.hasRealFunds) });
       const fundsBalance = fundsInfo.fundsBalance;
 
-      const pToday = parseAccountSummaryInsight((!insTodayJ.error && insTodayJ.data && insTodayJ.data[0]) ? insTodayJ.data[0] : null);
-      const p7d = parseAccountSummaryInsight((!ins7dJ.error && ins7dJ.data && ins7dJ.data[0]) ? ins7dJ.data[0] : null);
-      const pMonth = parseAccountSummaryInsight((!insMonthJ.error && insMonthJ.data && insMonthJ.data[0]) ? insMonthJ.data[0] : null);
+      const pToday = insTodayOk ? parseAccountSummaryInsight((insTodayJ.data && insTodayJ.data[0]) ? insTodayJ.data[0] : null) : ((prevGood.periods && prevGood.periods.today) || parseAccountSummaryInsight(null));
+      const p7d = ins7dOk ? parseAccountSummaryInsight((ins7dJ.data && ins7dJ.data[0]) ? ins7dJ.data[0] : null) : ((prevGood.periods && prevGood.periods.last7d) || parseAccountSummaryInsight(null));
+      const pMonth = insMonthOk ? parseAccountSummaryInsight((insMonthJ.data && insMonthJ.data[0]) ? insMonthJ.data[0] : null) : ((prevGood.periods && prevGood.periods.thisMonth) || parseAccountSummaryInsight(null));
 
       const rawDaily = (!ins14dDailyJ.error && Array.isArray(ins14dDailyJ.data)) ? ins14dDailyJ.data.map((r) => ({
         date: String(r.date_start || '').slice(0, 10),
@@ -767,8 +1268,8 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
 
       const yestDate = addDaysStr(cairo.date, -1);
       const pastRows = rawDaily.filter((r) => r.date < cairo.date);
-      const yestRow = pastRows.find((r) => r.date === yestDate) || (pastRows.length ? pastRows[pastRows.length - 1] : null);
-      const prev7Rows = pastRows.length > 7 ? pastRows.slice(0, pastRows.length - 7) : [];
+      const yestRow = pastRows.find((r) => r.date === yestDate) || null;
+      const prev7Rows = pastRows.length >= 14 ? pastRows.slice(-14, -7) : (pastRows.length > 7 ? pastRows.slice(0, pastRows.length - 7) : []);
       let prev7d = null;
       if (prev7Rows.length) {
         const pSp = Math.round(prev7Rows.reduce((accSum, x) => accSum + x.spend, 0) * 100) / 100;
@@ -776,7 +1277,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         const pCtr = Math.round((prev7Rows.reduce((accSum, x) => accSum + x.ctr, 0) / prev7Rows.length) * 100) / 100;
         prev7d = { spend: pSp, reach: pRe, ctr: pCtr };
       }
-      const comparison = (yestRow || prev7d) ? { yesterday: yestRow, prev7d } : null;
+      const comparison = dailyOk ? ((yestRow || prev7d) ? { yesterday: yestRow, prev7d } : null) : (prevGood.comparison || null);
       const dailySeries = pastRows.slice(-6).map((r) => ({ date: r.date, spend: r.spend, reach: r.reach, ctr: r.ctr }));
       dailySeries.push({ date: cairo.date, spend: pToday.spend, reach: pToday.reach, ctr: pToday.ctr });
 
@@ -820,9 +1321,10 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           const cTodayRow = (campTodayInsJ && !campTodayInsJ.error && Array.isArray(campTodayInsJ.data)) ? campTodayInsJ.data.find((r) => String(r.campaign_id) === String(c.id)) : null;
           const c7dRow = (camp7dInsJ && !camp7dInsJ.error && Array.isArray(camp7dInsJ.data)) ? camp7dInsJ.data.find((r) => String(r.campaign_id) === String(c.id)) : null;
           const cMonthRow = (campMonthInsJ && !campMonthInsJ.error && Array.isArray(campMonthInsJ.data)) ? campMonthInsJ.data.find((r) => String(r.campaign_id) === String(c.id)) : null;
-          const cToday = parseCampaignInsight(cTodayRow, goalSpec);
-          const c7d = parseCampaignInsight(c7dRow, goalSpec);
-          const cMonth = parseCampaignInsight(cMonthRow, goalSpec);
+          const prevC = prevCampById[String(c.id)] || null;
+          const cToday = (campInsTodayComplete || cTodayRow) ? parseCampaignInsight(cTodayRow, goalSpec) : ((prevC && prevC.today) || parseCampaignInsight(null, goalSpec));
+          const c7d = (campIns7dComplete || c7dRow) ? parseCampaignInsight(c7dRow, goalSpec) : ((prevC && prevC.last7d) || parseCampaignInsight(null, goalSpec));
+          const cMonth = (campInsMonthComplete || cMonthRow) ? parseCampaignInsight(cMonthRow, goalSpec) : ((prevC && prevC.thisMonth) || parseCampaignInsight(null, goalSpec));
 
           if (isPaused && cMonth.spend <= 0 && c7d.spend <= 0 && cToday.spend <= 0) return;
           if (isPaused) pausedSpentCount++;
@@ -860,7 +1362,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           if (!isPaused) adsets.forEach((as) => { if (as.effective_status === 'ACTIVE' && as.end_time) { const t = Date.parse(as.end_time); if (!Number.isNaN(t) && t > nowMs && (minEndMs === null || t < minEndMs)) minEndMs = t; } });
           const hoursLeft = minEndMs !== null ? Math.max(1, Math.round((minEndMs - nowMs) / 3600000)) : null;
           const endingSoon = Boolean(eff === 'ACTIVE' && hoursLeft !== null && hoursLeft <= 24);
-          const endDate = minEndMs !== null ? new Date(minEndMs).toISOString().slice(0, 10) : '';
+          const endDate = minEndMs !== null ? isoToCairoDate(new Date(minEndMs).toISOString()) : '';
 
           const startMs = c.start_time ? Date.parse(c.start_time) : 0;
           const alreadyStarted = !startMs || Number.isNaN(startMs) || startMs <= nowMs - 3600000;
@@ -877,13 +1379,16 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           const accountBlockedFromDelivery = Boolean(
             statusCode !== 1 ||
             (spendCapLeft !== null && spendCapLeft <= 0) ||
-            (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= 20)
+            (typeof fundsBalance === 'number' && !Number.isNaN(fundsBalance) && fundsBalance <= getFundsEmptyThreshold(currency))
           );
-          const silentStop = Boolean(!accountBlockedFromDelivery && !inRechargeGrace && cairo.hour >= 11 && eff === 'ACTIVE' && alreadyStarted && hasActiveAdSet && cToday.spend === 0);
-          const zeroResultsBurn = Boolean(eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
-          const fatigueFreq = Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0);
-          const adFatigue = Boolean(eff === 'ACTIVE' && fatigueFreq >= 3.5);
-          const cprSpikePct = (eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= 20 && cToday.results >= 1 && c7d.results >= 3 && c7d.cpr > 0)
+          const freshTodayMetrics = Boolean(campInsTodayOk && !(campTodayInsJ && (campTodayInsJ.truncated || campTodayInsJ.partialError)));
+          const fresh7dMetrics = Boolean(campIns7dOk && !(camp7dInsJ && (camp7dInsJ.truncated || camp7dInsJ.partialError)));
+          const silentStop = Boolean(freshTodayMetrics && adAccOk && !accountBlockedFromDelivery && !inRechargeGrace && cairo.hour >= 11 && eff === 'ACTIVE' && alreadyStarted && hasActiveAdSet && cToday.spend === 0);
+          const zeroResultsBurn = Boolean(freshTodayMetrics && eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= burnThreshold && cToday.results === 0);
+          const fatigueFreq = (freshTodayMetrics && fresh7dMetrics)
+            ? Math.max(Number(c7d.frequency) || 0, Number(cToday.frequency) || 0) : 0;
+          const adFatigue = Boolean(freshTodayMetrics && fresh7dMetrics && eff === 'ACTIVE' && fatigueFreq >= 3.5);
+          const cprSpikePct = (freshTodayMetrics && fresh7dMetrics && eff === 'ACTIVE' && !cToday.isAwareness && cToday.spend >= 20 && cToday.results >= 1 && c7d.results >= 3 && c7d.cpr > 0)
             ? Math.round(((cToday.cpr - c7d.cpr) / c7d.cpr) * 100) : 0;
           const cprSpike = Boolean(cprSpikePct >= 30);
 
@@ -966,7 +1471,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         }
       }
       if (hasRealFunds) {
-        if (fundsBalance <= 20) {
+        if (fundsBalance <= getFundsEmptyThreshold(currency)) {
           alerts.push({ level:'danger', code:'funds_low', title:'🚨 رصيد Funds خلص!', detail:`${Number(fundsBalance).toLocaleString()} ${currency}`, text:`🚨 رصيد Funds في ميتا خلص (${Number(fundsBalance).toLocaleString()} ${currency})` });
           out.emergencies.push({ key: `${rawAcc.id}:funds_zero`, text: `${name}: رصيد Funds خلص (${Number(fundsBalance).toLocaleString()} ${currency})` });
         } else if (totalDailyBudget > 0 && fundsBalance <= totalDailyBudget * 2) {
@@ -978,11 +1483,12 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         }
       }
 
-      patch.fb_ad_spend_today = pToday.spend;
-      patch.fb_active_campaigns = activeCount;
-      patch.fb_daily_budget = totalDailyBudget;
-      patch.fb_ad_issues_count = alerts.length;
-      patch.fb_ad_issues_text = alerts.slice(0, 3).map((x) => x.text).join(' • ');
+      const finalAlerts = mergeAlertsPreservingPrev(prevGood.alerts, alerts, alertsComplete);
+      patch.fb_ad_spend_today = insTodayOk ? pToday.spend : (Number(rawAcc.fb_ad_spend_today) || 0);
+      patch.fb_active_campaigns = campComplete ? activeCount : (Number(rawAcc.fb_active_campaigns) || 0);
+      patch.fb_daily_budget = campComplete ? totalDailyBudget : (Number(rawAcc.fb_daily_budget) || 0);
+      patch.fb_ad_issues_count = finalAlerts.length;
+      patch.fb_ad_issues_text = finalAlerts.slice(0, 3).map((x) => x.text).join(' • ');
       const prevRep = (rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? rawAcc.fb_ads_report : {};
       const nextMeta = (prevRep._meta && typeof prevRep._meta === 'object') ? { ...prevRep._meta } : {};
       const nextLogs = Array.isArray(nextMeta.activityLog) ? nextMeta.activityLog.slice(0, 44) : [];
@@ -999,7 +1505,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           nextMeta.lastRechargedAtMs = Date.now();
         }
       }
-      if (Array.isArray(prevRep.campaigns) && prevRep.campaigns.length > 0 && Array.isArray(campaigns)) {
+      if (campaignsComplete && Array.isArray(prevRep.campaigns) && prevRep.campaigns.length > 0 && Array.isArray(campaigns)) {
         const prevCampMap = {};
         prevRep.campaigns.forEach((pc) => { if (pc && pc.id) prevCampMap[String(pc.id)] = pc; });
         const curCampMap = {};
@@ -1025,19 +1531,32 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
         });
       }
       nextMeta.activityLog = nextLogs.slice(0, 50);
+      const finalCampaigns = campaignsComplete ? campaigns
+        : (Array.isArray(prevGood.campaigns) && prevGood.campaigns.length ? prevGood.campaigns : campaigns);
+      const finalDailySeries = (ins14dDailyJ && !ins14dDailyJ.error) ? dailySeries : (Array.isArray(prevGood.dailySeries) ? prevGood.dailySeries : dailySeries);
       patch.fb_ads_report = {
         currency, accountStatusCode: statusCode, accountStatusAr, disableReasonAr,
         metaBalance, amountSpent, spendCap, spendCapLeft, isPrepayAccount,
-        fundsBalance, fundingDisplayString: fundsInfo.fundingDisplayString, fundingType: fundsInfo.fundingType,
-        totalDailyBudget, totalLifetimeBudget, pausedSpentCount,
+        fundsBalance, hasRealFunds, fundingDisplayString: fundsInfo.fundingDisplayString, fundingType: fundsInfo.fundingType,
+        totalDailyBudget: campComplete ? totalDailyBudget : (Number(prevGood.totalDailyBudget) || 0),
+        totalLifetimeBudget: campComplete ? totalLifetimeBudget : (Number(prevGood.totalLifetimeBudget) || 0),
+        pausedSpentCount: (campComplete && campInsMonthComplete) ? pausedSpentCount : (Number(prevGood.pausedSpentCount) || 0),
         periods: { today: pToday, last7d: p7d, thisMonth: pMonth },
-        comparison, dailySeries,
-        campaigns, alerts, syncedAt: `${cairo.date} ${cairo.time}`,
+        comparison, dailySeries: finalDailySeries,
+        campaigns: finalCampaigns, alerts: finalAlerts, syncStatus, sectionErrors, paginationTruncated, syncedAt: `${cairo.date} ${cairo.time}`,
         _meta: (() => {
           const ymNow = String(cairo.date || '').slice(0, 7);
-          if (ymNow && pMonth) {
-            const snaps = Array.isArray(nextMeta.monthlySnapshots) ? nextMeta.monthlySnapshots.filter((x) => x && x.ym !== ymNow) : [];
-            const monthRes = campaigns.reduce((sumR, cc) => sumR + Number((cc.thisMonth && cc.thisMonth.results) || 0), 0);
+          const canWriteFullSnap = Boolean(insMonthOk && campComplete && campInsMonthComplete);
+          const existingSnaps = Array.isArray(nextMeta.monthlySnapshots) ? nextMeta.monthlySnapshots : [];
+          const prevCurSnap = existingSnaps.find((x) => x && x.ym === ymNow);
+          const snapMonthRes = finalCampaigns.reduce((sumR, cc) => sumR + Number((cc.thisMonth && cc.thisMonth.results) || 0), 0);
+          const canWritePartialSnap = Boolean(insMonthOk && (!prevCurSnap
+            || (prevCurSnap.partial
+              && Number(pMonth.spend || 0) >= Number(prevCurSnap.spend || 0)
+              && snapMonthRes >= Number(prevCurSnap.results || 0))));
+          if (ymNow && pMonth && (canWriteFullSnap || canWritePartialSnap)) {
+            const snaps = existingSnaps.filter((x) => x && x.ym !== ymNow);
+            const monthRes = snapMonthRes;
             const salesArr = Array.isArray(nextMeta.salesLog) ? nextMeta.salesLog.filter((sl) => String(sl.date || '').startsWith(ymNow)) : [];
             const mSales = Math.round(salesArr.reduce((sumS, sl) => sumS + (Number(sl.amount) || 0), 0) * 100) / 100;
             const mSpend = Number(pMonth.spend || 0);
@@ -1048,6 +1567,7 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
               sales: mSales, roas: (mSpend > 0 && mSales > 0) ? Math.round((mSales / mSpend) * 100) / 100 : 0,
               fbFollowers: Number(patch.fb_followers || rawAcc.fb_followers || 0),
               igFollowers: Number(patch.ig_followers || rawAcc.ig_followers || 0),
+              partial: !canWriteFullSnap,
               updatedAt: cairo.date
             });
             snaps.sort((x, y) => String(y.ym).localeCompare(String(x.ym)));
@@ -1060,18 +1580,40 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
     }
   }
 
+  if (out._materialMetaDirty) {
+    const targetRep = patch.fb_ads_report || ((rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? { ...rawAcc.fb_ads_report } : {});
+    const targetM = (targetRep._meta && typeof targetRep._meta === 'object') ? { ...targetRep._meta } : {};
+    targetM.seenPostIds = out._mergedSeenPostIds || [];
+    if (out._nextMaterialWatermarkMs) targetM.materialWatermarkMs = out._nextMaterialWatermarkMs;
+    targetM.pendingMaterialPostIds = out._pendingMaterialPostIds || [];
+    targetM.pendingMaterialDeduction = (out._pendingMaterialPostIds || []).length;
+    if (out._materialBaselineAtMs) targetM.materialBaselineAtMs = out._materialBaselineAtMs;
+    targetRep._meta = targetM;
+    patch.fb_ads_report = targetRep;
+  }
+  if (patch.fb_ads_report) {
+    try {
+      const freshRows = await sbReq(`/rest/v1/accounts?id=eq.${encodeURIComponent(rawAcc.id)}&select=fb_ads_report`);
+      const dbMeta = (Array.isArray(freshRows) && freshRows[0] && freshRows[0].fb_ads_report && freshRows[0].fb_ads_report._meta && typeof freshRows[0].fb_ads_report._meta === 'object')
+        ? freshRows[0].fb_ads_report._meta : null;
+      if (dbMeta) patch.fb_ads_report._meta = mergeFbAdsMeta(dbMeta, patch.fb_ads_report._meta || {});
+    } catch (_) {}
+  }
+
+  if (Object.keys(patch).length > 0) {
+    await updateAccountRow(rawAcc.id, patch);
+  }
+
   const pubTodayNow = Boolean(patch.last_publish && patch.last_publish === cairo.date);
   const storyLiveNow = Boolean((patch.fb_live_stories_count && patch.fb_live_stories_count > 0) || (patch.ig_live_stories_count && patch.ig_live_stories_count > 0));
   if ((pubTodayNow || storyLiveNow) && rawAcc.user_id && name) {
     try {
-      const openTasks = await sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(rawAcc.user_id)}&account_name=eq.${encodeURIComponent(name)}&is_archived=eq.false&status=neq.${encodeURIComponent('تم')}&select=id,type,other_type,details,task_date`);
-      const pubRe = /(نشر|بوست|محتوى|ريل|فيديو|post|reel)/i;
-      const stRe = /(ستوري|قصص|story|stories)/i;
+      const yestStr = addDaysStr(cairo.date, -1);
+      const openTasks = await sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(rawAcc.user_id)}&account_name=eq.${encodeURIComponent(name)}&is_archived=eq.false&status=neq.${encodeURIComponent('تم')}&select=id,type,task_date`);
       const matchedIds = (Array.isArray(openTasks) ? openTasks : []).filter((t) => {
         const tdStr = t.task_date ? String(t.task_date).slice(0, 10) : '';
-        if (tdStr && tdStr > cairo.date) return false;
-        const hay = `${t.type || ''} ${t.other_type || ''} ${t.details || ''}`;
-        return (pubTodayNow && pubRe.test(hay)) || (storyLiveNow && stRe.test(hay));
+        if (!tdStr || tdStr > cairo.date || tdStr < yestStr) return false;
+        return (pubTodayNow && t.type === 'نشر بوست') || (storyLiveNow && t.type === 'ستوريهات');
       }).map((t) => t.id);
       if (matchedIds.length) {
         const inClause = matchedIds.map((x) => encodeURIComponent(String(x))).join(',');
@@ -1080,19 +1622,8 @@ async function syncOneAccount(rawAcc, pageTokens, masterToken, cairo, burnThresh
           headers: { Prefer: 'return=minimal' },
           body: { status: 'تم' }
         });
-        const repObj = patch.fb_ads_report || ((rawAcc.fb_ads_report && typeof rawAcc.fb_ads_report === 'object') ? { ...rawAcc.fb_ads_report } : {});
-        const mObj = (repObj._meta && typeof repObj._meta === 'object') ? { ...repObj._meta } : {};
-        const lArr = Array.isArray(mObj.activityLog) ? mObj.activityLog.slice(0, 48) : [];
-        lArr.unshift({ date: cairo.date, time: cairo.time, type: 'auto_task', text: `إغلاق تلقائي لـ ${matchedIds.length} مهمة بعد رصد التنفيذ في المزامنة` });
-        mObj.activityLog = lArr;
-        repObj._meta = mObj;
-        patch.fb_ads_report = repObj;
       }
     } catch (e) {}
-  }
-
-  if (Object.keys(patch).length > 0) {
-    await updateAccountRow(rawAcc.id, patch);
   }
   return out;
 }
@@ -1104,13 +1635,14 @@ async function sendPushToUser(userId, payload) {
   try {
     subs = await sbReq(`/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=*`);
   } catch (err) {
-    console.warn(`⚠️ push_subscriptions query failed for ${userId}:`, err.message);
+    console.warn(`⚠️ push_subscriptions query failed for ${shortUid(userId)}:`, maskIdsInText(err.message));
     return { sent: 0, skipped: 'table_error' };
   }
   if (!Array.isArray(subs) || !subs.length) return { sent: 0, skipped: 'no_subs' };
 
   let sent = 0;
   for (const s of subs) {
+    if (!s || !s.endpoint || !s.p256dh || !s.auth || !isAllowedPushEndpoint(s.endpoint)) continue;
     const subscription = {
       endpoint: s.endpoint,
       keys: { p256dh: s.p256dh, auth: s.auth }
@@ -1126,10 +1658,10 @@ async function sendPushToUser(userId, payload) {
             method: 'DELETE',
             headers: { Prefer: 'return=minimal' }
           });
-          console.log(`🧹 Cleaned expired push subscription ${s.id} (${status})`);
+          console.log(`🧹 Cleaned expired push subscription ${shortUid(s.id)} (${status})`);
         } catch (_) {}
       } else {
-        console.warn(`⚠️ Push send error (${status || 'net'}) for user ${userId}:`, err.message);
+        console.warn(`⚠️ Push send error (${status || 'net'}) for user ${shortUid(userId)}:`, maskIdsInText(err.message));
       }
     }
   }
@@ -1138,7 +1670,7 @@ async function sendPushToUser(userId, payload) {
 
 // ====== Digest Calculation (Matches App Logic 100%) ======
 function buildDigestForUser(accountsRaw, tasksRaw, sideTasksRaw, settings, cairoDate) {
-  const accounts = (accountsRaw || []).map((raw) => {
+  const accounts = (accountsRaw || []).filter((raw) => !(raw && raw.fb_ads_report && raw.fb_ads_report._meta && raw.fb_ads_report._meta.isPaused)).map((raw) => {
     const rate = parseFloat(raw.rate_days) || 0;
     const lastPub = raw.last_publish ? String(raw.last_publish).slice(0, 10) : '';
     const nextPub = (lastPub && rate > 0) ? addDaysStr(lastPub, rate) : '';
@@ -1196,19 +1728,20 @@ function buildDigestForUser(accountsRaw, tasksRaw, sideTasksRaw, settings, cairo
       if (a.alerts.length) a.alerts.slice(0, 2).forEach((al) => reasons.push(al.title || al.text));
       else if (a.adIssuesText) reasons.push(a.adIssuesText);
       const cur = a.rep.currency || 'EGP';
-      if (a.rep.fundsBalance !== null && a.rep.fundsBalance !== undefined && Number.isFinite(Number(a.rep.fundsBalance))) {
+      const hasFundsMeta = a.rep.fundsBalance !== null && a.rep.fundsBalance !== undefined && Number.isFinite(Number(a.rep.fundsBalance));
+      if (hasFundsMeta) {
         const fv = Number(a.rep.fundsBalance);
         const dailyRef = Number(a.rep.totalDailyBudget || 0) > 0 ? Number(a.rep.totalDailyBudget) : a.dailySpend;
-        if (fv <= 0 || (dailyRef > 0 && fv <= dailyRef * 2)) {
+        if (fv <= getFundsEmptyThreshold(cur) || (dailyRef > 0 && fv <= dailyRef * 2)) {
           const alreadyMentioned = reasons.some((r) => String(r).includes('Funds'));
           if (!alreadyMentioned) reasons.push(`💰 رصيد Funds: ${fv.toLocaleString()} ${cur}`);
         }
-      }
-      if (a.dailySpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2) {
+      } else if (a.dailySpend > 0 && a.adDaysLeft !== null && a.adDaysLeft <= 2) {
         reasons.push(a.adDaysLeft <= 0 ? `💳 رصيد العميل خلص (0 ج.م)` : `💳 رصيد العميل يكفي ${a.adDaysLeft} يوم (${a.currentBal.toLocaleString()} ج.م)`);
       }
       if (reasons.length) {
-        adIssues.push({ name: a.name, detail: reasons.join(' • '), urgent: a.alerts.some((x) => x.level === 'danger') || (a.dailySpend > 0 && a.adDaysLeft <= 0) });
+        const isBalUrgent = hasFundsMeta ? (Number(a.rep.fundsBalance) <= getFundsEmptyThreshold(cur)) : (a.dailySpend > 0 && a.adDaysLeft <= 0);
+        adIssues.push({ name: a.name, detail: reasons.join(' • '), urgent: a.alerts.some((x) => x.level === 'danger') || isBalUrgent });
       }
     }
 
@@ -1375,7 +1908,7 @@ function buildMorningEmailContent(d) {
         </td></tr>` : ''}
 
         <tr><td style="padding:12px 20px; background-color:#e2e8f0; font-size:11px; color:#475569; text-align:center;">
-          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.0 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
+          رسالة تلقائية الساعة 9:00 صباحاً (بتوقيت القاهرة) من نظام مدير السوشيال ميديا V14.2.2 — يمكنك إيقافها أو تغيير الإيميل من «⚙️ الإعدادات» داخل التطبيق.
         </td></tr>
       </table>
     </td></tr>
@@ -1437,7 +1970,9 @@ async function sendBrevoEmail(toEmail, subject, htmlContent, textContent, attach
   });
   const txt = await res.text();
   if (!res.ok) {
-    throw new Error(`Brevo error (${res.status}): ${txt.slice(0, 220)}`);
+    const err = new Error(`Brevo error (${res.status}): ${txt.slice(0, 220)}`);
+    err.brevoHttpStatus = res.status; // Brevo answered: message was NOT accepted
+    throw err;
   }
   return { ok: true };
 }
@@ -1498,10 +2033,10 @@ function wasSyncedRecently(lastSyncStr, cairo) {
 // ====== Main Entrypoint ======
 async function main() {
   const cairo = getCairoNow();
-  console.log(`⚡ SMM V14.0 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
+  console.log(`⚡ SMM V14.2.2 Runner | MODE=${MODE} | Cairo=${cairo.date} ${cairo.time} (hour=${cairo.hour}) | FORCE_MORNING=${FORCE_MORNING}`);
 
-  if (MODE === 'morning' && !FORCE_MORNING && cairo.hour !== 9) {
-    console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour}, not 9 AM (DST/Standard guard).`);
+  if (MODE === 'morning' && !isMorningWindowEligible(MODE, cairo.hour, FORCE_MORNING)) {
+    console.log(`⏭️ Skipping morning run because Cairo hour is ${cairo.hour} (outside 9..13 recovery window).`);
     return;
   }
 
@@ -1511,30 +2046,115 @@ async function main() {
     return;
   }
 
-  const authUsersMap = MODE === 'morning' ? await fetchAuthUsersMap() : {};
+  const dayOfMonthGlobal = Number(String(cairo.date || '').slice(8, 10)) || 1;
+  const needAuthEmails = isMorningWindowEligible(MODE, cairo.hour, FORCE_MORNING) || dayOfMonthGlobal <= 3;
+  const authUsersMap = needAuthEmails ? await fetchAuthUsersMap() : {};
 
   for (const u of allSettings) {
     const uid = u.user_id;
     try {
+      let hourlySyncedThisRun = false;
+      let hourlyTokenExpired = false;
       if (MODE === 'hourly') {
         const res = await syncUserAccounts(u, cairo);
-        if (res.skipped) continue;
+        if (!res.skipped) {
+          hourlySyncedThisRun = true;
+          hourlyTokenExpired = Boolean(res.tokenExpired);
 
         const prevAlertStore = (u.last_emergency_alerts && typeof u.last_emergency_alerts === 'object') ? u.last_emergency_alerts : {};
         const alertMeta = (prevAlertStore._meta && typeof prevAlertStore._meta === 'object') ? { ...prevAlertStore._meta } : {};
         const sentToday = Array.isArray(prevAlertStore[cairo.date]) ? prevAlertStore[cairo.date].slice() : [];
         const sentSet = new Set(sentToday);
         let alertsDirty = false;
+        const alertMetaDirtyKeys = new Set();
+        const markAlertMetaDirty = (k) => { alertMetaDirtyKeys.add(k); alertsDirty = true; };
+        const refreshAlertStateFromDb = async () => {
+          const curRow = await sbReq(`/rest/v1/user_settings?user_id=eq.${encodeURIComponent(uid)}&select=last_emergency_alerts`);
+          const store = (Array.isArray(curRow) && curRow[0] && curRow[0].last_emergency_alerts && typeof curRow[0].last_emergency_alerts === 'object')
+            ? curRow[0].last_emergency_alerts : null;
+          if (store) {
+            (Array.isArray(store[cairo.date]) ? store[cairo.date] : []).forEach((k) => {
+              if (!sentSet.has(k)) { sentSet.add(k); sentToday.push(k); }
+            });
+            const dbMeta = (store._meta && typeof store._meta === 'object') ? store._meta : {};
+            Object.keys(dbMeta).forEach((k) => {
+              if (!alertMetaDirtyKeys.has(k)) alertMeta[k] = dbMeta[k];
+            });
+          }
+          return store;
+        };
         const saveAlertsStore = async () => {
-          const payload = { [cairo.date]: sentToday };
-          if (Object.keys(alertMeta).length) payload._meta = alertMeta;
+          // Re-read and merge (all date keys + _meta) so concurrent runs /
+          // frontend writes are not wiped. Throws on failure: callers that
+          // claim before sending must not send if the claim was not saved.
+          let latestObj = {};
+          const curRow = await sbReq(`/rest/v1/user_settings?user_id=eq.${encodeURIComponent(uid)}&select=last_emergency_alerts`);
+          if (Array.isArray(curRow) && curRow[0] && curRow[0].last_emergency_alerts && typeof curRow[0].last_emergency_alerts === 'object') {
+            latestObj = curRow[0].last_emergency_alerts;
+          }
+          const payload = mergeAlertStores(latestObj,
+            { [cairo.date]: sentToday.slice(), _meta: { ...alertMeta } },
+            alertMetaDirtyKeys, cairo.date);
           await updateUserSettings(uid, { last_emergency_alerts: payload });
+          sentToday.length = 0;
+          (payload[cairo.date] || []).forEach((k) => sentToday.push(k));
+          sentSet.clear();
+          sentToday.forEach((k) => sentSet.add(k));
+          if (payload._meta) Object.assign(alertMeta, payload._meta);
+          alertMetaDirtyKeys.clear();
           alertsDirty = false;
+          return payload;
+        };
+        // Claim-before-send for push alert keys: intent is persisted first, so
+        // a later marker-save failure cannot cause a duplicate push next run
+        // (the claim suppresses re-send). A claim older than 2h with no sent
+        // marker is reclaimable (previous run likely crashed before sending).
+        // Definitive non-send (sent=0) releases the claim for a later retry.
+        const claimAlertKeys = async (keys) => {
+          await refreshAlertStateFromDb();
+          const claims = (alertMeta.alert_claims && typeof alertMeta.alert_claims === 'object') ? alertMeta.alert_claims : {};
+          const todayClaims = (claims[cairo.date] && typeof claims[cairo.date] === 'object') ? claims[cairo.date] : {};
+          const nowMsClaim = Date.now();
+          const toClaim = (keys || []).filter((k) => {
+            if (sentSet.has(k)) return false;
+            const c = todayClaims[k];
+            if (!c || c.state === 'released') return true;
+            if (c.state === 'sent') return false;
+            const atMs = Date.parse(c.at || '');
+            return Number.isNaN(atMs) || (nowMsClaim - atMs) > 2 * 3600000;
+          });
+          if (!toClaim.length) return [];
+          if (!alertMeta.alert_claims) alertMeta.alert_claims = {};
+          if (!alertMeta.alert_claims[cairo.date]) alertMeta.alert_claims[cairo.date] = {};
+          toClaim.forEach((k) => {
+            alertMeta.alert_claims[cairo.date][k] = { state: 'claimed', at: new Date().toISOString() };
+          });
+          markAlertMetaDirty('alert_claims');
+          await saveAlertsStore();
+          return toClaim;
+        };
+        const settleAlertKeys = async (keys, sentOk) => {
+          if (!keys || !keys.length) return;
+          if (!alertMeta.alert_claims) alertMeta.alert_claims = {};
+          if (!alertMeta.alert_claims[cairo.date]) alertMeta.alert_claims[cairo.date] = {};
+          keys.forEach((k) => {
+            alertMeta.alert_claims[cairo.date][k] = { state: sentOk ? 'sent' : 'released', at: new Date().toISOString() };
+            if (sentOk && !sentSet.has(k)) { sentSet.add(k); sentToday.push(k); }
+          });
+          markAlertMetaDirty('alert_claims');
+          try { await saveAlertsStore(); }
+          catch (e) {
+            // Claim already persisted: duplicate is suppressed even though
+            // the sent marker could not be saved.
+            console.warn(`⚠️ Alert marker save failed for user ${shortUid(uid)} (claim kept):`, maskIdsInText(e.message));
+          }
         };
 
         if (res.tokenExpired) {
-          console.warn(`⚠️ User ${uid}: Meta token expired.`);
+          console.warn(`⚠️ User ${shortUid(uid)}: Meta token expired.`);
           if (u.emergency_push_enabled !== false && !sentSet.has('token_expired')) {
+            const claimedKeys = await claimAlertKeys(['token_expired']).catch(() => []);
+            if (claimedKeys.length) {
             const pRes = await sendPushToUser(uid, {
               title: '⚠️ انتهت صلاحية توكن ميتا',
               body: 'المزامنة الساعية وقفت — افتح الإعدادات وجدّد Meta Access Token.',
@@ -1543,15 +2163,12 @@ async function main() {
               url: './?open=settings',
               requireInteraction: true
             });
-            if (pRes.sent > 0) {
-              sentToday.push('token_expired');
-              await saveAlertsStore();
+            await settleAlertKeys(claimedKeys, pRes.sent > 0);
             }
           }
-          continue;
-        }
+        } else {
 
-        console.log(`✅ User ${uid}: synced ${res.synced} accounts (${res.emergencies.length} critical alerts).`);
+        console.log(`✅ User ${shortUid(uid)}: synced ${res.synced} accounts (${res.emergencies.length} critical alerts).`);
 
         if (u.emergency_push_enabled !== false && alertMeta.token_saved_at && !sentSet.has('token_expiry_soon')) {
           const savedMs = Date.parse(`${String(alertMeta.token_saved_at).slice(0, 10)}T00:00:00Z`);
@@ -1560,6 +2177,8 @@ async function main() {
             const ageDays = Math.floor((curMs - savedMs) / 86400000);
             if (ageDays >= 55) {
               const dLeft = Math.max(0, 60 - ageDays);
+              const claimedKeys = await claimAlertKeys(['token_expiry_soon']).catch(() => []);
+              if (claimedKeys.length) {
               const pRes = await sendPushToUser(uid, {
                 title: '⏳ تنبيه تجديد Meta Access Token',
                 body: dLeft > 0 ? `متبقي ${dLeft} يوم تقريباً على انتهاء التوكن — جدّده قبل توقف المزامنة.` : 'مرّ 60 يوم على التوكن — جدّده الآن من الإعدادات.',
@@ -1567,7 +2186,8 @@ async function main() {
                 target: 'settings',
                 url: './?open=settings'
               });
-              if (pRes.sent > 0) { sentToday.push('token_expiry_soon'); sentSet.add('token_expiry_soon'); alertsDirty = true; }
+              await settleAlertKeys(claimedKeys, pRes.sent > 0);
+              }
             }
           }
         }
@@ -1577,7 +2197,11 @@ async function main() {
         const bgAiEnabled = Boolean(bgAiKey && alertMeta.ai_background_enabled !== false);
 
         if (u.emergency_push_enabled !== false && res.emergencies.length) {
-          const fresh = res.emergencies.filter((em) => !sentSet.has(em.key));
+          const claimedKeys = await claimAlertKeys(
+            res.emergencies.filter((em) => !sentSet.has(em.key)).map((em) => em.key)
+          ).catch(() => []);
+          const claimedKeySet = new Set(claimedKeys);
+          const fresh = res.emergencies.filter((em) => claimedKeySet.has(em.key));
           if (fresh.length) {
             let aiTipSuffix = '';
             // Background AI Root-Cause Diagnosis for top critical alert
@@ -1614,10 +2238,9 @@ async function main() {
               url: './?open=ads',
               requireInteraction: true
             });
+            await settleAlertKeys(claimedKeys, pRes.sent > 0);
             if (pRes.sent > 0) {
-              fresh.forEach((em) => { sentToday.push(em.key); sentSet.add(em.key); });
-              alertsDirty = true;
-              console.log(`🔔 Sent emergency push to user ${uid} (${fresh.length} new alerts).`);
+              console.log(`🔔 Sent emergency push to user ${shortUid(uid)} (${fresh.length} new alerts).`);
             }
           }
         }
@@ -1634,8 +2257,8 @@ async function main() {
             const briefTxt = await generateBgExecutiveBrief(digBg, bgAiKey, bgAiModel);
             if (briefTxt) {
               alertMeta.ai_daily_brief = { date: cairo.date, time: cairo.time, text: briefTxt };
-              alertsDirty = true;
-              console.log(`✨ Generated background AI Daily Brief for user ${uid}.`);
+              markAlertMetaDirty('ai_daily_brief');
+              console.log(`✨ Generated background AI Daily Brief for user ${shortUid(uid)}.`);
             }
           } catch (e) {}
         }
@@ -1658,12 +2281,12 @@ async function main() {
                 body: { is_archived: true, archived_at: cairo.date }
               });
               await updateUserSettings(uid, { last_archive_date: `${cairo.date} ${cairo.time}` });
-              console.log(`📦 Auto-archived ${oldIds.length} old completed tasks for user ${uid}.`);
+              console.log(`📦 Auto-archived ${oldIds.length} old completed tasks for user ${shortUid(uid)}.`);
             }
           } catch (e) {}
         }
 
-        // V14.0: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
+        // V14.2.1: Background AI Slow-Decay Hunter at 9 PM Cairo (once per day)
         if (bgAiEnabled && cairo.hour === 21 && (!alertMeta.ai_slow_decay || alertMeta.ai_slow_decay.date !== cairo.date)) {
           try {
             const accsDecay = await sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=id,name,track_ads,fb_ads_report`);
@@ -1685,10 +2308,12 @@ ${JSON.stringify(payload)}
               const decTxt = await callGeminiBackground(decPrompt, bgAiKey, bgAiModel, 380);
               if (decTxt) {
                 alertMeta.ai_slow_decay = { date: cairo.date, time: cairo.time, text: decTxt };
-                alertsDirty = true;
-                console.log(`📉 Generated background AI Slow-Decay report for user ${uid}.`);
+                markAlertMetaDirty('ai_slow_decay');
+                console.log(`📉 Generated background AI Slow-Decay report for user ${shortUid(uid)}.`);
                 if (u.emergency_push_enabled !== false && !sentSet.has('slow_decay_push')) {
                   const firstLn = decTxt.split('\n').find((ln) => ln.trim().length > 4) || decTxt;
+                  const claimedKeys = await claimAlertKeys(['slow_decay_push']).catch(() => []);
+                  if (claimedKeys.length) {
                   const pRes = await sendPushToUser(uid, {
                     title: '📉 صائد التدهور البطيء (AI)',
                     body: firstLn.slice(0, 140),
@@ -1696,47 +2321,124 @@ ${JSON.stringify(payload)}
                     target: 'decay',
                     url: './?open=decay'
                   });
-                  if (pRes.sent > 0) { sentToday.push('slow_decay_push'); sentSet.add('slow_decay_push'); }
+                  await settleAlertKeys(claimedKeys, pRes.sent > 0);
+                  }
                 }
               }
             }
           } catch (e) {}
         }
 
-                // V14.0: Monthly Auto-Backup JSON via Brevo (runs once per month on/after the 1st)
+                // V14.2.1: Monthly Auto-Backup JSON via Brevo (runs once per month on/after the 1st)
         const curYmBackup = String(cairo.date || '').slice(0, 7);
         const dayOfMonth = Number(String(cairo.date || '').slice(8, 10)) || 1;
         if (dayOfMonth <= 3 && curYmBackup && alertMeta.last_auto_backup_ym !== curYmBackup) {
+          let backupClaimed = false;
+          let backupEmailAttempted = false;
           try {
-            const targetEmail = String(u.morning_email_to || authUsersMap[uid] || '').trim();
-            if (targetEmail && BREVO_API_KEY && BREVO_SENDER_EMAIL) {
-              const [bkAccs, bkTasks, bkSide] = await Promise.all([
-                sbReq(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.asc`),
-                sbReq(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&select=*&order=task_date.desc&limit=500`),
-                sbReq(`/rest/v1/side_tasks?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc&limit=200`).catch(() => [])
+            // Backup contains full account data: ONLY a confirmed Auth email
+            // (email_confirmed_at set). morning_email_to is unverified and is
+            // never used for backup.
+            const targetEmail = verifiedAuthEmail(authUsersMap, uid);
+            const authRec = authEmailRecord(authUsersMap, uid);
+            const prevBackupClaim = (alertMeta.backup_claim && typeof alertMeta.backup_claim === 'object') ? alertMeta.backup_claim : null;
+            if (!targetEmail) {
+              if (authRec.email) {
+                console.warn(`⚠️ Auto-backup skipped for user ${shortUid(uid)}: Auth email ${maskEmailForLog(authRec.email)} is not confirmed yet.`);
+              }
+            } else if (prevBackupClaim && prevBackupClaim.ym === curYmBackup && prevBackupClaim.state !== 'released') {
+              console.warn(`⚠️ Auto-backup for user ${shortUid(uid)} already claimed/sent for ${curYmBackup}; skipping to avoid duplicate.`);
+            } else if (BREVO_API_KEY && BREVO_SENDER_EMAIL) {
+              // Claim before fetching/sending: if the sent-marker save fails
+              // after a successful email, the claim prevents a duplicate
+              // full-backup email on the next run.
+              alertMeta.backup_claim = { ym: curYmBackup, state: 'claimed', at: new Date().toISOString() };
+              markAlertMetaDirty('backup_claim');
+              await saveAlertsStore();
+              backupClaimed = true;
+              const [bkAccs, bkTasksActive, bkTasksArch, bkSide] = await Promise.all([
+                sbFetchAllPaginated(`/rest/v1/accounts?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.asc,id.asc`),
+                sbFetchAllPaginated(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.false&select=*&order=task_date.desc,id.asc`),
+                sbFetchAllPaginated(`/rest/v1/tasks?user_id=eq.${encodeURIComponent(uid)}&is_archived=eq.true&select=*&order=archived_at.desc,id.asc`),
+                sbFetchAllPaginated(`/rest/v1/side_tasks?user_id=eq.${encodeURIComponent(uid)}&select=*&order=created_at.desc,id.asc`)
               ]);
-              const backupObj = {
-                version: 'V14.0',
-                exportedAt: `${cairo.date} ${cairo.time}`,
-                accounts: bkAccs || [],
-                tasks: bkTasks || [],
-                sideTasks: bkSide || []
-              };
-              const b64Json = Buffer.from(JSON.stringify(backupObj, null, 2), 'utf8').toString('base64');
-              const bRes = await sendBrevoEmail(
-                targetEmail,
-                `💾 نسخة احتياطية شهرية تلقائية — Social Manager (${curYmBackup})`,
-                `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:18px;background:#0b0c10;color:#f5f5f7;border-radius:14px;"><h2>💾 نسختك الاحتياطية الشهرية جاهزة (${curYmBackup})</h2><p>مرفق ملف JSON الكامل لكل حساباتك (${(bkAccs || []).length} حساب) والمهام وبيانات Brand Brain وسجل المبيعات واللقطات الشهرية.</p></div>`,
-                `النسخة الاحتياطية الشهرية لـ Social Manager (${curYmBackup}) مرفقة كملف JSON.`,
-                [{ name: `social-manager-backup-${curYmBackup}.json`, content: b64Json }]
-              );
-              if (bRes.ok) {
-                alertMeta.last_auto_backup_ym = curYmBackup;
-                alertsDirty = true;
-                console.log(`💾 Sent monthly auto-backup JSON to ${targetEmail} (${curYmBackup}).`);
+              const anyTruncated = Boolean(bkAccs.truncated || bkTasksActive.truncated || bkTasksArch.truncated || bkSide.truncated);
+              if (anyTruncated) {
+                console.warn(`⚠️ Auto-backup truncated for user ${shortUid(uid)} — NOT marking ${curYmBackup} as complete.`);
+                alertMeta.backup_claim = { ym: curYmBackup, state: 'released', at: new Date().toISOString() };
+                markAlertMetaDirty('backup_claim');
+                await saveAlertsStore().catch(() => {});
+                backupClaimed = false;
+              } else {
+                const bodyData = {
+                  accounts: bkAccs.rows,
+                  tasks: bkTasksActive.rows,
+                  archivedTasks: bkTasksArch.rows,
+                  sideTasks: bkSide.rows
+                };
+                const sha256Checksum = crypto.createHash('sha256').update(JSON.stringify(bodyData)).digest('hex');
+                const backupObj = {
+                  format: 'SMM_FULL_BACKUP',
+                  schemaVersion: 1421,
+                  appVersion: 'V14.2.2',
+                  source: 'github_actions_auto_backup',
+                  exportedAt: `${cairo.date} ${cairo.time}`,
+                  manifest: {
+                    createdAt: new Date().toISOString(),
+                    formatVersion: '14.2.2',
+                    truncated: false,
+                    counts: {
+                      accounts: bkAccs.rows.length,
+                      tasks: bkTasksActive.rows.length,
+                      archivedTasks: bkTasksArch.rows.length,
+                      sideTasks: bkSide.rows.length
+                    },
+                    sha256Checksum
+                  },
+                  ...bodyData,
+                  settings: {
+                    burnThreshold: Number(u.burn_alert_threshold) || 50,
+                    lastFbSync: u.last_fb_sync || '',
+                    lastArchiveDate: u.last_archive_date || ''
+                  }
+                };
+                const b64Json = Buffer.from(JSON.stringify(backupObj, null, 2), 'utf8').toString('base64');
+                backupEmailAttempted = true;
+                const bRes = await sendBrevoEmail(
+                  targetEmail,
+                  `💾 نسخة احتياطية شهرية تلقائية — Social Manager (${curYmBackup})`,
+                  `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:18px;background:#0b0c10;color:#f5f5f7;border-radius:14px;"><h2>💾 نسختك الاحتياطية الشهرية جاهزة (${curYmBackup})</h2><p>مرفق ملف JSON الكامل (${bkAccs.rows.length} حساب • ${bkTasksActive.rows.length} مهمة • ${bkTasksArch.rows.length} مؤرشفة • ${bkSide.rows.length} جانبية).<br/><small>SHA-256: ${sha256Checksum.slice(0, 16)}...</small></p></div>`,
+                  `النسخة الاحتياطية الشهرية لـ Social Manager (${curYmBackup}) مرفقة كملف JSON.`,
+                  [{ name: `social-manager-backup-${curYmBackup}.json`, content: b64Json }]
+                );
+                if (bRes.ok) {
+                  alertMeta.last_auto_backup_ym = curYmBackup;
+                  alertMeta.backup_claim = { ym: curYmBackup, state: 'sent', at: new Date().toISOString() };
+                  markAlertMetaDirty('last_auto_backup_ym');
+                  markAlertMetaDirty('backup_claim');
+                  try { await saveAlertsStore(); }
+                  catch (saveErr) {
+                    console.warn(`⚠️ Auto-backup marker save failed for user ${shortUid(uid)} (claim kept, no duplicate):`, maskIdsInText(saveErr.message));
+                  }
+                  console.log(`💾 Sent monthly auto-backup JSON to ${maskEmailForLog(targetEmail)} (${curYmBackup}).`);
+                } else {
+                  alertMeta.backup_claim = { ym: curYmBackup, state: 'released', at: new Date().toISOString() };
+                  markAlertMetaDirty('backup_claim');
+                  await saveAlertsStore().catch(() => {});
+                }
               }
             }
-          } catch (e) { console.warn('⚠️ Auto-backup warning:', e.message); }
+          } catch (e) {
+            console.warn('⚠️ Auto-backup warning:', maskIdsInText(e.message));
+            // Release the claim only when the email definitively was not
+            // accepted (fetch failure, or Brevo HTTP error). Ambiguous
+            // network failure after attempting keeps the claim.
+            if (backupClaimed && (!backupEmailAttempted || e.brevoHttpStatus)) {
+              alertMeta.backup_claim = { ym: curYmBackup, state: 'released', at: new Date().toISOString() };
+              markAlertMetaDirty('backup_claim');
+              await saveAlertsStore().catch(() => {});
+            }
+          }
         }
 
                 if (u.morning_push_enabled !== false && cairo.hour === 22 && !sentSet.has('eod_recap')) {
@@ -1751,6 +2453,8 @@ ${JSON.stringify(payload)}
             const totSpend = Math.round(accArr.reduce((sum, a) => sum + (Number(a.fb_ad_spend_today) || 0), 0));
             const doneToday = taskArr.filter((t) => t.status === 'تم' && String(t.task_date || '').slice(0, 10) === cairo.date).length;
             const openDue = taskArr.filter((t) => t.status !== 'تم' && String(t.task_date || '').slice(0, 10) <= cairo.date).length;
+            const claimedKeys = await claimAlertKeys(['eod_recap']).catch(() => []);
+            if (claimedKeys.length) {
             const pRes = await sendPushToUser(uid, {
               title: `🌙 ملخص نهاية اليوم (${cairo.date})`,
               body: `مراجعة ${revCnt}/${accArr.length} • صرف ${totSpend.toLocaleString()} EGP • منجز ${doneToday} • مُرحّل ${openDue}`,
@@ -1758,33 +2462,49 @@ ${JSON.stringify(payload)}
               target: 'eod',
               url: './?open=eod'
             });
+            await settleAlertKeys(claimedKeys, pRes.sent > 0);
             if (pRes.sent > 0) {
-              sentToday.push('eod_recap');
-              sentSet.add('eod_recap');
-              alertsDirty = true;
-              console.log(`🌙 Sent EOD recap push to user ${uid}.`);
+              console.log(`🌙 Sent EOD recap push to user ${shortUid(uid)}.`);
+            }
             }
           } catch (e) {}
         }
 
+        }
         if (alertsDirty) {
           await saveAlertsStore();
         }
-      } else if (MODE === 'morning') {
+        }
+      }
+      if (isMorningWindowEligible(MODE, cairo.hour, FORCE_MORNING)) {
         const wantsEmail = Boolean(u.morning_email_enabled);
         const wantsPush = u.morning_push_enabled !== false;
         if (!wantsEmail && !wantsPush) continue;
 
-        const needEmailNow = wantsEmail && (FORCE_MORNING || u.last_morning_sent_date !== cairo.date);
-        const needPushNow = wantsPush && (FORCE_MORNING || u.last_morning_push_date !== cairo.date);
+        // Re-read fresh markers before deciding (a concurrent run may have
+        // already sent); the conditional claim below is the final authority.
+        let freshMorningRow = null;
+        try {
+          const fRows = await sbReq(`/rest/v1/user_settings?user_id=eq.${encodeURIComponent(uid)}&select=last_morning_sent_date,last_morning_push_date,last_emergency_alerts`);
+          if (Array.isArray(fRows) && fRows[0]) freshMorningRow = fRows[0];
+        } catch (_) {}
+        const sentDateSeen = freshMorningRow ? freshMorningRow.last_morning_sent_date : u.last_morning_sent_date;
+        const pushDateSeen = freshMorningRow ? freshMorningRow.last_morning_push_date : u.last_morning_push_date;
+        let needEmailNow = wantsEmail && (FORCE_MORNING || sentDateSeen !== cairo.date);
+        let needPushNow = wantsPush && (FORCE_MORNING || pushDateSeen !== cairo.date);
         if (!needEmailNow && !needPushNow) {
-          console.log(`⏭️ User ${uid}: morning digest already sent today (${cairo.date}).`);
+          console.log(`⏭️ User ${shortUid(uid)}: morning digest already sent today (${cairo.date}).`);
           continue;
         }
+        if (FORCE_MORNING) {
+          console.log(`⚠️ FORCE_MORNING for user ${shortUid(uid)}: dedupe bypassed by explicit manual force.`);
+        }
 
-        // Fresh sync before 9 AM digest if not synced in last 12 minutes
         let latestSettings = { ...u };
-        if (u.fb_access_token && !wasSyncedRecently(u.last_fb_sync, cairo)) {
+        if (hourlySyncedThisRun) {
+          if (hourlyTokenExpired) latestSettings.fb_token_status = 'expired';
+          else { latestSettings.fb_token_status = 'ok'; latestSettings.last_fb_sync = `${cairo.date} ${cairo.time}`; }
+        } else if (u.fb_access_token && !wasSyncedRecently(u.last_fb_sync, cairo)) {
           const sRes = await syncUserAccounts(u, cairo);
           if (sRes.tokenExpired) latestSettings.fb_token_status = 'expired';
           else if (!sRes.skipped) {
@@ -1800,11 +2520,66 @@ ${JSON.stringify(payload)}
         ]);
 
         const digest = buildDigestForUser(accs, tasks, sideTasks, latestSettings, cairo.date);
-        const patchAfter = {};
 
-        // Background AI Executive Daily Brief for 9 AM Email + Push + Dashboard
-        const mAlertStore = (u.last_emergency_alerts && typeof u.last_emergency_alerts === 'object') ? { ...u.last_emergency_alerts } : {};
+        // Morning claim-before-send: the per-channel date marker is written
+        // FIRST via a conditional update (only if not already today), so a
+        // marker-save failure can no longer cause a duplicate next run --
+        // if the claim cannot be saved, we do not send at all. A definitive
+        // non-send (Brevo HTTP error / not configured / push sent=0) releases
+        // the marker for a later retry inside the window. An ambiguous
+        // failure keeps the claim (no duplicate; FORCE_MORNING can resend).
+        // Tradeoff: a crash between claim and send loses that channel today.
+        const claimMorningChannel = async (column) => {
+          const prevVal = column === 'last_morning_sent_date' ? sentDateSeen : pushDateSeen;
+          const basePath = `/rest/v1/user_settings?user_id=eq.${encodeURIComponent(uid)}`;
+          const path = FORCE_MORNING ? basePath
+            : `${basePath}&or=(${column}.is.null,${column}.neq.${cairo.date})`;
+          const rows = await sbReq(path, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=representation' },
+            body: { [column]: cairo.date, updated_at: new Date().toISOString() }
+          });
+          return { claimed: Array.isArray(rows) && rows.length > 0, prevVal: prevVal || null };
+        };
+        const releaseMorningChannel = async (column, prevVal) => {
+          try {
+            await sbReq(`/rest/v1/user_settings?user_id=eq.${encodeURIComponent(uid)}&${column}=eq.${cairo.date}`, {
+              method: 'PATCH',
+              headers: { Prefer: 'return=minimal' },
+              body: { [column]: prevVal, updated_at: new Date().toISOString() }
+            });
+          } catch (_) {}
+        };
+
+        // AI brief + claim audit state live in last_emergency_alerts._meta;
+        // every save re-reads and merges so concurrent alert updates survive.
+        const freshAlertsObj = (freshMorningRow && freshMorningRow.last_emergency_alerts)
+          ? freshMorningRow.last_emergency_alerts : u.last_emergency_alerts;
+        const mAlertStore = (freshAlertsObj && typeof freshAlertsObj === 'object') ? { ...freshAlertsObj } : {};
         const mAlertMeta = (mAlertStore._meta && typeof mAlertStore._meta === 'object') ? { ...mAlertStore._meta } : {};
+        const mDirtyKeys = new Set();
+        const saveMorningMeta = async () => {
+          let latestObj = {};
+          const curRow = await sbReq(`/rest/v1/user_settings?user_id=eq.${encodeURIComponent(uid)}&select=last_emergency_alerts`);
+          if (Array.isArray(curRow) && curRow[0] && curRow[0].last_emergency_alerts && typeof curRow[0].last_emergency_alerts === 'object') {
+            latestObj = curRow[0].last_emergency_alerts;
+          }
+          const payload = mergeAlertStores(latestObj,
+            { ...mAlertStore, _meta: { ...mAlertMeta } }, mDirtyKeys, cairo.date);
+          await updateUserSettings(uid, { last_emergency_alerts: payload });
+          Object.keys(mAlertStore).forEach((k) => delete mAlertStore[k]);
+          Object.assign(mAlertStore, payload);
+          if (payload._meta) Object.assign(mAlertMeta, payload._meta);
+          mDirtyKeys.clear();
+          return payload;
+        };
+        const setMorningClaimState = (channel, state) => {
+          if (!mAlertMeta.morning_claims || typeof mAlertMeta.morning_claims !== 'object') mAlertMeta.morning_claims = {};
+          if (!mAlertMeta.morning_claims[cairo.date]) mAlertMeta.morning_claims[cairo.date] = {};
+          mAlertMeta.morning_claims[cairo.date][channel] = { state, at: new Date().toISOString() };
+          mDirtyKeys.add('morning_claims');
+        };
+
         const mAiKey = ENV_GEMINI_API_KEY || String(mAlertMeta.gemini_api_key || '').trim();
         const mAiModel = String(mAlertMeta.gemini_model || ENV_GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
         if (mAiKey && mAlertMeta.ai_background_enabled !== false) {
@@ -1812,61 +2587,111 @@ ${JSON.stringify(payload)}
           if (briefTxt) {
             digest.aiBriefText = briefTxt;
             mAlertMeta.ai_daily_brief = { date: cairo.date, time: cairo.time, text: briefTxt };
-            mAlertStore._meta = mAlertMeta;
-            patchAfter.last_emergency_alerts = mAlertStore;
-            console.log(`✨ Generated 9AM AI Executive Brief for user ${uid}.`);
+            mDirtyKeys.add('ai_daily_brief');
+            console.log(`✨ Generated 9AM AI Executive Brief for user ${shortUid(uid)}.`);
           }
         }
 
         if (needEmailNow) {
-          const targetEmail = String(u.morning_email_to || authUsersMap[uid] || '').trim();
-          if (targetEmail) {
-            const emailObj = buildMorningEmailContent(digest);
-            const eRes = await sendBrevoEmail(targetEmail, emailObj.subject, emailObj.htmlContent, emailObj.textContent);
-            if (eRes.ok) {
-              patchAfter.last_morning_sent_date = cairo.date;
-              console.log(`📧 Sent 9AM Brevo email to ${targetEmail} (user ${uid}).`);
-            } else {
-              console.log(`ℹ️ Brevo skipped for user ${uid}: ${eRes.skipped}`);
+          // Prefer the confirmed Auth email (email_confirmed_at). The
+          // free-form morning_email_to is unverified: it is only a fallback
+          // when no confirmed Auth email exists, and is never used for backup.
+          const verifiedEmail = verifiedAuthEmail(authUsersMap, uid);
+          const alternateEmail = String(u.morning_email_to || '').trim();
+          const targetEmail = verifiedEmail || alternateEmail;
+          if (verifiedEmail && alternateEmail && alternateEmail.toLowerCase() !== verifiedEmail.toLowerCase()) {
+            console.log(`ℹ️ Morning email for user ${shortUid(uid)}: using confirmed Auth email ${maskEmailForLog(verifiedEmail)} instead of unverified alternate ${maskEmailForLog(alternateEmail)}.`);
+          }
+          if (!targetEmail) {
+            console.log(`ℹ️ Morning email skipped for user ${shortUid(uid)}: no confirmed Auth email and no alternate configured.`);
+          } else {
+            let claim = null;
+            try { claim = await claimMorningChannel('last_morning_sent_date'); }
+            catch (e) {
+              console.warn(`⚠️ Morning email claim failed for user ${shortUid(uid)}; not sending to avoid duplicate:`, maskIdsInText(e.message));
+            }
+            if (claim && !claim.claimed) {
+              console.log(`⏭️ User ${shortUid(uid)}: morning email already claimed/sent today.`);
+            } else if (claim && claim.claimed) {
+              setMorningClaimState('email', 'claimed');
+              try {
+                const emailObj = buildMorningEmailContent(digest);
+                const eRes = await sendBrevoEmail(targetEmail, emailObj.subject, emailObj.htmlContent, emailObj.textContent);
+                if (eRes.ok) {
+                  setMorningClaimState('email', 'sent');
+                  console.log(`📧 Sent 9AM Brevo email to ${maskEmailForLog(targetEmail)} (user ${shortUid(uid)}).`);
+                } else {
+                  setMorningClaimState('email', 'released');
+                  await releaseMorningChannel('last_morning_sent_date', claim.prevVal);
+                  console.log(`ℹ️ Brevo skipped for user ${shortUid(uid)}: ${eRes.skipped}`);
+                }
+              } catch (e) {
+                if (e.brevoHttpStatus) {
+                  setMorningClaimState('email', 'released');
+                  await releaseMorningChannel('last_morning_sent_date', claim.prevVal);
+                  console.warn(`⚠️ Morning email rejected by Brevo for user ${shortUid(uid)}; claim released:`, maskIdsInText(e.message));
+                } else {
+                  console.warn(`⚠️ Morning email outcome ambiguous for user ${shortUid(uid)}; claim kept to avoid duplicate:`, maskIdsInText(e.message));
+                }
+              }
             }
           }
         }
 
         if (needPushNow) {
-          const parts = [];
-          if (digest.tokenExpired) parts.push('⚠️ التوكن منتهي');
-          if (digest.adIssues.length) parts.push(`🚨 ${digest.adIssues.length} إعلانات`);
-          if (digest.storiesNeed.length) parts.push(`📱 ${digest.storiesNeed.length} ستوري`);
-          if (digest.publishNeed.length) parts.push(`📝 ${digest.publishNeed.length} نشر`);
-          if (digest.openTasks.length) parts.push(`📌 ${digest.openTasks.length} مهام`);
-          const aiFirstLine = digest.aiBriefText ? String(digest.aiBriefText).split('\n').find((ln) => ln.trim().length > 4) || '' : '';
-          const basePush = parts.length ? parts.join(' • ') : '🎉 كل حساباتك تمام النهاردة!';
-          const pushBody = aiFirstLine ? `${basePush}\n✨ ${aiFirstLine.slice(0, 120)}` : `${basePush} اضغط لفتح ملخص صباحك.`;
-          const pRes = await sendPushToUser(uid, {
-            title: `☀️ ملخص صباحك (${cairo.date})`,
-            body: pushBody,
-            tag: `smm-morning-${cairo.date}`,
-            target: 'morning',
-            url: './?open=morning'
-          });
-          if (pRes.sent > 0) {
-            patchAfter.last_morning_push_date = cairo.date;
-            console.log(`🔔 Sent 9AM Web Push to user ${uid} (${pRes.sent} device(s)).`);
+          let claim = null;
+          try { claim = await claimMorningChannel('last_morning_push_date'); }
+          catch (e) {
+            console.warn(`⚠️ Morning push claim failed for user ${shortUid(uid)}; not sending to avoid duplicate:`, maskIdsInText(e.message));
+          }
+          if (claim && !claim.claimed) {
+            console.log(`⏭️ User ${shortUid(uid)}: morning push already claimed/sent today.`);
+          } else if (claim && claim.claimed) {
+            setMorningClaimState('push', 'claimed');
+            const parts = [];
+            if (digest.tokenExpired) parts.push('⚠️ التوكن منتهي');
+            if (digest.adIssues.length) parts.push(`🚨 ${digest.adIssues.length} إعلانات`);
+            if (digest.storiesNeed.length) parts.push(`📱 ${digest.storiesNeed.length} ستوري`);
+            if (digest.publishNeed.length) parts.push(`📝 ${digest.publishNeed.length} نشر`);
+            if (digest.openTasks.length) parts.push(`📌 ${digest.openTasks.length} مهام`);
+            const aiFirstLine = digest.aiBriefText ? String(digest.aiBriefText).split('\n').find((ln) => ln.trim().length > 4) || '' : '';
+            const basePush = parts.length ? parts.join(' • ') : '🎉 كل حساباتك تمام النهاردة!';
+            const pushBody = aiFirstLine ? `${basePush}\n✨ ${aiFirstLine.slice(0, 120)}` : `${basePush} اضغط لفتح ملخص صباحك.`;
+            const pRes = await sendPushToUser(uid, {
+              title: `☀️ ملخص صباحك (${cairo.date})`,
+              body: pushBody,
+              tag: `smm-morning-${cairo.date}`,
+              target: 'morning',
+              url: './?open=morning'
+            });
+            if (pRes.sent > 0) {
+              setMorningClaimState('push', 'sent');
+              console.log(`🔔 Sent 9AM Web Push to user ${shortUid(uid)} (${pRes.sent} device(s)).`);
+            } else {
+              setMorningClaimState('push', 'released');
+              await releaseMorningChannel('last_morning_push_date', claim.prevVal);
+              console.log(`ℹ️ Morning push not delivered for user ${shortUid(uid)} (${pRes.skipped || 'sent=0'}); claim released.`);
+            }
           }
         }
 
-        if (Object.keys(patchAfter).length) {
-          await updateUserSettings(uid, patchAfter);
+        if (mDirtyKeys.size) {
+          try { await saveMorningMeta(); }
+          catch (e) {
+            console.warn(`⚠️ Morning meta save failed for user ${shortUid(uid)} (channel markers already claimed):`, maskIdsInText(e.message));
+          }
         }
       }
     } catch (err) {
-      console.error(`❌ Error processing user ${uid}:`, err.message);
+      console.error(`❌ Error processing user ${shortUid(uid)}:`, maskIdsInText(err.message));
     }
     await sleep(300);
   }
 }
 
-main().catch((err) => {
-  console.error('❌ Fatal error:', err);
-  process.exit(1);
-});
+if (process.env.SMM_DISABLE_AUTO_MAIN !== '1') {
+  main().catch((err) => {
+    console.error('❌ Fatal error:', maskIdsInText(err && err.message ? err.message : String(err)));
+    process.exit(1);
+  });
+}

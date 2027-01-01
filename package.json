@@ -1,12 +1,13 @@
 {
-  "name": "social-media-manager-automation",
-  "version": "9.3.0",
+  "name": "social-media-manager",
+  "version": "14.3.1",
   "private": true,
   "type": "module",
+  "description": "Social Manager V14.3.1 — Design System Polish Release",
   "scripts": {
     "sync:hourly": "MODE=hourly node scripts/sync-and-notify.mjs",
-    "report:morning": "MODE=morning node scripts/sync-and-notify.mjs",
-    "generate:vapid": "node scripts/generate-vapid.mjs"
+    "sync:morning": "MODE=morning FORCE_MORNING=true node scripts/sync-and-notify.mjs",
+    "test": "node --test tests/audit-regression.test.mjs"
   },
   "dependencies": {
     "web-push": "^3.6.7"
